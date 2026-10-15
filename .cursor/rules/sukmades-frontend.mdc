@@ -1,0 +1,31 @@
+---
+description: Aturan UI Vue, TypeScript, dan Tailwind SUKMADES
+globs: resources/js/**/*.{vue,ts}
+alwaysApply: false
+---
+
+# Frontend SUKMADES
+
+Baca `docs/product-spec.md` dan `docs/architecture.md` sebelum mengubah UI. Seluruh teks antarmuka berbahasa Indonesia.
+
+- Vue 3 dengan Composition API dan TypeScript. Gunakan Tailwind serta komponen starter kit yang tercatat di arsitektur.
+- Setiap halaman data memiliki keadaan loading, error, dan empty.
+- Form menampilkan validasi di bidang yang gagal. Jangan hanya mengandalkan pemeriksaan di browser.
+- Tautan survei memakai token acak. Jangan menaruh NIK di URL, query, QR, analytics, `localStorage`, `sessionStorage`, atau Inertia shared props.
+
+```vue
+<!-- dilarang -->
+<script setup lang="ts">
+defineProps<{ nik: string }>()
+</script>
+
+<!-- yang benar: token survei, tanpa NIK -->
+<script setup lang="ts">
+defineProps<{ publicToken: string }>()
+</script>
+```
+
+- Halaman publik tetap dapat dibuka di luar periode survei dan menampilkan status yang sesuai.
+- Profil responden berada sebelum pertanyaan, pada halaman yang sama. Desktop memakai empat baris di `docs/product-spec.md`. Mobile satu kolom dengan label yang tetap terlihat. Label wilayah terakhir mengikuti jenis desa atau kelurahan.
+- Profil lengkap tidak masuk shared props, daftar publik, grafik, atau ekspor umum. Teks nama dan alamat di-escape saat ditampilkan.
+- Periksa tampilan mobile pada alur yang diubah.

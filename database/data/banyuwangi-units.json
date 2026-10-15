@@ -1,0 +1,995 @@
+[
+  {
+    "name": "Blimbingsari",
+    "units": [
+      {
+        "name": "Bomo",
+        "kind": "desa"
+      },
+      {
+        "name": "Gintangan",
+        "kind": "desa"
+      },
+      {
+        "name": "Kaotan",
+        "kind": "desa"
+      },
+      {
+        "name": "Blimbingsari",
+        "kind": "desa"
+      },
+      {
+        "name": "Karangrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Badean",
+        "kind": "desa"
+      },
+      {
+        "name": "Sukojati",
+        "kind": "desa"
+      },
+      {
+        "name": "Kaligung",
+        "kind": "desa"
+      },
+      {
+        "name": "Watukebo",
+        "kind": "desa"
+      },
+      {
+        "name": "Patoman",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Licin",
+    "units": [
+      {
+        "name": "Licin",
+        "kind": "desa"
+      },
+      {
+        "name": "Tamansari",
+        "kind": "desa"
+      },
+      {
+        "name": "Gumuk",
+        "kind": "desa"
+      },
+      {
+        "name": "Jelun",
+        "kind": "desa"
+      },
+      {
+        "name": "Banjar",
+        "kind": "desa"
+      },
+      {
+        "name": "Segobang",
+        "kind": "desa"
+      },
+      {
+        "name": "Kluncing",
+        "kind": "desa"
+      },
+      {
+        "name": "Pakel",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Tegalsari",
+    "units": [
+      {
+        "name": "Karangdoro",
+        "kind": "desa"
+      },
+      {
+        "name": "Karangmulyo",
+        "kind": "desa"
+      },
+      {
+        "name": "Tegalsari",
+        "kind": "desa"
+      },
+      {
+        "name": "Tegalrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Dasri",
+        "kind": "desa"
+      },
+      {
+        "name": "Tamansari",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Banyuwangi",
+    "units": [
+      {
+        "name": "Temenggungan",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Singonegaran",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Tukangkayu",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Panderejo",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Kebalenan",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Pengantigan",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Singotrunan",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Sumberrejo",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Lateng",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Kertosari",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Karangrejo",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Pakis",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Kepatihan",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Penganjuran",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Kampung Mandar",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Tamanbaru",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Sobo",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Kampung Melayu",
+        "kind": "kelurahan"
+      }
+    ]
+  },
+  {
+    "name": "Glagah",
+    "units": [
+      {
+        "name": "Bakungan",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Banjarsari",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Glagah",
+        "kind": "desa"
+      },
+      {
+        "name": "Olehsari",
+        "kind": "desa"
+      },
+      {
+        "name": "Paspan",
+        "kind": "desa"
+      },
+      {
+        "name": "Kenjo",
+        "kind": "desa"
+      },
+      {
+        "name": "Rejosari",
+        "kind": "desa"
+      },
+      {
+        "name": "Kemiren",
+        "kind": "desa"
+      },
+      {
+        "name": "Tamansuruh",
+        "kind": "desa"
+      },
+      {
+        "name": "Kampung Anyar",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Giri",
+    "units": [
+      {
+        "name": "Mojopanggung",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Boyolangu",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Penataban",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Giri",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Jambesari",
+        "kind": "desa"
+      },
+      {
+        "name": "Grogol",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Kalipuro",
+    "units": [
+      {
+        "name": "Kalipuro",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Gombengsari",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Klatak",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Bulusan",
+        "kind": "kelurahan"
+      },
+      {
+        "name": "Pesucen",
+        "kind": "desa"
+      },
+      {
+        "name": "Kelir",
+        "kind": "desa"
+      },
+      {
+        "name": "Telemung",
+        "kind": "desa"
+      },
+      {
+        "name": "Ketapang",
+        "kind": "desa"
+      },
+      {
+        "name": "Bulusari",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Wongsorejo",
+    "units": [
+      {
+        "name": "Bangsring",
+        "kind": "desa"
+      },
+      {
+        "name": "Bengkak",
+        "kind": "desa"
+      },
+      {
+        "name": "Alasbuluh",
+        "kind": "desa"
+      },
+      {
+        "name": "Wongsorejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Alasrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumber Kencono",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumber Anyar",
+        "kind": "desa"
+      },
+      {
+        "name": "Sidowangi",
+        "kind": "desa"
+      },
+      {
+        "name": "Sidodadi",
+        "kind": "desa"
+      },
+      {
+        "name": "Bajulmati",
+        "kind": "desa"
+      },
+      {
+        "name": "Watukebo",
+        "kind": "desa"
+      },
+      {
+        "name": "Bimorejo",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Rogojampi",
+    "units": [
+      {
+        "name": "Rogojampi",
+        "kind": "desa"
+      },
+      {
+        "name": "Gitik",
+        "kind": "desa"
+      },
+      {
+        "name": "Karangbendo",
+        "kind": "desa"
+      },
+      {
+        "name": "Pengantigan",
+        "kind": "desa"
+      },
+      {
+        "name": "Lemahbangdewo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kedaleman",
+        "kind": "desa"
+      },
+      {
+        "name": "Gladag",
+        "kind": "desa"
+      },
+      {
+        "name": "Bubuk",
+        "kind": "desa"
+      },
+      {
+        "name": "Mangir",
+        "kind": "desa"
+      },
+      {
+        "name": "Aliyan",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Kabat",
+    "units": [
+      {
+        "name": "Kabat",
+        "kind": "desa"
+      },
+      {
+        "name": "Labanasem",
+        "kind": "desa"
+      },
+      {
+        "name": "Kalirejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Bunder",
+        "kind": "desa"
+      },
+      {
+        "name": "Bareng",
+        "kind": "desa"
+      },
+      {
+        "name": "Tambong",
+        "kind": "desa"
+      },
+      {
+        "name": "Macan Putih",
+        "kind": "desa"
+      },
+      {
+        "name": "Kedayunan",
+        "kind": "desa"
+      },
+      {
+        "name": "Gombolirang",
+        "kind": "desa"
+      },
+      {
+        "name": "Pendarungan",
+        "kind": "desa"
+      },
+      {
+        "name": "Benelan Lor",
+        "kind": "desa"
+      },
+      {
+        "name": "Dadapan",
+        "kind": "desa"
+      },
+      {
+        "name": "Pondok Nongko",
+        "kind": "desa"
+      },
+      {
+        "name": "Pakistaji",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Songgon",
+    "units": [
+      {
+        "name": "Bedewang",
+        "kind": "desa"
+      },
+      {
+        "name": "Bangunsari",
+        "kind": "desa"
+      },
+      {
+        "name": "Balak",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumberbuluh",
+        "kind": "desa"
+      },
+      {
+        "name": "Parangharjo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumberarum",
+        "kind": "desa"
+      },
+      {
+        "name": "Sragi",
+        "kind": "desa"
+      },
+      {
+        "name": "Bayu",
+        "kind": "desa"
+      },
+      {
+        "name": "Songgon",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Singojuruh",
+    "units": [
+      {
+        "name": "Kemiri",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumberbaru",
+        "kind": "desa"
+      },
+      {
+        "name": "Cantuk",
+        "kind": "desa"
+      },
+      {
+        "name": "Singolatren",
+        "kind": "desa"
+      },
+      {
+        "name": "Padang",
+        "kind": "desa"
+      },
+      {
+        "name": "Gumirih",
+        "kind": "desa"
+      },
+      {
+        "name": "Gambor",
+        "kind": "desa"
+      },
+      {
+        "name": "Benelan Kidul",
+        "kind": "desa"
+      },
+      {
+        "name": "Lemahbang Kulon",
+        "kind": "desa"
+      },
+      {
+        "name": "Alasmalang",
+        "kind": "desa"
+      },
+      {
+        "name": "Singojuruh",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Siliragung",
+    "units": [
+      {
+        "name": "Buluagung",
+        "kind": "desa"
+      },
+      {
+        "name": "Siliragung",
+        "kind": "desa"
+      },
+      {
+        "name": "Seneporejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kesilir",
+        "kind": "desa"
+      },
+      {
+        "name": "Barurejo",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Bangorejo",
+    "units": [
+      {
+        "name": "Bangorejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kebondalem",
+        "kind": "desa"
+      },
+      {
+        "name": "Sukorejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sambirejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sambimulyo",
+        "kind": "desa"
+      },
+      {
+        "name": "Temurejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Ringintelu",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Genteng",
+    "units": [
+      {
+        "name": "Kembiritan",
+        "kind": "desa"
+      },
+      {
+        "name": "Genteng Kulon",
+        "kind": "desa"
+      },
+      {
+        "name": "Kaligondo",
+        "kind": "desa"
+      },
+      {
+        "name": "Stail",
+        "kind": "desa"
+      },
+      {
+        "name": "Genteng Wetan",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Sempu",
+    "units": [
+      {
+        "name": "Sempu",
+        "kind": "desa"
+      },
+      {
+        "name": "Jambewangi",
+        "kind": "desa"
+      },
+      {
+        "name": "Temuguruh",
+        "kind": "desa"
+      },
+      {
+        "name": "Karangsari",
+        "kind": "desa"
+      },
+      {
+        "name": "Gendoh",
+        "kind": "desa"
+      },
+      {
+        "name": "Tegalarum",
+        "kind": "desa"
+      },
+      {
+        "name": "Temuasri",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Gambiran",
+    "units": [
+      {
+        "name": "Wringinagung",
+        "kind": "desa"
+      },
+      {
+        "name": "Yosomulyo",
+        "kind": "desa"
+      },
+      {
+        "name": "Purwodadi",
+        "kind": "desa"
+      },
+      {
+        "name": "Gambiran",
+        "kind": "desa"
+      },
+      {
+        "name": "Jajag",
+        "kind": "desa"
+      },
+      {
+        "name": "Wringinrejo",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Glenmore",
+    "units": [
+      {
+        "name": "Karangharjo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sepanjang",
+        "kind": "desa"
+      },
+      {
+        "name": "Margomulyo",
+        "kind": "desa"
+      },
+      {
+        "name": "Tegalharjo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumbergondo",
+        "kind": "desa"
+      },
+      {
+        "name": "Bumiharjo",
+        "kind": "desa"
+      },
+      {
+        "name": "Tulungrejo",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Kalibaru",
+    "units": [
+      {
+        "name": "Kajarharjo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kalibaru Manis",
+        "kind": "desa"
+      },
+      {
+        "name": "Kalibaru Kulon",
+        "kind": "desa"
+      },
+      {
+        "name": "Kalibaru Wetan",
+        "kind": "desa"
+      },
+      {
+        "name": "Banyuanyar",
+        "kind": "desa"
+      },
+      {
+        "name": "Kebonrejo",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Cluring",
+    "units": [
+      {
+        "name": "Cluring",
+        "kind": "desa"
+      },
+      {
+        "name": "Tamanagung",
+        "kind": "desa"
+      },
+      {
+        "name": "Sraten",
+        "kind": "desa"
+      },
+      {
+        "name": "Sarimulyo",
+        "kind": "desa"
+      },
+      {
+        "name": "Benculuk",
+        "kind": "desa"
+      },
+      {
+        "name": "Tampo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sembulung",
+        "kind": "desa"
+      },
+      {
+        "name": "Plampangrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kaliploso",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Srono",
+    "units": [
+      {
+        "name": "Bagorejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Wonosobo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sukonatar",
+        "kind": "desa"
+      },
+      {
+        "name": "Kebaman",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumbersari",
+        "kind": "desa"
+      },
+      {
+        "name": "Parijatah Kulon",
+        "kind": "desa"
+      },
+      {
+        "name": "Rejo Agung",
+        "kind": "desa"
+      },
+      {
+        "name": "Kepundungan",
+        "kind": "desa"
+      },
+      {
+        "name": "Sukomaju",
+        "kind": "desa"
+      },
+      {
+        "name": "Parijatah Wetan",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Muncar",
+    "units": [
+      {
+        "name": "Tambakrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kemendung",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumbersewu",
+        "kind": "desa"
+      },
+      {
+        "name": "Blambangan",
+        "kind": "desa"
+      },
+      {
+        "name": "Tembokrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kedungringin",
+        "kind": "desa"
+      },
+      {
+        "name": "Tapanrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Wringinputih",
+        "kind": "desa"
+      },
+      {
+        "name": "Kedungrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumberberas",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Purwoharjo",
+    "units": [
+      {
+        "name": "Kradenan",
+        "kind": "desa"
+      },
+      {
+        "name": "Bulurejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumberasri",
+        "kind": "desa"
+      },
+      {
+        "name": "Grajagan",
+        "kind": "desa"
+      },
+      {
+        "name": "Karetan",
+        "kind": "desa"
+      },
+      {
+        "name": "Glagahagung",
+        "kind": "desa"
+      },
+      {
+        "name": "Purwoharjo",
+        "kind": "desa"
+      },
+      {
+        "name": "Sidorejo",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Tegaldlimo",
+    "units": [
+      {
+        "name": "Kedunggebang",
+        "kind": "desa"
+      },
+      {
+        "name": "Kedungasri",
+        "kind": "desa"
+      },
+      {
+        "name": "Kedungwungu",
+        "kind": "desa"
+      },
+      {
+        "name": "Wringinpitu",
+        "kind": "desa"
+      },
+      {
+        "name": "Kendalrejo",
+        "kind": "desa"
+      },
+      {
+        "name": "Purwoasri",
+        "kind": "desa"
+      },
+      {
+        "name": "Tegaldlimo",
+        "kind": "desa"
+      },
+      {
+        "name": "Purwoagung",
+        "kind": "desa"
+      },
+      {
+        "name": "Kalipahit",
+        "kind": "desa"
+      }
+    ]
+  },
+  {
+    "name": "Pesanggaran",
+    "units": [
+      {
+        "name": "Sumbermulyo",
+        "kind": "desa"
+      },
+      {
+        "name": "Kandangan",
+        "kind": "desa"
+      },
+      {
+        "name": "Sarongan",
+        "kind": "desa"
+      },
+      {
+        "name": "Pesanggaran",
+        "kind": "desa"
+      },
+      {
+        "name": "Sumberagung",
+        "kind": "desa"
+      }
+    ]
+  }
+]

@@ -1,0 +1,45 @@
+---
+description: Audit wajib setelah perubahan kode, konfigurasi, migrasi, atau perilaku aplikasi SUKMADES
+alwaysApply: false
+---
+
+# Audit SUKMADES
+
+Jalankan audit ini setelah perubahan kode, konfigurasi, migrasi, atau perilaku aplikasi. Perubahan dokumentasi pada tahap yang sama ikut diaudit. Audit tanpa perubahan aplikasi tetap disimpan, tetapi tidak membuat entri changelog baru.
+
+## Langkah
+
+1. Tinjau diff atau, jika belum ada git, daftar berkas yang berubah.
+2. Cocokkan hasil dengan instruksi dan spesifikasi.
+3. Telusuri alur utama dan kondisi gagal yang tersentuh.
+4. Periksa regresi pada bagian terkait.
+5. Jalankan pemeriksaan sesuai risiko.
+6. Perbaiki bug yang diperkenalkan pekerjaan ini.
+7. Verifikasi ulang perbaikan.
+8. Catat bukti di `docs/audits/`, lalu perbarui changelog dan `docs/progress.md`.
+
+## Cakupan sesuai risiko
+
+- UI: build, typecheck, navigasi, validasi, loading, error, empty, mobile.
+- Backend: validasi, Policy, scope, transaksi, penanganan error.
+- Database: constraint, indeks, migrasi, kompatibilitas MySQL.
+- Survei: periode WIB, cooldown, idempotency, concurrency, kuota, privasi.
+- Laporan: formula, denominator, versi, respons berulang, rekonsiliasi.
+- Queue: retry, duplikasi, urutan event, recovery.
+- Dokumentasi: konsistensi dan kontradiksi.
+- Performa: pengukuran dan query plan yang relevan.
+
+## Prioritas
+
+- P0: insiden kritis atau kehilangan data yang sedang terjadi.
+- P1: kebocoran, akses tanpa izin, hasil salah, atau alur utama gagal.
+- P2: kegagalan terbatas atau regresi bermakna.
+- P3: masalah minor.
+
+## Temuan
+
+Setiap temuan memuat pemicu, dampak, bukti, lokasi, perbaikan, dan verifikasi. Bedakan bug terkonfirmasi, dugaan, dan saran. Jangan mengarang temuan.
+
+Perbaiki bug yang diperkenalkan pekerjaan saat ini. Perubahan besar di luar cakupan dicatat terpisah. Tindakan destruktif atau perubahan produksi membutuhkan persetujuan; siapkan diagnosis konkret terlebih dahulu.
+
+Jangan menyatakan bebas bug. Gunakan: "Tidak ditemukan masalah pada cakupan dan pemeriksaan yang dijalankan."

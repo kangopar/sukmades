@@ -1,0 +1,287 @@
+# Keputusan SUKMADES
+
+Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum boleh dikodekan sebagai aturan final. Mengubah keputusan yang sudah diterima harus menambah butir baru, bukan menghapus riwayat.
+
+## D-001 Baseline runtime
+
+- Status: diterima. Versi dikunci lockfile pada Tahap 1, 8 Oktober 2026.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: PHP minor 8.4 dengan patch terbaru yang tersedia; Laravel `^13.0`; Inertia 3, Vue 3 Composition API, TypeScript, Tailwind, dan shadcn-vue dari starter kit Vue resmi; MySQL 8.0+; Redis untuk cache dan queue produksi.
+- Alasan: Laravel 13 menyatakan dukungan PHP 8.3–8.5 dan masih menerima bug fix. Laravel 12 sudah lewat masa bug fix pada 13 Agustus 2026. Query JSON Laravel 13 membutuhkan MySQL 8.0, lebih tinggi daripada minimum umum MySQL 5.7.
+- Konsekuensi: pemasangan wajib lulus pemeriksaan platform tanpa `--ignore-platform-reqs`.
+- Pembaruan Tahap 1: PHP 8.4.26 pada CLI dan php-cgi, Laravel 13.35.0, Inertia Laravel 3.5.1, Vue 3.5, Tailwind 4, MySQL 8.0.30. Constraint Composer yang terpasang adalah `php: ^8.3` dan `laravel/framework: ^13.17`. Redis tetap target produksi. Development memakai driver `database` untuk cache dan queue karena `php_redis.dll` tidak ada dan server Redis tidak menjawab.
+
+## D-002 PHP 8.4 tetap baseline
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: minor tidak diganti pada Tahap 0. Dukungan aktif PHP 8.4 berakhir 31 Desember 2026; dukungan keamanan berakhir 31 Desember 2028.
+- Alasan: instruksi produk menetapkan PHP 8.4 dan belum ada bukti dependensi atau server yang menghalangi.
+- Konsekuensi: sebelum 31 Desember 2026, implementasi harus mencatat patch yang dipakai seluruh proses. Penggantian minor membutuhkan bukti kendala dan usulan penyelesaian.
+
+## D-003 Modular monolith
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: satu aplikasi Laravel dengan domain Access, Territory, ServiceStandard, Survey, Identity, Instrument, dan Reporting. Paket pembagi modul tidak dipilih pada Tahap 0.
+- Konsekuensi: batas domain di `docs/architecture.md` dijaga tanpa menambah layanan jaringan.
+
+## D-004 Urutan komponen standar pelayanan
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: empat belas komponen dan urutannya mengikuti UU Nomor 25 Tahun 2009 Pasal 21, termasuk frasa "jangka waktu penyelesaian" dan "sarana, prasarana, dan/atau fasilitas".
+- Alasan: daftar itu cocok dengan spesifikasi produk. Lampiran PermenPANRB 15/2014 mengelompokkan komponen yang sama dengan redaksi yang tidak identik.
+- Konsekuensi: UI memakai urutan undang-undang. Perbedaan redaksi lampiran tidak menjadi pertanyaan survei.
+
+## D-005 Desa dan kelurahan
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: desa dan kelurahan adalah jenis unit berbeda. Role Admin Desa dapat ditugaskan ke keduanya, tetapi scope menunjuk unit tertentu. Data produksi menyimpan kode dan sumber resmi. Data mock fiktif, berawalan `DEMO`, dan keluar dari laporan resmi.
+- Konsekuensi: impor wilayah tidak boleh menimpa desa dengan kelurahan yang kodenya berbeda.
+
+## D-006 Waktu bisnis dan cooldown
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: timestamp disimpan UTC. Periode survei memakai tanggal kalender `Asia/Jakarta` dengan batas akhir eksklusif pada awal hari berikutnya. Cooldown 168 jam adalah durasi sejak pengiriman berhasil terakhir dan berlaku lintas layanan dalam satu konfigurasi.
+- Konsekuensi: pengujian wajib mencakup 00.00 WIB dan dua permintaan bersamaan.
+
+## D-007 Empat mata
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: pengaju tidak menyetujui pengajuan standar pelayanannya sendiri. Pemisahan yang sama berlaku untuk persetujuan konfigurasi survei.
+- Alasan: spesifikasi mewajibkannya pada standar pelayanan. Konfigurasi survei juga memiliki status review sebelum publikasi, sehingga konflik kepentingan yang sama ditutup.
+- Konsekuensi: pemeriksaan membandingkan identitas pengguna, bukan hanya role.
+
+## D-008 Identitas terpisah dari laporan
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: izin melihat identitas responden tidak mengikuti izin membaca laporan. Setiap pembukaan identitas diaudit tanpa menulis NIK di log.
+- Konsekuensi: peran Pimpinan dan Auditor tidak otomatis menerima izin identitas.
+
+## D-009 API kependudukan
+
+- Status: digantikan sebagian oleh D-015 pada 8 Oktober 2026.
+- Riwayat yang tidak lagi aktif: pada pagi 8 Oktober 2026 endpoint dan nama aplikasi dianggap belum diketahui, sehingga tidak dicatat.
+- Yang tetap berlaku: akses lewat interface, mock, dan adapter. Gangguan API bukan `not_found` dan tidak membuka input manual.
+
+## D-010 Zona Integritas tidak otomatis
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: SPKP/IPKP dan SPAK/IPAK hanya aktif jika dikonfigurasi. Keduanya tidak menjadi pengganti SKM/IKM dan tidak wajib untuk seluruh desa.
+- Konsekuensi: laporan tetap terpisah. Instrumen yang belum terverifikasi tidak menghasilkan indeks resmi.
+
+## D-011 Seluruh pengiriman valid dihitung
+
+- Status: diterima.
+- Tanggal: 8 Oktober 2026.
+- Riwayat: usulan pagi 8 Oktober 2026 untuk memakai hanya respons valid terakhir per responden dicabut. Ketentuan itu bukan aturan aktif.
+- Keputusan: unit analisis laporan utama adalah pengiriman survei. Satu responden boleh mengirim lagi pada konfigurasi yang sama setelah 168 jam sejak pengiriman berhasil terakhir, termasuk untuk layanan lain dalam konfigurasi itu. Semua pengiriman yang masih valid masuk perhitungan. Semua riwayat tetap disimpan. Retry permintaan yang sama bukan pengiriman baru dan tidak dihitung dua kali.
+- Angka yang dipisah: jumlah pengiriman valid, jumlah responden unik, jumlah jawaban valid per unsur, dan jumlah pengiriman yang dibatalkan secara sah.
+- Target responden dihitung dari responden unik. Pengiriman ulang tidak menambah pencapaian target. Kuota keras menolak responden unik baru setelah target tercapai, tetapi tidak menolak pengiriman ulang yang sudah lolos cooldown.
+- Denominator tiap unsur adalah jumlah jawaban valid unsur itu dari seluruh pengiriman valid dalam cakupan laporan. Jawaban tidak relevan mengikuti kebijakan instrumen dan tidak diubah menjadi skor nol.
+- Konsekuensi: laporan menyatakan bahwa satu orang dapat berkontribusi lebih dari sekali. Hasil tidak disebut rata-rata unik penduduk atau sampel acak yang representatif.
+
+## D-012 Bobot 0,11 dan pecahan 1/n
+
+- Status: terbuka.
+- Tanggal: 8 Oktober 2026.
+- Usulan yang tertunda: mengikuti contoh lampiran 0,11 untuk sembilan unsur, atau memakai pecahan 1/n agar jumlah bobot tepat 1.
+- Alasan masih terbuka: salinan lampiran menyebut keduanya. 0,11 dikali 9 sama dengan 0,99.
+- Konsekuensi: pengali mutu tidak dikunci sebelum naskah Berita Negara diperiksa.
+- Catatan 11 Oktober 2026: Tahap 4B menyimpan `weight` null pada instrumen contoh. Status keputusan ini tetap terbuka.
+- Catatan 11 Oktober 2026: Tahap 6 dapat menghitung simulasi `I = Σ(w_e × NRR_e)` hanya bila setiap unsur pada satu versi punya bobot eksplisit dan denominator di atas nol. Hasil itu berlabel simulasi. Nilai 0,11, pecahan 1/n, dan tabel mutu tidak dikodekan. Status keputusan ini tetap terbuka.
+
+## D-013 Pembuktian pemilik NIK
+
+- Status: terbuka.
+- Tanggal: 8 Oktober 2026.
+- Keputusan sementara: keberhasilan lookup, termasuk dari Smartkampung, hanya menunjukkan sumber data. NIK yang valid atau data yang kembali dari API tidak membuktikan bahwa pengisi adalah pemiliknya.
+- Konsekuensi: mekanisme pembuktian akses tetap terpisah dari D-015. Formulir pengiriman boleh menampilkan field yang perlu dilengkapi responden. Tidak ada halaman cari NIK yang membuka biodata lengkap kepada publik. OTP, biometrik, atau kanal pembuktian lain tidak dikarang.
+
+## D-015 Konfigurasi Smartkampung
+
+- Status: diterima untuk endpoint, nama aplikasi, dan penanganan kunci. Kontrak wire masih terbuka.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: backend membaca `config('smartkampung')`. Endpoint `https://bsid-smartkampung.banyuwangikab.go.id/penduduk` dan app name `skm-organisasi` diketahui. API key hanya masuk `.env` lokal atau secret deployment. `.env.example` memuat kunci kosong. `.env` diabaikan version control.
+- Urutan lookup: basis data responden, API Smartkampung, lalu input manual hanya jika API menyatakan `not_found`.
+- Yang belum diketahui: method HTTP, parameter NIK, penempatan autentikasi, penempatan app name, bentuk data ditemukan, bentuk `not_found`, bentuk error, dan rate limit.
+- Konsekuensi: `SmartkampungPopulationProvider` tidak mengirim permintaan selama kontrak itu belum dikonfirmasi. Peta field tetap kosong. Repository tidak berisi kunci. Instruksi pembaruan menyebut konfigurasi ini sebagai D-013; nomor itu sudah dipakai pembuktian pemilik NIK, jadi konfigurasi dicatat di D-015.
+- Tahap 5A mengikat `UnconfirmedPopulationProvider` selama kontrak wire belum lengkap. Lookup di luar basis data mengembalikan `unavailable` tanpa HTTP. Status ada di `docs/integrations.md`.
+
+## D-016 Profil responden
+
+- Status: diterima sebagai kebijakan aplikasi dan dapat ditinjau.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: profil terpisah dari respons survei. Field form: NIK, nama lengkap, nomor telepon, pendidikan, pekerjaan, jenis kelamin, usia, alamat, RT, RW, provinsi, kabupaten/kota, kecamatan, dan desa/kelurahan.
+- Wajib pada bawaan pengembangan: NIK, nama, pendidikan, pekerjaan, jenis kelamin, dan usia. Telepon serta rincian alamat dan wilayah tersedia tetapi opsional.
+- Rentang usia 1–120. RT/RW string numerik sepanjang 1–3 karakter dengan nol awal dipertahankan. Telepon string, format `0...` atau `+62...`, bukan integer. Nama paling panjang 150 karakter. Alamat paling panjang 255 karakter.
+- Master jenis kelamin, pendidikan, dan pekerjaan pada `RespondentProfileRules` adalah katalog awal aplikasi, belum dicocokkan ke lampiran kuesioner.
+- Konsekuensi: kekurangan atribut API tidak menggagalkan pengiriman sebelum responden mendapat kesempatan melengkapi. Field manual tidak berlabel terverifikasi. Domisili tidak menentukan layanan yang dinilai. Kode wilayah API yang berbeda dari master dipetakan lewat kode sumber, bukan lewat nama.
+
+## D-017 Agregasi idempotent
+
+- Status: diterima. Worker, receipt proyeksi, dan ringkasan ada sejak Tahap 5B. Tampilan laporan membaca agregasi itu sejak Tahap 6. Indeks resmi tetap tertunda karena D-012.
+- Tanggal: 8 Oktober 2026.
+- Keputusan: tiap pengiriman valid menambah kontribusinya sendiri. Guard unik konfigurasi dan responden hanya untuk cooldown dan pencatatan responden unik, bukan untuk membatasi jumlah pengiriman sepanjang periode.
+- Outbox dan receipt agregasi unik per event serta proyeksi mencegah retry worker menghitung dua kali. Pembatalan wajib beralasan dan diaudit, mengurangi kontribusi itu tepat satu kali, tanpa hard-delete. Nilai rendah bukan alasan pembatalan. Pemulihan memakai event idempotent.
+- Konsekuensi: tidak ada `analysis_membership` yang memilih satu respons per responden. Pembatalan tidak mengosongkan `counted_at`, jadi slot kuota peserta yang sudah diterima tetap terpakai. Responden unik pada laporan adalah responden yang masih mempunyai pengiriman valid, bukan jumlah unik harian dan bukan seluruh peserta yang pernah diterima.
+
+## D-014 Wewenang jeda dan publikasi hasil
+
+- Status: terbuka.
+- Tanggal: 8 Oktober 2026.
+- Yang sudah diputuskan: status dijeda menghentikan penerimaan jawaban tanpa menghapus URL. Publikasi konfigurasi tidak menerbitkan hasil agregat.
+- Yang belum diputuskan: role mana yang boleh menjeda atau melanjutkan survei, dan role mana yang menyetujui terbitnya hasil agregat.
+- Konsekuensi: implementasi tidak boleh memberi wewenang itu ke seluruh role hanya karena tombolnya belum ditentukan.
+- Catatan 9 Oktober 2026: Tahap 4A membuat permission jeda, lanjut, dan publikasi hasil beserta UI matrix, tetapi tidak memasangnya pada role. Usulan pemegang hak dicatat di `docs/access-control.md` dan belum mengubah status keputusan ini.
+- Catatan 11 Oktober 2026: Tahap 4B menyediakan endpoint jeda dan publikasi hasil. Keduanya menolak tanpa permission yang dipegang, dan tidak mengubah status konfigurasi. Status keputusan ini tetap terbuka.
+- Catatan 11 Oktober 2026: Tahap 6 menyimpan cuplikan laporan beserta cutoff dan versi skor. Penerbitan cuplikan menolak tanpa `report_publications.publish`. Publikasi konfigurasi tidak menerbitkan cuplikan atau mengubah `result_publication_status`. Status keputusan ini tetap terbuka.
+
+## D-018 Katalog biodata dan kategori layanan
+
+- Status: diterima.
+- Tanggal: 12 Oktober 2026.
+- Keputusan: dropdown biodata manual memakai dump master yang dilampirkan. Provinsi, kabupaten, kecamatan, dan desa dimuat di `domicile_areas` dan dipilih berantai. Pendidikan serta pekerjaan dimuat di katalog masing-masing. Kategori pelayanan pada dump yang sama menjadi jenis layanan, tanpa menghapus jenis `UMUM` yang sudah ada.
+- Katalog domisili tidak disalin ke `territories`. Wilayah operasional Kabupaten Banyuwangi berasal dari daftar kecamatan dan desa yang dilampirkan. Desa atau kelurahan di bawah satu kecamatan pada daftar itu menjadi anak kecamatan tersebut. Akun kecamatan memakai `admin_kecamatan`. Akun desa dan kelurahan memakai `admin_desa`.
+- Domisili tetap tidak menentukan layanan yang dinilai. D-016 tidak diubah.
+- Konsekuensi: bila baris katalog ada, formulir menampilkan pilihan itu. Validasi pendidikan dan pekerjaan tetap menerima kunci lama `sma` dan `swasta` supaya pengiriman yang sudah ada tidak putus. Pelengkapan manual tetap hanya untuk status pencarian `not_found` atau field yang belum lengkap. Status `unavailable` tidak membuka formulir manual.
+
+## D-019 Menu master dan akun operasional
+
+- Status: diterima.
+- Tanggal: 12 Oktober 2026.
+- Keputusan: Super Admin Kabupaten mengelola kategori pelayanan, katalog pendidikan, katalog pekerjaan, wilayah administrasi, dan layanan di dalam wilayah penugasannya. Formulir tambah pengguna menerima peran dan wilayah. Server menolak peran di luar katalog dan wilayah yang jenisnya tidak sesuai.
+- Sakelar status pengguna hanya mengisi atau mengosongkan `disabled_at`. Penugasan tidak dicabut. Akun Super Admin terakhir tidak dapat dinonaktifkan bila belum ada akun pemulihan lain.
+- Indeks wilayah operasional menampilkan desa dan kelurahan. Kecamatan dipakai sebagai saringan, bukan sebagai baris tabel.
+- Konsekuensi: Admin Desa tetap mengelola layanan unitnya, tetapi tidak mengelola kategori atau katalog master. Pendaftaran publik dan pembaruan profil tetap tidak menerima peran. D-016 dan D-018 tidak diubah.
+
+## D-020 Katalog kategori pelayanan desa
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: katalog kategori pada basis lokal diganti 15 kategori pelayanan desa, masing-masing dengan ikon Remix Icon. Ikon itu tampil di indeks kategori dan bagian “Kategori pelayanan desa” pada beranda. Layanan yang sudah ada dipindahkan ke kategori yang sesuai sebelum kategori lama dihapus.
+- D-018 tetap berlaku untuk impor dump dan uji otomatis. Seeder pengganti tidak dipasang pada `DatabaseSeeder`, sehingga jenis `UMUM` dan baris dump `kependudukan` pada pengujian tidak ikut terhapus.
+- Kode layanan tidak diisi di formulir. Bila permintaan tidak membawa kode, server membuat kode unik dari nama desa atau kelurahan dan nama layanan.
+- Konsekuensi: beranda publik membaca kategori aktif yang punya ikon. Halaman demo lain tetap memakai fixture.
+
+## D-021 Draf standar oleh Super Admin
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: Super Admin dapat membuat dan menyimpan draf standar pada wilayah penugasannya. Izin ajukan, tinjau, dan terbit tidak ditambahkan.
+- Konsekuensi: revisi yang sudah diajukan atau terbit tetap tidak diubah. Perubahan isi membutuhkan revisi baru. Empat mata pada tinjauan tidak berubah.
+
+## D-022 Tabel layanan, revisi, dan komponen tetap terpisah
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: layanan, revisi standar, dan komponen standar tetap tiga tabel. Layanan menyimpan identitas unit, kategori, petugas, dan berkas. Revisi menyimpan status draf sampai terbit. Komponen menyimpan 14 isi pada revisi itu.
+- Alasan: versi yang sudah terbit tidak diedit di tempat. Revisi baru dapat disusun sementara versi terbit tetap dibaca survei. Empat mata meninjau satu revisi, bukan menimpa baris layanan. Menggabungkan semuanya ke tabel layanan akan menghapus riwayat yang sudah dipakai jawaban.
+- Konsekuensi: pengisian tetap satu halaman. Simpan yang berhasil kembali ke indeks layanan. Skema di `docs/erd.md` tidak digabung.
+
+## D-023 Konfigurasi survei langsung dapat diakses
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: konfigurasi survei tidak memakai draf, pengajuan, atau penerbitan. Menyimpan konfigurasi langsung membuat halaman survei dapat diakses. Jawaban tetap mengikuti rentang tanggal, jeda, cooldown, dan kuota. Hasil agregat tetap terpisah. Super Admin dapat membuat, mengubah, dan menghapus konfigurasi pada wilayahnya. Admin Desa hanya dapat membuat. Peran lain hanya dapat melihat. Penghapusan mengisi `deleted_at` dan tidak menghapus baris.
+- Alasan: pemilik meminta survei siap dipakai saat dibuat, dengan pembagian hak yang berbeda dari alur empat mata standar.
+- Konsekuensi: D-007 tetap berlaku untuk standar pelayanan. Bagian persetujuan konfigurasi survei pada D-007 tidak dipakai lagi. D-014 untuk jeda dan publikasi hasil tidak berubah. Instrumen yang masih draf dapat dipasang karena halaman harus langsung terbuka.
+
+## D-024 Halaman survei menampilkan sembilan pertanyaan Lampiran III
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: halaman survei produksi menampilkan sembilan pertanyaan contoh kuesioner Lampiran III PermenPANRB Nomor 14 Tahun 2017 sekaligus. Pertanyaan itu tidak dipotong menurut instrumen yang dipasang pada konfigurasi. Nomor tampilan mengikuti contoh kuesioner: sarana dan prasarana nomor 8, penanganan pengaduan nomor 9. Urutan unsur pada badan lampiran tetap pengaduan 8 dan sarana 9. Kalimat unsur perilaku memakai pola kalimat unsur lain karena ekstraksi PDF terputus. Instrumen katalog itu berstatus verifikasi draf, sehingga jawaban tidak menjadi IKM resmi selama D-012 terbuka. Kode QR dan tautan pada daftar konfigurasi hanya muncul saat periode berlangsung. QR hanya memuat URL survei.
+- Alasan: pemilik meminta semua pertanyaan dari peraturan yang berlaku, pada halaman tersendiri tanpa menu beranda, dengan tombol QR dan tautan saat survei sedang berlangsung.
+- Konsekuensi: mockup demo tetap membuka pertanyaan bertahap. Teks SPKP dan SPAK tetap belum diisi. Pengiriman sembilan jawaban resmi menyimpan versi instrumen katalog draf itu, bukan versi instrumen konfigurasi. Lookup `unavailable` tetap menolak simpan. D-015 dan D-016 tidak berubah.
+
+## D-025 Alur profil dan pertanyaan pada halaman survei
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: seluruh bidang profil tampil sekaligus. Hanya NIK yang dapat diisi pada awal. Pencarian berjalan sendiri setelah NIK 16 digit. Data dari basis data ditampilkan tersensor dan tetap terkunci, lalu pertanyaan dibuka dan layar berpindah ke pertanyaan pertama. Data dari API membuka nomor telepon; pertanyaan tampil setelah nomor Indonesia valid. Data yang tidak ada di basis data maupun API membuka seluruh profil; pertanyaan tampil setelah seluruh bidang terisi. `unavailable` dan `timeout` tidak membuka isian manual. Sembilan pertanyaan pelayanan publik tetap satu rangkaian. Teks SPKP dan SPAK tidak dimasukkan karena naskah resminya belum diverifikasi. Perhitungan IKM, IPKP, dan IPAK tetap terpisah.
+- Alasan: pemilik meminta formulir yang lebih mudah diikuti, dengan sensor data tersimpan, dan satu lembar untuk ketiga instrumen.
+- Konsekuensi: D-024 tetap memakai sembilan pertanyaan Lampiran III. Bagian “sekaligus sejak halaman dibuka” diganti oleh gerbang profil pada keputusan ini. D-015 dan D-016 tidak berubah: gangguan API bukan `not_found`, dan telepon serta alamat tetap opsional di server. Pilihan memakai emoji Unicode, bukan berkas ikon berlisensi terpisah.
+
+## D-026 Isian manual saat kependudukan belum terhubung
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: selama kontrak Smartkampung belum dikonfirmasi, hasil `unavailable` dari provider produksi membuka seluruh profil untuk diisi manual. Status tetap `unavailable`, bukan `not_found`. Sumber field adalah manual dan belum terverifikasi. `timeout` serta `unavailable` dari gangguan provider lain tetap menolak isian dan penyimpanan. Brankas NIK yang belum dikunci juga tetap menolak penyimpanan.
+- Alasan: pemilik mencoba NIK yang tidak ada di basis data dan formulir tetap terkunci karena layanan kependudukan belum dapat dicek.
+- Konsekuensi: kalimat pada D-025 yang menutup isian saat `unavailable` tidak berlaku untuk provider produksi yang belum terhubung. D-015 dan D-016 tetap berlaku untuk gangguan API yang sungguh terjadi.
+
+## D-027 Pemetaan respons penduduk Smartkampung
+
+- Status: diterima.
+- Tanggal: 13 Oktober 2026.
+- Keputusan: pencarian penduduk memakai `GET` ke `{endpoint}/{nik}` dengan NIK 16 digit pada path. Respons sukses berbentuk `status` `success` dan objek `data`. Nama lengkap, alamat, RT, dan RW disalin dari `nama_lengkap`, `alamat`, `rt`, dan `rw`. Pendidikan dan pekerjaan disalin dari `pendidikan_akhir` dan `jenis_pekerjaan` hanya bila kode itu ada di katalog lokal. Usia dihitung dari `tanggal_lahir` pada zona `Asia/Jakarta` dan tanggal itu tidak disimpan. Wilayah digabung `no_prop`, `no_kab` dua digit, `no_kec` dua digit, dan `no_kel` empat digit, lalu disimpan hanya bila rangkaian itu ada di `domicile_areas`. Kode `jenis_kelamin` tidak diterjemahkan. Telepon tidak ada pada respons. Nomor KK, nama kepala keluarga, tempat lahir, agama, status kawin, hubungan keluarga, nama orang tua, dan status aktif tidak disimpan.
+- Permintaan mengirim nama aplikasi pada header `X-App-Name` dan kunci pada header `X-Api-Key`. Pada 13 Oktober 2026 server menjawab HTTP 401, `status` `unauthorized`, pesan `Authentication failed: App not found`. Tidak ada header batas laju. Bentuk tidak ditemukan belum teramati, jadi respons selain sukses tidak dijadikan `not_found`.
+- Status `unauthorized` membuka profil manual dan tetap belum terverifikasi. `timeout`, respons tidak valid, dan body non-sukses tetap mengunci penyimpanan. Lookup publik tetap menyensor nilai.
+- Alasan: pemilik memberi contoh respons sukses dan meminta kolom responden disesuaikan.
+- Konsekuensi: D-015, D-016, D-024, D-025, dan D-026 tidak diubah. Banner integrasi belum siap tidak tampil karena permintaan HTTP sudah dikirim. Selama server menolak aplikasi, data penduduk tidak terisi dari API.
+
+## D-028 Kode kelamin, usia, telepon, dan wilayah tersimpan
+
+- Status: diterima.
+- Tanggal: 14 Oktober 2026.
+- Keputusan: kode `jenis_kelamin` 1 disimpan sebagai `laki-laki` dan 2 sebagai `perempuan`. Kode lain tetap tidak diterjemahkan. Usia yang diisi manual dan usia hasil hitungan tanggal lahir diterima dari 15 sampai 122 tahun. Angka 122 mengikuti usia Jeanne Calment, catatan usia manusia terverifikasi yang tertinggi dan banyak dikutip. Telepon survei hanya angka, diawali `08`, sepanjang 10 sampai 12 digit. Tanda hubung, spasi, dan awalan `+62` ditolak. Pesan bidang telepon dan usia tampil saat diketik, tanpa menunggu kirim.
+- Wilayah yang sudah tersimpan dimuat lagi pada pencarian basis data dan ditampilkan tersensor. Wilayah yang kosong tetap dapat diisi. NIK yang sudah mengirim dalam 168 jam tetap pada jeda, sehingga pertanyaan tidak tampil. Hanya sembilan pertanyaan Lampiran III yang ditampilkan. Teks SPKP dan SPAK tidak ditambahkan.
+- Setelah kirim berhasil, halaman menampilkan “Terima kasih sudah mengisi survei.” lalu membuka beranda. Pilihan pada halaman survei memakai label dan latar terang.
+- Alasan: pemilik mengonfirmasi kode kelamin API, melihat wilayah tidak terisi ulang, dan meminta validasi langsung, ucapan terima kasih, serta pilihan yang berlabel.
+- Konsekuensi: kalimat D-016 tentang usia 1–120 dan telepon `0...` atau `+62...` tidak berlaku lagi untuk validasi survei. Kalimat D-027 yang tidak menerjemahkan kode jenis kelamin tidak berlaku untuk kode 1 dan 2. Riwayat kedua keputusan itu tidak diubah.
+
+## D-029 Master operasional dan pernyataan SPKP/SPAK
+
+- Status: diterima.
+- Tanggal: 14 Oktober 2026.
+- Keputusan: data uji wilayah Kabupaten Uji, layanan contoh, konfigurasi survei uji, dan seluruh pengiriman survei di basis lokal dihapus. Territory id 1 adalah Kabupaten Banyuwangi. Instrumen contoh dihapus. SKM id 4 tetap memakai sembilan pertanyaan Lampiran III. SPKP memakai id 1 dan SPAK memakai id 2. Keduanya berstatus draf, memakai sumber yang sama, dan memakai lima pernyataan yang diisi pemilik. Pernyataan itu belum dicocokkan ke lampiran resmi, jadi bukan dasar indeks.
+- Alasan: pemilik meminta data uji dibersihkan, identitas wilayah dimulai dari Banyuwangi, dan pernyataan SPKP serta SPAK diisi.
+- Konsekuensi: D-024 tetap menampilkan sembilan pertanyaan SKM pada halaman survei produksi. SPKP dan SPAK tersimpan di katalog instrumen. Akun lokal memakai kata sandi yang diminta pemilik. D-012 tetap terbuka.
+
+## D-030 Katalog instrumen hanya SPKP dan SPAK
+
+- Status: diterima.
+- Tanggal: 14 Oktober 2026.
+- Keputusan: seluruh baris instrumen, versi, unsur, pertanyaan, dan pilihan dihapus, lalu diisi ulang. Hanya ada dua instrumen. Id 1 adalah SPKP dan memakai sembilan pertanyaan yang sebelumnya ada pada SKM id 4. Id 2 adalah SPAK dan memakai lima pernyataan yang diisi pemilik. Tidak ada instrumen SKM dan tidak ada id 4. Keduanya tetap draf. Sembilan pertanyaan itu adalah teks Lampiran III yang dipindahkan ke SPKP atas instruksi pemilik, bukan lampiran SPKP yang sudah dicocokkan. Lima pernyataan SPAK tetap belum dicocokkan ke lampiran resmi.
+- Setelah kirim survei berhasil, modal menampilkan “Terima kasih sudah mengisi survei.” Beranda terbuka 3 detik kemudian.
+- Alasan: pemilik meminta katalog hanya SPKP dan SPAK, isi id 4 menjadi id 1, dan ucapan terima kasih berupa modal.
+- Konsekuensi: bagian D-029 yang menahan SKM di id 4 dan menaruh lima pernyataan pada SPKP tidak berlaku lagi. Riwayat D-029 tidak diubah. D-024 tetap menampilkan sembilan pertanyaan itu pada halaman survei. D-012 tetap terbuka.
+
+## D-031 Layanan kependudukan desa dan periode survei
+
+- Status: diterima.
+- Tanggal: 14 Oktober 2026.
+- Keputusan: setiap desa Kabupaten Banyuwangi, 189 unit, mendapat satu layanan “Layanan Administrasi Kependudukan” pada kategori Administrasi kependudukan. Kelurahan tidak diisi. Revisi standar 1 berstatus terbit dan memuat 14 komponen UU 25/2009. Isinya ringkasan praktik umum surat pengantar kependudukan di desa, bukan peraturan daerah dan bukan keputusan kepala desa. Petugas pengaduan, SK, SOP, dan rekognisi dikosongkan. Setiap desa mendapat konfigurasi “Survei Layanan Administrasi Kependudukan” yang langsung dapat diakses, dari 1 Januari 2026 sampai 30 November 2026. Tanggal 31 November tidak ada, jadi hari terakhir adalah 30 November. Target unik 40 memakai mode pantau, mengikuti bawaan formulir, dan bukan kuota keras. Instrumen yang dipasang adalah SPKP id 1 yang masih draf, sesuai D-023.
+- Alasan: pemilik meminta layanan dan konfigurasi untuk semua desa, dengan standar kependudukan umum dan berkas petugas yang kosong.
+- Konsekuensi: keterisian layanan 14 dari 18 bagian. Hasil agregat tetap tidak terbit. D-012 tetap terbuka.
+
+## D-032 Halaman survei menampilkan SPKP dan SPAK
+
+- Status: diterima.
+- Tanggal: 14 Oktober 2026.
+- Keputusan: halaman survei menampilkan 14 pertanyaan setelah gerbang profil. Nomor 1–9 adalah pertanyaan SPKP dari contoh kuesioner Lampiran III. Nomor 10–14 adalah lima pernyataan SPAK yang sudah tersimpan. Teks tidak ditambah. Kedua instrumen tetap draf. Satu pengiriman menyimpan keempat belas jawaban dan tetap memakai versi SPKP sebagai versi pengiriman. Ringkasan harian tiap unsur memakai versi instrumen unsur itu, sehingga unsur SPAK tidak dicatat pada versi SPKP.
+- Alasan: pemilik melihat halaman masih berhenti di pertanyaan 9 dan meminta lima pernyataan SPAK ikut tampil.
+- Konsekuensi: bagian D-024, D-025, D-028, dan D-030 yang menahan halaman pada sembilan pertanyaan tidak berlaku lagi. Riwayat keputusan itu tidak diubah. Indeks resmi tetap tertunda selama D-012. Laporan keluarga SPAK tetap hanya membaca konfigurasi yang instrumennya keluarga SPAK. Konfigurasi desa saat ini memasang SPKP, jadi laporan IPAK belum memuat konfigurasi itu. Daftar standar mendapat saringan kecamatan dan desa/kelurahan di kanan jumlah data. Ikon tautan konfigurasi membuka halaman survei di tab baru. Modal QR berada di tengah, dengan tombol Menuju tautan dan Salin tautan di bawah kode. Tombol Tutup dan Salin tautan pada footer modal dihapus.
+
+## D-033 Empat belas pertanyaan menjadi instrumen resmi
+
+- Status: diterima.
+- Tanggal: 14 Oktober 2026.
+- Keputusan: sembilan pertanyaan SPKP dan lima pernyataan SPAK yang sudah tersimpan ditetapkan resmi. Status verifikasi keduanya `verified` dan versi nomor 1 dibekukan. Teks tidak ditambah. Bobot tiap unsur sama di dalam instrumennya, dengan sisa pembulatan pada unsur terakhir SPKP agar jumlah bobot 1. IPKP memakai sembilan unsur SPKP. IPAK memakai lima unsur SPAK dan membaca jawaban pada konfigurasi yang memasang SPKP resmi. Konversi indeks tetap dikali 25. Kategori mutu tidak dikunci.
+- Alasan: pemilik meminta 14 pertanyaan itu bukan lagi draf dan sudah dapat dipakai sebagai indeks resmi.
+- Konsekuensi: bagian D-030 dan D-032 yang menahan status draf tidak berlaku lagi. Riwayat keputusan itu tidak diubah. D-012 tetap terbuka untuk pilihan 0,11 lawan 1/n pada naskah Berita Negara dan untuk tabel mutu. Indeks SKM tidak ikut ditetapkan. Publikasi hasil ke publik tetap terpisah.
+
+## D-034 Formulir konfigurasi memakai instrumen resmi dan satu layanan
+
+- Status: diterima.
+- Tanggal: 14 Oktober 2026.
+- Keputusan: formulir konfigurasi tidak lagi meminta instrumen, kode, atau mode target. Satu survei memakai seluruh instrumen yang status versinya bukan draf dan status verifikasinya sudah diverifikasi. Kode dibuat server dari kode layanan dan tahun tanggal mulai, unik pada desa atau kelurahan itu. Konfigurasi baru memakai mode pemantauan. Layanan dipilih lewat satu select dari layanan aktif pada desa atau kelurahan itu yang revisi standarnya sudah terbit. Revisi terbit terbaru yang dipasang tetap tersimpan bila layanan yang sama disimpan ulang. Kode dan mode target konfigurasi yang sudah ada tidak diubah.
+- Alasan: pemilik meminta pemilihan instrumen dihapus karena satu survei memakai semua instrumen aktif, kode dibuat otomatis, mode target tidak dipakai, dan layanan diambil dari layanan aktif unit tersebut.
+- Konsekuensi: kalimat D-023 yang mengizinkan instrumen draf dipasang tidak berlaku untuk penyimpanan baru. Riwayat D-023 tidak diubah. Laporan tanpa parameter keluarga menampilkan SPKP bila cakupan tidak memiliki konfigurasi SKM. IPKP dan IPAK tetap terpisah. Kategori mutu belum dikunci.

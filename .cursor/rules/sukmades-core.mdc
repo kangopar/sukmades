@@ -1,0 +1,44 @@
+---
+description: Aturan inti SUKMADES yang wajib dibaca sebelum setiap instruksi
+alwaysApply: true
+---
+
+# SUKMADES — aturan inti
+
+## Sebelum setiap instruksi baru
+
+1. Baca ulang berkas ini.
+2. Baca aturan proyek lain yang relevan:
+   - UI: `.cursor/rules/sukmades-frontend.mdc`
+   - server, data, dan akses: `.cursor/rules/sukmades-backend.mdc`
+   - survei, identitas, instrumen, dan laporan: `.cursor/rules/sukmades-survey.mdc`
+3. Baca `AGENTS.md` di root jika berkas itu ada.
+4. Baca `docs/progress.md` dan `docs/decisions.md`.
+5. Baca bagian yang terkait di `docs/product-spec.md`, `docs/architecture.md`, `docs/survey-methodology.md`, dan `docs/references.md`.
+6. Periksa isi repository dan perubahan lokal.
+7. Jangan memakai ingatan percakapan sebagai pengganti pembacaan aturan dan dokumen.
+
+Untuk setiap perubahan kode, konfigurasi, migrasi, atau perilaku aplikasi, baca juga `.cursor/rules/sukmades-audit.mdc`.
+
+Untuk pertanyaan yang tidak mengubah apa pun, baca aturan serta dokumen yang relevan, lalu jawab. Jangan mengubah berkas tanpa kebutuhan.
+
+Jika aturan wajib tidak dapat dibaca, nyatakan keterbatasannya. Jangan mengarang isi aturan dan jangan mengklaim sudah membacanya.
+
+Sebelum mengedit, sampaikan pembaruan singkat tentang cakupan pekerjaan dan hasil pemeriksaan.
+
+## Urutan kerja
+
+baca aturan → periksa kondisi → implementasi → verifikasi → audit → perbaikan → verifikasi ulang → dokumentasi audit → changelog → progress.
+
+Kerjakan hanya tahap yang diminta di `docs/progress.md`. Jangan otomatis masuk tahap berikutnya.
+
+## Batas yang selalu berlaku
+
+Rincian ada di dokumen, bukan di aturan ini.
+
+- Bahasa antarmuka: Indonesia.
+- Waktu bisnis: `Asia/Jakarta`. Timestamp disimpan dalam UTC.
+- Policy dan scope data diberlakukan di server. Hak melihat identitas responden terpisah dari hak membaca laporan.
+- NIK tidak masuk URL, log, analytics, QR, browser storage, atau Inertia shared props.
+- Jangan memakai `--ignore-platform-reqs` untuk memaksa dependensi yang tidak kompatibel dengan PHP 8.4.
+- Jangan mengarang endpoint, kredensial, atau teks instrumen resmi yang belum diverifikasi di `docs/references.md`.

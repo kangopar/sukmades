@@ -1,0 +1,26 @@
+---
+description: Aturan server, Policy, scope data, dan database SUKMADES
+globs: "{app,bootstrap,config,database,routes,tests}/**/*.php"
+alwaysApply: false
+---
+
+# Backend SUKMADES
+
+Baca `docs/architecture.md` dan `docs/decisions.md` sebelum mengubah server, konfigurasi, atau skema.
+
+- Runtime minor PHP 8.4, patch terbaru yang sudah diverifikasi. Samakan minor pada CLI, PHP-FPM, scheduler, dan queue worker.
+- Jangan memakai `--ignore-platform-reqs`. Jika dependensi wajib menolak PHP 8.4, berhenti dan catat buktinya di `docs/decisions.md`.
+- Modular monolith sesuai batas domain di arsitektur. Policy dan scope wilayah ada di server, bukan hanya di menu.
+- Role tidak sama dengan cakupan wilayah. Hak `respondent.identity.view` tidak mengikuti hak baca laporan.
+- Simpan timestamp dalam UTC. Hitung jendela bisnis dengan `Asia/Jakarta`.
+- Constraint dan indeks menjaga integritas yang disebut spesifikasi. Migrasi harus aman untuk MySQL 8.
+- Rahasia tidak masuk repository. Kunci enkripsi NIK dan kunci HMAC lookup terpisah dari `APP_KEY`. API key Smartkampung hanya berasal dari environment, tidak dari dokumentasi atau fixture.
+- Service membaca `config()`, bukan `env()`. Kontrak Smartkampung yang masih null di `config/smartkampung.php` tidak boleh ditebak. Provider produksi tidak mengirim HTTP sebelum kontrak wire dikonfirmasi.
+- Jangan mencatat credential, NIK lengkap, atau payload biodata mentah.
+
+```php
+// scope contoh: admin desa hanya melihat unit yang ditugaskan
+SurveyConfiguration::query()
+    ->whereIn('territory_unit_id', $actor->scopedUnitIds())
+    ->get();
+```
