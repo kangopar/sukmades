@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Access\ReportController::show
- * @see app/Http/Controllers/Access/ReportController.php:20
+ * @see app/Http/Controllers/Access/ReportController.php:29
  * @route '/admin/laporan'
  */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::show
- * @see app/Http/Controllers/Access/ReportController.php:20
+ * @see app/Http/Controllers/Access/ReportController.php:29
  * @route '/admin/laporan'
  */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::show
- * @see app/Http/Controllers/Access/ReportController.php:20
+ * @see app/Http/Controllers/Access/ReportController.php:29
  * @route '/admin/laporan'
  */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Access\ReportController::show
- * @see app/Http/Controllers/Access/ReportController.php:20
+ * @see app/Http/Controllers/Access/ReportController.php:29
  * @route '/admin/laporan'
  */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Access\ReportController::show
- * @see app/Http/Controllers/Access/ReportController.php:20
+ * @see app/Http/Controllers/Access/ReportController.php:29
  * @route '/admin/laporan'
  */
     const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Access\ReportController::show
- * @see app/Http/Controllers/Access/ReportController.php:20
+ * @see app/Http/Controllers/Access/ReportController.php:29
  * @route '/admin/laporan'
  */
         showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Access\ReportController::show
- * @see app/Http/Controllers/Access/ReportController.php:20
+ * @see app/Http/Controllers/Access/ReportController.php:29
  * @route '/admin/laporan'
  */
         showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -78,8 +78,500 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     show.form = showForm
 /**
+* @see \App\Http\Controllers\Access\ReportController::pdf
+ * @see app/Http/Controllers/Access/ReportController.php:64
+ * @route '/admin/laporan/pdf'
+ */
+export const pdf = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: pdf.url(options),
+    method: 'get',
+})
+
+pdf.definition = {
+    methods: ["get","head"],
+    url: '/admin/laporan/pdf',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::pdf
+ * @see app/Http/Controllers/Access/ReportController.php:64
+ * @route '/admin/laporan/pdf'
+ */
+pdf.url = (options?: RouteQueryOptions) => {
+    return pdf.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::pdf
+ * @see app/Http/Controllers/Access/ReportController.php:64
+ * @route '/admin/laporan/pdf'
+ */
+pdf.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: pdf.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Access\ReportController::pdf
+ * @see app/Http/Controllers/Access/ReportController.php:64
+ * @route '/admin/laporan/pdf'
+ */
+pdf.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: pdf.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Access\ReportController::pdf
+ * @see app/Http/Controllers/Access/ReportController.php:64
+ * @route '/admin/laporan/pdf'
+ */
+    const pdfForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: pdf.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Access\ReportController::pdf
+ * @see app/Http/Controllers/Access/ReportController.php:64
+ * @route '/admin/laporan/pdf'
+ */
+        pdfForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: pdf.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Access\ReportController::pdf
+ * @see app/Http/Controllers/Access/ReportController.php:64
+ * @route '/admin/laporan/pdf'
+ */
+        pdfForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: pdf.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    pdf.form = pdfForm
+/**
+* @see \App\Http\Controllers\Access\ReportController::excel
+ * @see app/Http/Controllers/Access/ReportController.php:83
+ * @route '/admin/laporan/excel'
+ */
+export const excel = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: excel.url(options),
+    method: 'get',
+})
+
+excel.definition = {
+    methods: ["get","head"],
+    url: '/admin/laporan/excel',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::excel
+ * @see app/Http/Controllers/Access/ReportController.php:83
+ * @route '/admin/laporan/excel'
+ */
+excel.url = (options?: RouteQueryOptions) => {
+    return excel.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::excel
+ * @see app/Http/Controllers/Access/ReportController.php:83
+ * @route '/admin/laporan/excel'
+ */
+excel.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: excel.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Access\ReportController::excel
+ * @see app/Http/Controllers/Access/ReportController.php:83
+ * @route '/admin/laporan/excel'
+ */
+excel.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: excel.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Access\ReportController::excel
+ * @see app/Http/Controllers/Access/ReportController.php:83
+ * @route '/admin/laporan/excel'
+ */
+    const excelForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: excel.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Access\ReportController::excel
+ * @see app/Http/Controllers/Access/ReportController.php:83
+ * @route '/admin/laporan/excel'
+ */
+        excelForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: excel.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Access\ReportController::excel
+ * @see app/Http/Controllers/Access/ReportController.php:83
+ * @route '/admin/laporan/excel'
+ */
+        excelForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: excel.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    excel.form = excelForm
+/**
+* @see \App\Http\Controllers\Access\ReportController::choices
+ * @see app/Http/Controllers/Access/ReportController.php:187
+ * @route '/admin/laporan/saringan'
+ */
+export const choices = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: choices.url(options),
+    method: 'get',
+})
+
+choices.definition = {
+    methods: ["get","head"],
+    url: '/admin/laporan/saringan',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::choices
+ * @see app/Http/Controllers/Access/ReportController.php:187
+ * @route '/admin/laporan/saringan'
+ */
+choices.url = (options?: RouteQueryOptions) => {
+    return choices.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::choices
+ * @see app/Http/Controllers/Access/ReportController.php:187
+ * @route '/admin/laporan/saringan'
+ */
+choices.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: choices.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Access\ReportController::choices
+ * @see app/Http/Controllers/Access/ReportController.php:187
+ * @route '/admin/laporan/saringan'
+ */
+choices.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: choices.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Access\ReportController::choices
+ * @see app/Http/Controllers/Access/ReportController.php:187
+ * @route '/admin/laporan/saringan'
+ */
+    const choicesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: choices.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Access\ReportController::choices
+ * @see app/Http/Controllers/Access/ReportController.php:187
+ * @route '/admin/laporan/saringan'
+ */
+        choicesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: choices.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Access\ReportController::choices
+ * @see app/Http/Controllers/Access/ReportController.php:187
+ * @route '/admin/laporan/saringan'
+ */
+        choicesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: choices.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    choices.form = choicesForm
+/**
+* @see \App\Http\Controllers\Access\ReportController::section
+ * @see app/Http/Controllers/Access/ReportController.php:195
+ * @route '/admin/laporan/bagian'
+ */
+export const section = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: section.url(options),
+    method: 'get',
+})
+
+section.definition = {
+    methods: ["get","head"],
+    url: '/admin/laporan/bagian',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::section
+ * @see app/Http/Controllers/Access/ReportController.php:195
+ * @route '/admin/laporan/bagian'
+ */
+section.url = (options?: RouteQueryOptions) => {
+    return section.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::section
+ * @see app/Http/Controllers/Access/ReportController.php:195
+ * @route '/admin/laporan/bagian'
+ */
+section.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: section.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Access\ReportController::section
+ * @see app/Http/Controllers/Access/ReportController.php:195
+ * @route '/admin/laporan/bagian'
+ */
+section.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: section.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Access\ReportController::section
+ * @see app/Http/Controllers/Access/ReportController.php:195
+ * @route '/admin/laporan/bagian'
+ */
+    const sectionForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: section.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Access\ReportController::section
+ * @see app/Http/Controllers/Access/ReportController.php:195
+ * @route '/admin/laporan/bagian'
+ */
+        sectionForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: section.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Access\ReportController::section
+ * @see app/Http/Controllers/Access/ReportController.php:195
+ * @route '/admin/laporan/bagian'
+ */
+        sectionForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: section.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    section.form = sectionForm
+/**
+* @see \App\Http\Controllers\Access\ReportController::rows
+ * @see app/Http/Controllers/Access/ReportController.php:218
+ * @route '/admin/laporan/baris'
+ */
+export const rows = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: rows.url(options),
+    method: 'get',
+})
+
+rows.definition = {
+    methods: ["get","head"],
+    url: '/admin/laporan/baris',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::rows
+ * @see app/Http/Controllers/Access/ReportController.php:218
+ * @route '/admin/laporan/baris'
+ */
+rows.url = (options?: RouteQueryOptions) => {
+    return rows.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::rows
+ * @see app/Http/Controllers/Access/ReportController.php:218
+ * @route '/admin/laporan/baris'
+ */
+rows.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: rows.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Access\ReportController::rows
+ * @see app/Http/Controllers/Access/ReportController.php:218
+ * @route '/admin/laporan/baris'
+ */
+rows.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: rows.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Access\ReportController::rows
+ * @see app/Http/Controllers/Access/ReportController.php:218
+ * @route '/admin/laporan/baris'
+ */
+    const rowsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: rows.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Access\ReportController::rows
+ * @see app/Http/Controllers/Access/ReportController.php:218
+ * @route '/admin/laporan/baris'
+ */
+        rowsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: rows.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Access\ReportController::rows
+ * @see app/Http/Controllers/Access/ReportController.php:218
+ * @route '/admin/laporan/baris'
+ */
+        rowsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: rows.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    rows.form = rowsForm
+/**
+* @see \App\Http\Controllers\Access\ReportController::row
+ * @see app/Http/Controllers/Access/ReportController.php:268
+ * @route '/admin/laporan/baris/{submission}'
+ */
+export const row = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: row.url(args, options),
+    method: 'get',
+})
+
+row.definition = {
+    methods: ["get","head"],
+    url: '/admin/laporan/baris/{submission}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::row
+ * @see app/Http/Controllers/Access/ReportController.php:268
+ * @route '/admin/laporan/baris/{submission}'
+ */
+row.url = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { submission: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { submission: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    submission: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        submission: typeof args.submission === 'object'
+                ? args.submission.id
+                : args.submission,
+                }
+
+    return row.definition.url
+            .replace('{submission}', parsedArgs.submission.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Access\ReportController::row
+ * @see app/Http/Controllers/Access/ReportController.php:268
+ * @route '/admin/laporan/baris/{submission}'
+ */
+row.get = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: row.url(args, options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Access\ReportController::row
+ * @see app/Http/Controllers/Access/ReportController.php:268
+ * @route '/admin/laporan/baris/{submission}'
+ */
+row.head = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: row.url(args, options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Access\ReportController::row
+ * @see app/Http/Controllers/Access/ReportController.php:268
+ * @route '/admin/laporan/baris/{submission}'
+ */
+    const rowForm = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: row.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Access\ReportController::row
+ * @see app/Http/Controllers/Access/ReportController.php:268
+ * @route '/admin/laporan/baris/{submission}'
+ */
+        rowForm.get = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: row.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Access\ReportController::row
+ * @see app/Http/Controllers/Access/ReportController.php:268
+ * @route '/admin/laporan/baris/{submission}'
+ */
+        rowForm.head = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: row.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    row.form = rowForm
+/**
 * @see \App\Http\Controllers\Access\ReportController::reasons
- * @see app/Http/Controllers/Access/ReportController.php:54
+ * @see app/Http/Controllers/Access/ReportController.php:100
  * @route '/admin/laporan/alasan'
  */
 export const reasons = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +586,7 @@ reasons.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::reasons
- * @see app/Http/Controllers/Access/ReportController.php:54
+ * @see app/Http/Controllers/Access/ReportController.php:100
  * @route '/admin/laporan/alasan'
  */
 reasons.url = (options?: RouteQueryOptions) => {
@@ -103,7 +595,7 @@ reasons.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::reasons
- * @see app/Http/Controllers/Access/ReportController.php:54
+ * @see app/Http/Controllers/Access/ReportController.php:100
  * @route '/admin/laporan/alasan'
  */
 reasons.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +604,7 @@ reasons.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Access\ReportController::reasons
- * @see app/Http/Controllers/Access/ReportController.php:54
+ * @see app/Http/Controllers/Access/ReportController.php:100
  * @route '/admin/laporan/alasan'
  */
 reasons.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +614,7 @@ reasons.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Access\ReportController::reasons
- * @see app/Http/Controllers/Access/ReportController.php:54
+ * @see app/Http/Controllers/Access/ReportController.php:100
  * @route '/admin/laporan/alasan'
  */
     const reasonsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +624,7 @@ reasons.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Access\ReportController::reasons
- * @see app/Http/Controllers/Access/ReportController.php:54
+ * @see app/Http/Controllers/Access/ReportController.php:100
  * @route '/admin/laporan/alasan'
  */
         reasonsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +633,7 @@ reasons.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Access\ReportController::reasons
- * @see app/Http/Controllers/Access/ReportController.php:54
+ * @see app/Http/Controllers/Access/ReportController.php:100
  * @route '/admin/laporan/alasan'
  */
         reasonsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +649,7 @@ reasons.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     reasons.form = reasonsForm
 /**
 * @see \App\Http\Controllers\Access\ReportController::storeSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
 export const storeSnapshot = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +664,7 @@ storeSnapshot.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::storeSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
 storeSnapshot.url = (options?: RouteQueryOptions) => {
@@ -181,7 +673,7 @@ storeSnapshot.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::storeSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
 storeSnapshot.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +683,7 @@ storeSnapshot.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\Access\ReportController::storeSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
     const storeSnapshotForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +693,7 @@ storeSnapshot.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\Access\ReportController::storeSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
         storeSnapshotForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -212,7 +704,7 @@ storeSnapshot.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     storeSnapshot.form = storeSnapshotForm
 /**
 * @see \App\Http\Controllers\Access\ReportController::publishSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
 export const publishSnapshot = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -227,7 +719,7 @@ publishSnapshot.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::publishSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
 publishSnapshot.url = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -260,7 +752,7 @@ publishSnapshot.url = (args: { snapshot: number | { id: number } } | [snapshot: 
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::publishSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
 publishSnapshot.post = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -270,7 +762,7 @@ publishSnapshot.post = (args: { snapshot: number | { id: number } } | [snapshot:
 
     /**
 * @see \App\Http\Controllers\Access\ReportController::publishSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
     const publishSnapshotForm = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -280,7 +772,7 @@ publishSnapshot.post = (args: { snapshot: number | { id: number } } | [snapshot:
 
             /**
 * @see \App\Http\Controllers\Access\ReportController::publishSnapshot
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
         publishSnapshotForm.post = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -289,6 +781,6 @@ publishSnapshot.post = (args: { snapshot: number | { id: number } } | [snapshot:
         })
     
     publishSnapshot.form = publishSnapshotForm
-const ReportController = { show, reasons, storeSnapshot, publishSnapshot }
+const ReportController = { show, pdf, excel, choices, section, rows, row, reasons, storeSnapshot, publishSnapshot }
 
 export default ReportController

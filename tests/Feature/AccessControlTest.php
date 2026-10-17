@@ -86,6 +86,22 @@ class AccessControlTest extends TestCase
         }
     }
 
+    public function test_operational_pages_are_not_stored_and_logout_ends_the_session(): void
+    {
+        [$kabupaten] = $this->territories();
+        $admin = User::factory()->create();
+        $this->assign($admin, 'super_admin', $kabupaten);
+
+        $response = $this->actingAs($admin)->get('/admin');
+
+        $response->assertOk();
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $response->assertSee('"encryptHistory":true', false);
+
+        $this->post(route('logout'))->assertRedirect();
+        $this->get('/admin/laporan')->assertRedirect(route('login'));
+    }
+
     public function test_each_role_receives_only_its_template_inside_its_territory(): void
     {
         [$kabupaten, $kecamatan, $desa, , , $otherKabupaten] = $this->territories();
@@ -434,7 +450,16 @@ class AccessControlTest extends TestCase
             'ids' => [$admin->id],
         ])->assertInvalid(['ids']);
 
-        $this->assertNull($admin->fresh()->disabled_at);
+        $this->actingAs($admin)->delete('/settings/profile', [
+            'password' => 'password',
+        ])->assertInvalid(['password']);
+        $this->assertNotNull($admin->fresh());
+
+        $plain = User::factory()->create();
+        $this->actingAs($plain)->delete('/settings/profile', [
+            'password' => 'password',
+        ])->assertRedirect('/');
+        $this->assertNull(User::query()->find($plain->id));
     }
 
     public function test_bootstrap_reads_password_only_from_configuration(): void

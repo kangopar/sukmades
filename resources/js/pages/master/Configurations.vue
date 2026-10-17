@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import type { FormOption } from '@/components/form/types';
 import type { RowAction, TableColumn } from '@/components/table/types';
 import { useListQuery } from '@/composables/useListQuery';
+import { pageLoading } from '@/lib/pageLoading';
 
 type Place = FormOption & { parent: string };
 type Row = {
@@ -267,7 +268,7 @@ function remove(): void {
             <p v-if="removing">{{ removing.name }} hilang dari daftar dan halaman survei. Data tidak dihapus permanen.</p>
             <DialogFooter>
                 <button class="adm-btn-soft" type="button" @click="removing = null">Batal</button>
-                <button class="adm-btn" type="button" @click="remove">Hapus</button>
+                <button class="adm-btn" type="button" :disabled="pageLoading.mutating" @click="remove">Hapus</button>
             </DialogFooter>
         </DialogContent>
     </Dialog>

@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Middleware\EnsureDemoAdmin;
+use App\Http\Middleware\EnsureOperationalAccess;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\LimitSurveyTraffic;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\EncryptHistoryMiddleware;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,14 +24,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->alias([
-            'demo.admin' => \App\Http\Middleware\EnsureDemoAdmin::class,
-            'operational' => \App\Http\Middleware\EnsureOperationalAccess::class,
+            'demo.admin' => EnsureDemoAdmin::class,
+            'operational' => EnsureOperationalAccess::class,
+            'survey.limit' => LimitSurveyTraffic::class,
         ]);
 
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            EncryptHistoryMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

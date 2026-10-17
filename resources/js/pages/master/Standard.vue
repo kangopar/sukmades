@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import { pageLoading } from '@/lib/pageLoading';
 import SukEditor from '@/components/form/SukEditor.vue';
 import SukField from '@/components/form/SukField.vue';
 import SukTextarea from '@/components/form/SukTextarea.vue';
@@ -113,19 +114,19 @@ function save(): void {
         <Link href="/admin/layanan" class="adm-btn-warning ml-auto self-start"><i class="ri-arrow-left-line" aria-hidden="true" /> Kembali</Link>
     </div>
     <div v-if="showStatusActions" class="mb-4 flex flex-wrap items-center gap-2">
-        <button v-if="canCreate && revision?.status === 'published'" class="adm-btn" type="button" @click="router.post(`/admin/revisi-standar/${revision.id}/buka`)">
+        <button v-if="canCreate && revision?.status === 'published'" class="adm-btn" type="button" :disabled="pageLoading.mutating" @click="router.post(`/admin/revisi-standar/${revision.id}/buka`)">
             Buat revisi baru
         </button>
-        <button v-if="canSubmit && revision && ['draft', 'revision_requested'].includes(revision.status)" class="adm-btn" type="button" @click="router.post(`/admin/revisi-standar/${revision.id}/ajukan`)">
+        <button v-if="canSubmit && revision && ['draft', 'revision_requested'].includes(revision.status)" class="adm-btn" type="button" :disabled="pageLoading.mutating" @click="router.post(`/admin/revisi-standar/${revision.id}/ajukan`)">
             Ajukan
         </button>
-        <button v-if="canReview && revision?.status === 'submitted'" class="adm-btn" type="button" @click="router.post(`/admin/revisi-standar/${revision.id}/tinjau`, { decision: 'approve', review_note: note })">
+        <button v-if="canReview && revision?.status === 'submitted'" class="adm-btn" type="button" :disabled="pageLoading.mutating" @click="router.post(`/admin/revisi-standar/${revision.id}/tinjau`, { decision: 'approve', review_note: note })">
             Setujui
         </button>
-        <button v-if="canReview && revision?.status === 'submitted'" class="adm-btn-soft" type="button" @click="router.post(`/admin/revisi-standar/${revision.id}/tinjau`, { decision: 'revision', review_note: note })">
+        <button v-if="canReview && revision?.status === 'submitted'" class="adm-btn-soft" type="button" :disabled="pageLoading.mutating" @click="router.post(`/admin/revisi-standar/${revision.id}/tinjau`, { decision: 'revision', review_note: note })">
             Minta revisi
         </button>
-        <button v-if="canPublish && revision?.status === 'approved'" class="adm-btn" type="button" @click="router.post(`/admin/revisi-standar/${revision.id}/terbit`)">
+        <button v-if="canPublish && revision?.status === 'approved'" class="adm-btn" type="button" :disabled="pageLoading.mutating" @click="router.post(`/admin/revisi-standar/${revision.id}/terbit`)">
             Publikasikan
         </button>
     </div>

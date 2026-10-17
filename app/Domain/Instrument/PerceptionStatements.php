@@ -14,7 +14,7 @@ use RuntimeException;
 
 /**
  * Lima pernyataan yang diisi pemilik pada 14 Oktober 2026.
- * Teks ini belum dicocokkan ke lampiran resmi, jadi statusnya tetap draf.
+ * Penetapan pemilik bukan pencocokan lampiran yang belum terbaca.
  */
 final class PerceptionStatements
 {
@@ -83,6 +83,7 @@ final class PerceptionStatements
             }
 
             EqualElementWeights::accept($instrument, $version, self::SOURCE);
+            self::slot($version, 'spak');
 
             return $version->load('elements.questions.options');
         });
@@ -112,6 +113,14 @@ final class PerceptionStatements
         InstrumentElement::query()->where('instrument_version_id', $version->id)->delete();
         self::fill($version);
         EqualElementWeights::accept($instrument, $version, self::SOURCE);
+        self::slot($version, 'spak');
+    }
+
+    private static function slot(InstrumentVersion $version, string $slot): void
+    {
+        if ($version->release_slot === null) {
+            $version->forceFill(['release_slot' => $slot])->save();
+        }
     }
 
     private static function version(Instrument $instrument): InstrumentVersion

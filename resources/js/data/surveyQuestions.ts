@@ -8,6 +8,8 @@ export type SurveyChoice = {
     id: string;
     score: number;
     label: string;
+    normalizedScore?: string;
+    isNotApplicable?: boolean;
 };
 
 export type SurveyQuestion = {

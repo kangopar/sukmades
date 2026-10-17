@@ -19,8 +19,9 @@ class SurveySubmission extends Model
 {
     protected $fillable = [
         'survey_configuration_id', 'service_id', 'standard_revision_id', 'instrument_version_id',
-        'respondent_id', 'receipt', 'sex_snapshot', 'age_snapshot', 'education_snapshot',
-        'occupation_snapshot', 'comment', 'submitted_at', 'contribution_state',
+        'instrument_package_id', 'answer_coverage', 'answer_score_sum', 'scored_answer_count', 'respondent_id', 'receipt', 'sex_snapshot',
+        'age_snapshot', 'education_snapshot', 'occupation_snapshot', 'domicile_district_code',
+        'domicile_village_code', 'profile_source', 'comment', 'submitted_at', 'contribution_state',
         'contribution_version', 'invalidated_at', 'invalidation_reason', 'restored_at',
     ];
 
@@ -42,6 +43,14 @@ class SurveySubmission extends Model
     public function configuration(): BelongsTo
     {
         return $this->belongsTo(SurveyConfiguration::class, 'survey_configuration_id');
+    }
+
+    /**
+     * @return BelongsTo<Service, $this>
+     */
+    public function service(): BelongsTo
+    {
+        return $this->belongsTo(Service::class);
     }
 
     /**

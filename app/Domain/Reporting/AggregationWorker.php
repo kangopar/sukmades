@@ -12,26 +12,35 @@ use App\Models\SurveyProjectionReceipt;
 use App\Models\SurveyReportRespondent;
 use App\Models\SurveySubmission;
 use Illuminate\Database\DeadlockException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use PDOException;
+use RuntimeException;
 use Throwable;
 
 final class AggregationWorker
 {
+    private ?int $generationId = null;
+
+    private bool $replaying = false;
+
     public function __construct(
         private readonly ProjectionCursorStore $cursors,
         private readonly SubmissionDelta $deltas,
     ) {}
 
-    public function apply(int $eventId, bool $replaying = false): string
+    public function apply(int $eventId, bool $replaying = false, ?int $generationId = null): string
     {
+        $this->replaying = $replaying;
+        $this->generationId = $generationId ?? app(ActiveProjection::class)->id();
+
         for ($attempt = 1; $attempt <= 3; $attempt++) {
             try {
-                return DB::transaction(function () use ($eventId, $replaying): string {
+                return DB::transaction(function () use ($eventId): string {
                     $cursor = $this->cursors->lock();
 
-                    if ($cursor->rebuilding && ! $replaying) {
+                    if ($cursor->rebuilding && ! $this->replaying) {
                         return 'deferred';
                     }
 
@@ -41,28 +50,34 @@ final class AggregationWorker
                         return 'deferred';
                     }
 
-                    $receipt = SurveyProjectionReceipt::query()
-                        ->where('survey_outbox_event_id', $event->id)
-                        ->where('projection', AggregateProjection::NAME)
-                        ->first();
+                    $receipt = $this->receiptQuery($event->id)->first();
 
-                    if ($event->processed_at !== null || $receipt !== null) {
+                    if ($this->shadowing()) {
+                        if ($receipt !== null) {
+                            return 'duplicate';
+                        }
+                    } elseif ($event->processed_at !== null || $receipt !== null) {
                         $this->finish($event, $cursor);
 
                         return 'duplicate';
                     }
 
-                    $hasGap = SurveyOutboxEvent::query()
-                        ->where('id', '<', $event->id)
-                        ->whereNull('processed_at')
-                        ->exists();
+                    if (! $this->shadowing()) {
+                        $hasGap = SurveyOutboxEvent::query()
+                            ->where('id', '<', $event->id)
+                            ->whereNull('processed_at')
+                            ->exists();
 
-                    if ($hasGap) {
-                        return 'deferred';
+                        if ($hasGap) {
+                            return 'deferred';
+                        }
                     }
 
                     $submission = SurveySubmission::query()->whereKey($event->survey_submission_id)->lockForUpdate()->firstOrFail();
                     $this->chaos();
+                    $stored = $this->readState($submission);
+                    $submission->contribution_state = $stored['state'];
+                    $submission->contribution_version = $stored['version'];
 
                     if ($event->sequence > $submission->contribution_version + 1) {
                         return 'deferred';
@@ -83,25 +98,15 @@ final class AggregationWorker
                         $this->applyRespondent($submission, $sign);
                     }
 
-                    $submission->contribution_version = $event->sequence;
-                    $submission->contribution_state = match ($event->type) {
-                        'submission.invalidated' => 'invalidated',
-                        default => 'counted',
-                    };
-
-                    if ($event->type === 'submission.invalidated') {
-                        $submission->invalidated_at = $event->created_at;
-                    }
-
-                    if ($event->type === 'submission.restored') {
-                        $submission->restored_at = $event->created_at;
-                    }
-
-                    $submission->save();
+                    $this->writeState($submission, $event);
                     $this->finish($event, $cursor);
 
                     return 'applied';
                 });
+            } catch (AggregationBlocked $blocked) {
+                $this->recordFailure($eventId, $blocked);
+
+                throw $blocked;
             } catch (DeadlockException|PDOException $exception) {
                 if (! $this->isDeadlock($exception) || $attempt === 3) {
                     throw $exception;
@@ -156,6 +161,7 @@ final class AggregationWorker
     {
         $element = InstrumentElement::query()->find($elementId);
         $grain = [
+            'generation_id' => $this->generationId,
             'business_date' => $businessDate,
             'survey_configuration_id' => $submission->survey_configuration_id,
             'territory_id' => $territoryId,
@@ -185,9 +191,7 @@ final class AggregationWorker
 
     private function applyRespondent(SurveySubmission $submission, int $sign): void
     {
-        $row = SurveyReportRespondent::query()
-            ->where('survey_configuration_id', $submission->survey_configuration_id)
-            ->where('respondent_id', $submission->respondent_id)
+        $row = $this->respondentQuery($submission)
             ->lockForUpdate()
             ->first();
 
@@ -198,6 +202,7 @@ final class AggregationWorker
 
             try {
                 $created = SurveyReportRespondent::query()->create([
+                    'generation_id' => $this->generationId,
                     'survey_configuration_id' => $submission->survey_configuration_id,
                     'respondent_id' => $submission->respondent_id,
                     'valid_submission_count' => 0,
@@ -206,9 +211,7 @@ final class AggregationWorker
                 $created = null;
             }
 
-            $row = SurveyReportRespondent::query()
-                ->where('survey_configuration_id', $submission->survey_configuration_id)
-                ->where('respondent_id', $submission->respondent_id)
+            $row = $this->respondentQuery($submission)
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -232,10 +235,17 @@ final class AggregationWorker
         SurveyProjectionReceipt::query()->firstOrCreate([
             'survey_outbox_event_id' => $event->id,
             'projection' => AggregateProjection::NAME,
+            'generation_id' => $this->generationId,
         ]);
+
+        if ($this->shadowing()) {
+            return;
+        }
 
         if ($event->processed_at === null) {
             $event->processed_at = now();
+            $event->failed_at = null;
+            $event->failure_message = null;
             $event->save();
         }
 
@@ -248,6 +258,114 @@ final class AggregationWorker
             $cursor->high_water_event_id = $event->id;
             $cursor->save();
         }
+    }
+
+    private function shadowing(): bool
+    {
+        return $this->replaying && $this->generationId !== app(ActiveProjection::class)->id();
+    }
+
+    /**
+     * @return array{state: string, version: int}
+     */
+    private function readState(SurveySubmission $submission): array
+    {
+        if (! $this->shadowing()) {
+            return [
+                'state' => (string) $submission->getOriginal('contribution_state'),
+                'version' => (int) $submission->getOriginal('contribution_version'),
+            ];
+        }
+
+        $row = DB::table('survey_projection_submission_states')
+            ->where('generation_id', $this->generationId)
+            ->where('survey_submission_id', $submission->id)
+            ->lockForUpdate()
+            ->first();
+
+        if ($row === null) {
+            DB::table('survey_projection_submission_states')->insert([
+                'generation_id' => $this->generationId,
+                'survey_submission_id' => $submission->id,
+                'contribution_state' => 'pending',
+                'contribution_version' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return ['state' => 'pending', 'version' => 0];
+        }
+
+        return [
+            'state' => (string) $row->contribution_state,
+            'version' => (int) $row->contribution_version,
+        ];
+    }
+
+    private function writeState(SurveySubmission $submission, SurveyOutboxEvent $event): void
+    {
+        $state = $event->type === 'submission.invalidated' ? 'invalidated' : 'counted';
+
+        if ($this->shadowing()) {
+            DB::table('survey_projection_submission_states')
+                ->where('generation_id', $this->generationId)
+                ->where('survey_submission_id', $submission->id)
+                ->update([
+                    'contribution_state' => $state,
+                    'contribution_version' => $event->sequence,
+                    'updated_at' => now(),
+                ]);
+            $submission->refresh();
+
+            return;
+        }
+
+        $submission->contribution_version = $event->sequence;
+        $submission->contribution_state = $state;
+
+        if ($event->type === 'submission.invalidated') {
+            $submission->invalidated_at = $event->created_at;
+        }
+
+        if ($event->type === 'submission.restored') {
+            $submission->restored_at = $event->created_at;
+        }
+
+        $submission->save();
+    }
+
+    private function recordFailure(int $eventId, Throwable $exception): void
+    {
+        if ($this->shadowing()) {
+            return;
+        }
+
+        SurveyOutboxEvent::query()->whereKey($eventId)->update([
+            'failed_at' => now(),
+            'failure_message' => mb_substr($exception->getMessage(), 0, 500),
+        ]);
+    }
+
+    private function receiptQuery(int $eventId): Builder
+    {
+        $query = SurveyProjectionReceipt::query()
+            ->where('survey_outbox_event_id', $eventId)
+            ->where('projection', AggregateProjection::NAME);
+
+        return $this->generationId === null
+            ? $query->whereNull('generation_id')
+            : $query->where('generation_id', $this->generationId);
+    }
+
+    private function respondentQuery(SurveySubmission $submission): Builder
+    {
+        $query = SurveyReportRespondent::query()
+            ->where('survey_configuration_id', $submission->survey_configuration_id)
+            ->where('respondent_id', $submission->respondent_id);
+
+        return $this->generationId === null
+            ? $query->whereNull('generation_id')
+            : $query->where('generation_id', $this->generationId);
     }
 
     private function chaos(): void

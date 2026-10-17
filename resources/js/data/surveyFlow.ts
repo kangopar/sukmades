@@ -47,6 +47,10 @@ export function normalizedScore(
     question: SurveyQuestion,
     choice: SurveyChoice,
 ): number {
+    if (choice.normalizedScore !== undefined && choice.normalizedScore !== '') {
+        return Number(choice.normalizedScore);
+    }
+
     if (question.direction === 'higher_is_better') {
         return choice.score;
     }

@@ -3,7 +3,7 @@
 namespace App\Domain\Survey;
 
 use App\Domain\Access\EffectiveAccess;
-use App\Domain\Instrument\OfficialSkmQuestionnaire;
+use App\Domain\Instrument\InstrumentPackageCatalog;
 use App\Domain\Master\OperationalAuditor;
 use App\Models\InstrumentVersion;
 use App\Models\ReviewSubmission;
@@ -40,14 +40,18 @@ final class ConfigurationWorkflow
         [$startsAt, $endsExclusive] = $this->period->window($fields['starts_on'], $fields['ends_on']);
         $configuration?->loadMissing('services');
         $resolved = $this->link($territory, $serviceId, $configuration);
-        $anchor = $this->anchor();
         $service = Service::query()->findOrFail($resolved['service_id']);
         $code = $configuration?->code ?? $this->code($territory, $service, $fields['starts_on']);
+        $used = $configuration !== null && $configuration->submissions()->exists();
 
-        return DB::transaction(function () use ($actor, $configuration, $territory, $fields, $startsAt, $endsExclusive, $resolved, $anchor, $code): SurveyConfiguration {
+        if ($used && (int) $configuration->services->first()?->service_id !== $resolved['service_id']) {
+            PanelToast::reject('service_id', 'Konfigurasi yang sudah terpakai tidak mengganti layanan atau revisi historis.');
+        }
+
+        return DB::transaction(function () use ($actor, $configuration, $territory, $fields, $startsAt, $endsExclusive, $resolved, $code, $used): SurveyConfiguration {
+            $package = $configuration === null ? app(InstrumentPackageCatalog::class)->freezeOfficialActive() : null;
             $payload = [
                 'territory_id' => $territory->id,
-                'instrument_version_id' => $anchor->id,
                 'name' => $fields['name'],
                 'code' => $code,
                 'starts_on' => $fields['starts_on'],
@@ -65,6 +69,8 @@ final class ConfigurationWorkflow
             if ($configuration === null) {
                 $configuration = SurveyConfiguration::query()->create([
                     ...$payload,
+                    'instrument_package_id' => $package->id,
+                    'instrument_version_id' => app(InstrumentPackageCatalog::class)->anchorId($package),
                     'status' => 'published',
                     'result_publication_status' => 'unpublished',
                     'public_token' => Str::random(40),
@@ -72,10 +78,16 @@ final class ConfigurationWorkflow
                 ]);
             } else {
                 $configuration->update($payload);
-                $configuration->services()->delete();
+
+                if (! $used) {
+                    $configuration->services()->delete();
+                    $configuration->services()->create($resolved);
+                }
             }
 
-            $configuration->services()->create($resolved);
+            if ($configuration->wasRecentlyCreated) {
+                $configuration->services()->create($resolved);
+            }
 
             $this->auditor->record($actor, 'configuration.saved', $territory, 'survey_configuration', $configuration->id, []);
 
@@ -218,28 +230,6 @@ final class ConfigurationWorkflow
         ];
     }
 
-    private function anchor(): InstrumentVersion
-    {
-        $versions = InstrumentVersion::query()
-            ->with('instrument')
-            ->where('status', '!=', 'draft')
-            ->whereHas('instrument', fn ($query) => $query->where('verification_status', 'verified'))
-            ->orderBy('id')
-            ->get();
-        $preferred = $versions->first(function (InstrumentVersion $version): bool {
-            $instrument = $version->instrument;
-
-            return $instrument->family === 'spkp' && $instrument->name === OfficialSkmQuestionnaire::NAME;
-        });
-        $version = $preferred ?? $versions->first();
-
-        if (! $version instanceof InstrumentVersion) {
-            PanelToast::reject('service_id', 'Belum ada instrumen resmi yang aktif.');
-        }
-
-        return $version;
-    }
-
     private function code(Territory $territory, Service $service, string $startsOn): string
     {
         $year = substr($startsOn, 0, 4);
@@ -249,7 +239,7 @@ final class ConfigurationWorkflow
         $code = $base;
         $suffix = 2;
 
-        while (SurveyConfiguration::withTrashed()->where('territory_id', $territory->id)->where('code', $code)->exists()) {
+        while (SurveyConfiguration::query()->forCodeReservation()->where('territory_id', $territory->id)->where('code', $code)->exists()) {
             $tail = '-'.$suffix;
             $code = substr($base, 0, 64 - strlen($tail)).$tail;
             $suffix++;

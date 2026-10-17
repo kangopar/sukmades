@@ -5,6 +5,7 @@ import SukField from '@/components/form/SukField.vue';
 import SukInput from '@/components/form/SukInput.vue';
 import DataTable from '@/components/table/DataTable.vue';
 import type { TableColumn } from '@/components/table/types';
+import { pageLoading } from '@/lib/pageLoading';
 
 type Row = { id: string; name: string; kind: string; code: string };
 
@@ -42,6 +43,6 @@ const columns: TableColumn[] = [
         <SukField label="Kode pada sumber" field-id="kode-sumber-kode" required>
             <SukInput id="kode-sumber-kode" v-model="source.source_code" :maxlength="64" />
         </SukField>
-        <button class="adm-btn" type="submit">Simpan kode</button>
+        <button class="adm-btn" type="submit" :disabled="pageLoading.mutating">Simpan kode</button>
     </form>
 </template>

@@ -10,16 +10,16 @@ alwaysApply: false
 
 Baca `docs/survey-methodology.md` sebelum mengubah survei, NIK, instrumen, atau laporan.
 
-- Satu konfigurasi milik satu desa atau kelurahan dan dapat memuat beberapa layanan unit itu. Satu pengiriman menilai satu layanan.
-- Terima pengiriman hanya jika konfigurasi disetujui, dipublikasikan, tidak dijeda, berada dalam rentang aktif, cooldown sudah lewat, dan kuota keras masih menerima responden itu. Kuota keras menolak responden unik baru, bukan pengiriman ulang yang sudah lolos cooldown.
+- Satu konfigurasi milik satu desa atau kelurahan. Konfigurasi baru memakai satu layanan aktif yang revisi standarnya sudah terbit, instrumen resmi yang dipasang otomatis, dan mode pemantauan. Satu pengiriman menilai layanan itu.
+- Menyimpan konfigurasi langsung membuat halaman dapat diakses. Admin Desa hanya membuat konfigurasi. Penerimaan jawaban tetap mengikuti rentang waktu, penghapusan lunak, jeda, cooldown, dan kuota. Kuota keras menolak responden unik baru, bukan pengiriman ulang yang sudah lolos cooldown.
 - Tanggal selesai mencakup seluruh hari terakhir WIB. Batas atas eksklusif adalah awal hari berikutnya.
 - Cooldown 168 jam dihitung dari pengiriman berhasil terakhir, lintas layanan dalam konfigurasi yang sama.
-- Gangguan API kependudukan bukan `not_found`. Input manual seluruh profil hanya setelah API menyatakan tidak ditemukan. Field yang tidak dikembalikan API boleh dilengkapi dan tetap berstatus belum terverifikasi.
+- Gangguan API kependudukan bukan `not_found`. Status `unauthorized` pada D-027 membuka isian manual dan tetap `unauthorized`. Timeout serta respons rusak menolak penyimpanan. Tes tidak memanggil API nyata.
 - Lookup publik tidak mengembalikan biodata lengkap hanya dari NIK.
-- Empat belas komponen standar pelayanan bukan jumlah pertanyaan. SKM, SPKP, dan SPAK memakai instrumen terpisah. Laporan IPKP dan IPAK tidak digabung.
-- Instrumen draft tidak dipasang pada konfigurasi yang dipublikasikan. Publikasi hasil agregat adalah persetujuan tersendiri.
+- Empat belas komponen standar pelayanan bukan jumlah pertanyaan. Produksi menampilkan sembilan unsur SPKP lalu lima unsur SPAK setelah gerbang profil. Demo boleh tetap bertahap. IPKP dan IPAK tidak digabung.
+- Bobot versi aktif mengikuti D-033. Konversi indeks dikali 25. Kategori mutu belum dikunci. Resmi menurut pemilik tidak sama dengan pencocokan lampiran regulator. Publikasi hasil agregat tetap persetujuan tersendiri. D-014 tidak ditutup diam-diam.
 - Jika skor normalisasi terendah dipilih, alasan wajib. Kritik dan saran berada setelah pertanyaan.
-- Laporan utama menghitung semua pengiriman valid menurut D-011. Jangan memilih hanya respons terakhir dan jangan memakai satu keanggotaan analisis per responden.
+- Laporan utama menghitung semua pengiriman valid menurut D-011. D-036 membatasi pembacaan dasbor dan laporan operasional pada konfigurasi yang responden uniknya sudah mencapai target. Jangan memilih hanya respons terakhir dan jangan memakai satu keanggotaan analisis per responden.
 - Denominator unsur adalah jawaban valid unsur itu. Jawaban tidak relevan tidak menjadi skor nol.
 - Target dan kuota keras memakai responden unik. Pengiriman ulang setelah cooldown tetap dihitung, tetapi tidak menambah target unik.
 - Retry permintaan yang sama dan retry worker tidak boleh menambah agregasi dua kali.

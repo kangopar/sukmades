@@ -14,7 +14,7 @@ class SurveyOutboxEvent extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['survey_submission_id', 'sequence', 'type', 'payload', 'processed_at', 'created_at'];
+    protected $fillable = ['survey_submission_id', 'sequence', 'type', 'payload', 'processed_at', 'failed_at', 'failure_message', 'created_at'];
 
     /**
      * @return array<string, string>
@@ -24,6 +24,7 @@ class SurveyOutboxEvent extends Model
         return [
             'payload' => 'array',
             'processed_at' => 'datetime',
+            'failed_at' => 'datetime',
             'created_at' => 'datetime',
         ];
     }

@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SurveyAnswer extends Model
 {
     protected $fillable = [
-        'survey_submission_id', 'instrument_question_id', 'instrument_option_id',
+        'survey_submission_id', 'instrument_question_id', 'instrument_version_id', 'instrument_option_id',
         'normalized_score', 'reason',
     ];
 

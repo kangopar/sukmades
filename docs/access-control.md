@@ -78,6 +78,7 @@ Tanda ya adalah izin yang dipasang seeder. Tanda tidak berarti tidak ada pada te
 | respondents.identity.export | tidak | tidak | tidak | tidak | tidak | tidak |
 | reports.view | ya | ya | tidak | tidak | ya | ya |
 | reports.export | tidak | ya | tidak | tidak | ya | tidak |
+| reports.snapshot | menunggu | menunggu | menunggu | menunggu | menunggu | menunggu |
 | report_publications.submit | menunggu | menunggu | menunggu | menunggu | menunggu | menunggu |
 | report_publications.approve | menunggu | menunggu | menunggu | menunggu | menunggu | menunggu |
 | report_publications.publish | menunggu | menunggu | menunggu | menunggu | menunggu | menunggu |

@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Domain\Identity\MockPopulationProvider;
 use App\Domain\Identity\PopulationLookupStatus;
 use App\Domain\Identity\PopulationProvider;
+use App\Domain\Reporting\ActiveProjection;
+use App\Domain\Reporting\AggregationBlocked;
 use App\Domain\Reporting\AggregationRebuilder;
 use App\Domain\Reporting\AggregationReconciler;
 use App\Domain\Reporting\AggregationRecoverer;
@@ -12,6 +14,7 @@ use App\Domain\Reporting\AggregationWorker;
 use App\Domain\Reporting\OutboxDispatcher;
 use App\Domain\Reporting\SubmissionLifecycle;
 use App\Models\AccessAssignment;
+use App\Models\DomicileArea;
 use App\Models\Instrument;
 use App\Models\InstrumentElement;
 use App\Models\InstrumentOption;
@@ -27,6 +30,8 @@ use App\Models\SurveyElementDailySummary;
 use App\Models\SurveyOutboxEvent;
 use App\Models\SurveyParticipationGuard;
 use App\Models\SurveyProjectionCursor;
+use App\Models\SurveyProjectionGeneration;
+use App\Models\SurveyProjectionReceipt;
 use App\Models\SurveyReportRespondent;
 use App\Models\SurveySubmission;
 use App\Models\Territory;
@@ -55,6 +60,10 @@ class SurveyAggregationTest extends TestCase
             'identity.lookup_hmac_key' => 'base64:'.base64_encode(str_repeat('b', 32)),
         ]);
         $this->app->instance(PopulationProvider::class, new MockPopulationProvider([], PopulationLookupStatus::NotFound));
+        DomicileArea::query()->firstOrCreate(['code' => '35'], ['parent_code' => null, 'kind' => 'provinsi', 'name' => 'Provinsi Uji']);
+        DomicileArea::query()->firstOrCreate(['code' => '3510'], ['parent_code' => '35', 'kind' => 'kabupaten', 'name' => 'Kabupaten Uji']);
+        DomicileArea::query()->firstOrCreate(['code' => '351017'], ['parent_code' => '3510', 'kind' => 'kecamatan', 'name' => 'Kecamatan Uji']);
+        DomicileArea::query()->firstOrCreate(['code' => '3510171004'], ['parent_code' => '351017', 'kind' => 'desa', 'name' => 'Desa Uji']);
     }
 
     protected function tearDown(): void
@@ -174,6 +183,28 @@ class SurveyAggregationTest extends TestCase
         $this->assertSame($score, SurveyElementDailySummary::query()->where('survey_configuration_id', $third['configuration']->id)->firstOrFail()->score_sum);
     }
 
+    public function test_crash_simulation_throws_runtime_exception(): void
+    {
+        $this->app->instance(OutboxDispatcher::class, new class implements OutboxDispatcher
+        {
+            public function dispatch(int $eventId): void {}
+        });
+        $world = $this->survey();
+        $this->submit($world, '0000000000000191', 'kunci-jenis-crash');
+        $pending = SurveyOutboxEvent::query()->whereNull('processed_at')->firstOrFail();
+        config(['survey.aggregation_chaos' => 'crash']);
+
+        try {
+            app(AggregationWorker::class)->apply($pending->id);
+            $this->fail('Simulasi crash harus melempar RuntimeException.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame(RuntimeException::class, $exception::class);
+            $this->assertSame('agregasi terputus', $exception->getMessage());
+        }
+
+        $this->assertNull($pending->fresh()->processed_at);
+    }
+
     public function test_deadlock_retry_and_rebuild_match_the_high_water_mark(): void
     {
         config(['survey.aggregation_chaos' => 'deadlock']);
@@ -189,9 +220,82 @@ class SurveyAggregationTest extends TestCase
         $summary->update(['score_sum' => '999.0000']);
         $this->assertNotSame([], app(AggregationReconciler::class)->differences());
         app(AggregationRebuilder::class)->rebuild();
-        $rebuilt = SurveyElementDailySummary::query()->where('survey_configuration_id', $world['configuration']->id)->firstOrFail();
+        $rebuilt = SurveyElementDailySummary::query()
+            ->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))
+            ->where('survey_configuration_id', $world['configuration']->id)
+            ->firstOrFail();
         $this->assertSame('5.0000', $rebuilt->score_sum);
         $this->assertSame([], app(AggregationReconciler::class)->differences());
+    }
+
+    public function test_rebuild_crash_keeps_the_active_projection_and_resume_switches(): void
+    {
+        $world = $this->survey();
+        $this->submit($world, '0000000000000111', 'kunci-rebuild-1');
+        $active = SurveyElementDailySummary::query()->firstOrFail();
+        $this->assertSame('5.0000', $active->score_sum);
+        config(['survey.aggregation_chaos' => 'crash']);
+
+        try {
+            app(AggregationRebuilder::class)->rebuild();
+            $this->fail('Rebuild yang terputus harus melempar.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('agregasi terputus', $exception->getMessage());
+        }
+
+        $this->assertSame('5.0000', $active->fresh()->score_sum);
+        $this->assertSame('building', SurveyProjectionGeneration::query()->value('status'));
+        $this->assertNull(app(ActiveProjection::class)->id());
+
+        app(AggregationRebuilder::class)->rebuild();
+
+        $this->assertNotNull(app(ActiveProjection::class)->id());
+        $switched = SurveyElementDailySummary::query()
+            ->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))
+            ->firstOrFail();
+        $this->assertSame('5.0000', $switched->score_sum);
+        $this->assertSame('5.0000', $active->fresh()->score_sum);
+        $this->assertSame([], app(AggregationReconciler::class)->differences());
+    }
+
+    public function test_failed_head_event_is_not_skipped(): void
+    {
+        $world = $this->survey();
+        $this->submit($world, '0000000000000112', 'kunci-gagal-001');
+        $this->submit($world, '0000000000000113', 'kunci-gagal-002');
+        $events = SurveyOutboxEvent::query()->orderBy('id')->get();
+        SurveySubmission::query()->whereKey($events[0]->survey_submission_id)->update([
+            'contribution_state' => 'counted',
+            'contribution_version' => 0,
+        ]);
+        $events[0]->update(['type' => 'submission.unknown', 'processed_at' => null, 'failed_at' => null]);
+        SurveyProjectionReceipt::query()->where('survey_outbox_event_id', $events[0]->id)->delete();
+        $events[1]->update(['processed_at' => null]);
+
+        try {
+            app(AggregationRecoverer::class)->recover();
+            $this->fail('Peristiwa kepala yang gagal harus menghentikan pemulihan.');
+        } catch (AggregationBlocked) {
+            $this->assertNotNull($events[0]->fresh()->failed_at);
+        }
+
+        $this->assertNull($events[1]->fresh()->processed_at);
+    }
+
+    public function test_database_queue_restart_still_applies_the_committed_event(): void
+    {
+        config(['queue.default' => 'database']);
+        $world = $this->survey();
+        $this->submit($world, '0000000000000114', 'kunci-antrean-2');
+        $event = SurveyOutboxEvent::query()->firstOrFail();
+        $this->assertNull($event->processed_at);
+        $this->assertSame(1, DB::table('jobs')->count());
+
+        DB::table('jobs')->delete();
+        $this->artisan('survey:aggregate-pending')->assertOk();
+
+        $this->assertNotNull($event->fresh()->processed_at);
+        $this->assertSame(1, SurveyElementDailySummary::query()->count());
     }
 
     public function test_business_date_uses_jakarta_and_not_applicable_is_excluded(): void
@@ -289,6 +393,14 @@ class SurveyAggregationTest extends TestCase
                 'occupation' => 'swasta',
                 'sex' => 'perempuan',
                 'age' => 30,
+                'phone' => '081234567890',
+                'address' => 'Jalan Uji',
+                'rt' => '1',
+                'rw' => '2',
+                'province_code' => '35',
+                'regency_code' => '3510',
+                'district_code' => '351017',
+                'village_code' => '3510171004',
             ],
             'answers' => [
                 [
@@ -494,6 +606,14 @@ class SurveyAggregationTest extends TestCase
                 'occupation' => 'swasta',
                 'sex' => 'perempuan',
                 'age' => 30,
+                'phone' => '081234567890',
+                'address' => 'Jalan Uji',
+                'rt' => '1',
+                'rw' => '2',
+                'province_code' => '35',
+                'regency_code' => '3510',
+                'district_code' => '351017',
+                'village_code' => '3510171004',
             ],
             'answers' => $answers,
         ])->assertOk();

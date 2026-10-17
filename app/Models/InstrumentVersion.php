@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $instrument_id
  * @property int $number
+ * @property string|null $release_slot
  * @property string $status
  * @property bool $lowest_score_requires_reason
  * @property int $reason_max_length

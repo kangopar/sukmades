@@ -14,25 +14,27 @@ final class AggregationRecoverer
     {
         $applied = 0;
 
-        do {
-            $progress = 0;
-            $ids = SurveyOutboxEvent::query()
+        while (true) {
+            $head = SurveyOutboxEvent::query()
                 ->whereNull('processed_at')
                 ->orderBy('id')
-                ->pluck('id');
+                ->first();
 
-            foreach ($ids as $id) {
-                $result = $this->worker->apply((int) $id);
-
-                if ($result === 'deferred') {
-                    continue;
-                }
-
-                $progress++;
-                $applied++;
+            if ($head === null) {
+                return $applied;
             }
-        } while ($progress > 0);
 
-        return $applied;
+            $result = $this->worker->apply((int) $head->id);
+
+            if ($result === 'deferred') {
+                SurveyOutboxEvent::query()->whereKey($head->id)->update([
+                    'failure_message' => 'tertunda: urutan atau lubang watermark',
+                ]);
+
+                return $applied;
+            }
+
+            $applied++;
+        }
     }
 }

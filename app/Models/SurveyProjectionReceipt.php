@@ -8,7 +8,7 @@ class SurveyProjectionReceipt extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['survey_outbox_event_id', 'projection', 'created_at'];
+    protected $fillable = ['survey_outbox_event_id', 'projection', 'generation_id', 'created_at'];
 
     /**
      * @return array<string, string>

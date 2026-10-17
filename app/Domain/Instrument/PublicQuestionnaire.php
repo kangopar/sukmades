@@ -6,59 +6,55 @@ namespace App\Domain\Instrument;
 
 use App\Models\InstrumentOption;
 use App\Models\InstrumentQuestion;
-use App\Models\InstrumentVersion;
+use App\Models\SurveyConfiguration;
 
 /**
- * Halaman survei menampilkan sembilan pertanyaan SPKP lalu lima pernyataan SPAK.
+ * Membaca paket yang sudah dibekukan. Tidak membuat atau mengubah katalog.
  */
 final class PublicQuestionnaire
 {
     /**
-     * @return array{0: InstrumentVersion, 1: InstrumentVersion}
-     */
-    public static function versions(): array
-    {
-        return [
-            OfficialSkmQuestionnaire::ensure(),
-            PerceptionStatements::ensure(),
-        ];
-    }
-
-    /**
      * @return list<array<string, mixed>>
      */
-    public static function payload(): array
+    public static function payload(SurveyConfiguration $configuration): array
     {
         $rows = [];
         $order = 1;
+        $questions = app(InstrumentPackageCatalog::class)->questions($configuration);
 
-        foreach (self::versions() as $version) {
-            $version->loadMissing('instrument', 'elements.questions.options');
-            $family = (string) $version->instrument->family;
-
-            foreach ($version->elements as $element) {
-                $question = $element->questions->first();
-
-                if (! $question instanceof InstrumentQuestion) {
-                    continue;
-                }
-
-                $rows[] = [
-                    'id' => (string) $question->id,
-                    'family' => $family,
-                    'order' => $order,
-                    'title' => $element->label,
-                    'prompt' => $question->prompt,
-                    'draft' => false,
-                    'direction' => 'higher_is_better',
-                    'choices' => $question->options->map(fn (InstrumentOption $option): array => [
-                        'id' => (string) $option->id,
-                        'score' => (int) round((float) $option->normalized_score),
-                        'label' => $option->label,
-                    ])->values(),
-                ];
-                $order++;
+        foreach ($questions as $question) {
+            if (! $question instanceof InstrumentQuestion) {
+                continue;
             }
+
+            $element = $question->element;
+            $version = $element->version ?? $element->version()->first();
+            $version?->loadMissing('instrument');
+            $family = (string) ($version?->instrument?->family ?? 'skm');
+            $draft = $version === null
+                || $version->status === 'draft'
+                || $version->instrument?->verification_status !== 'verified';
+
+            $rows[] = [
+                'id' => (string) $question->id,
+                'family' => $family,
+                'order' => $order,
+                'title' => $element->label,
+                'prompt' => $question->prompt,
+                'draft' => $draft,
+                'version_status' => $version?->status ?? 'draft',
+                'reason_max_length' => (int) ($version->reason_max_length ?? 500),
+                'lowest_score_requires_reason' => (bool) ($version->lowest_score_requires_reason ?? true),
+                'direction' => $question->direction,
+                'choices' => $question->options->map(fn (InstrumentOption $option): array => [
+                    'id' => (string) $option->id,
+                    'score' => (int) round((float) $option->normalized_score),
+                    'normalized_score' => (string) $option->normalized_score,
+                    'is_not_applicable' => (bool) $option->is_not_applicable,
+                    'label' => $option->label,
+                ])->values(),
+            ];
+            $order++;
         }
 
         return $rows;

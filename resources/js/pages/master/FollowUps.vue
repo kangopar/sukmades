@@ -10,6 +10,7 @@ import TablePager from '@/components/table/TablePager.vue';
 import TableToolbar from '@/components/table/TableToolbar.vue';
 import type { FormOption } from '@/components/form/types';
 import { useListQuery } from '@/composables/useListQuery';
+import { pageLoading } from '@/lib/pageLoading';
 import type { TableColumn } from '@/components/table/types';
 
 type Row = { id: string; title: string; status: string };
@@ -52,13 +53,13 @@ const form = ref({ territory_id: '', title: '', detail: '' });
         <SukField label="Uraian" field-id="tindak-uraian" required>
             <SukTextarea id="tindak-uraian" v-model="form.detail" :maxlength="2000" />
         </SukField>
-        <button class="adm-btn" type="submit">Simpan</button>
+        <button class="adm-btn" type="submit" :disabled="pageLoading.mutating">Simpan</button>
     </form>
     <button
         v-if="canManage"
         class="adm-btn-soft"
         type="button"
-        :disabled="selected.length === 0"
+        :disabled="selected.length === 0 || pageLoading.mutating"
         @click="router.post('/admin/tindak-lanjut/tutup', { ids: selected.map((id) => Number(id)) })"
     >
         Tutup pilihan halaman ini

@@ -17,6 +17,9 @@ final class EqualElementWeights
             'source_note' => $source,
         ])->save();
 
+        $elements = $version->elements()->orderBy('position')->get();
+        $alreadyWeighted = $version->status !== 'draft' && $elements->every(fn ($element): bool => $element->weight !== null);
+
         if ($version->status === 'draft') {
             $version->forceFill([
                 'status' => 'frozen',
@@ -24,7 +27,9 @@ final class EqualElementWeights
             ])->save();
         }
 
-        $elements = $version->elements()->orderBy('position')->get();
+        if ($alreadyWeighted) {
+            return;
+        }
         $weights = self::split($elements->count());
 
         foreach ($elements->values() as $index => $element) {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import { pageLoading } from '@/lib/pageLoading';
 
 type RoleRow = {
     id: string;
@@ -93,6 +94,7 @@ function save(role: RoleRow): void {
             :key="role.id"
             class="adm-btn-soft"
             type="button"
+            :disabled="pageLoading.mutating"
             @click="save(role)"
         >
             Simpan {{ role.label }}

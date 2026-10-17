@@ -6,10 +6,21 @@ use App\Models\AccessAssignment;
 use App\Models\Territory;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\PermissionRegistrar;
 
 final class EffectiveAccess
 {
+    /** @var array<int, string> */
+    private array $revisions = [];
+
+    /** @var array<int, Collection<int, AccessAssignment>> */
+    private array $assignments = [];
+
+    /** @var array<string, list<int>> */
+    private array $territoryMemo = [];
+
     /**
      * Izin hanya sah bila satu penugasan aktif sekaligus memiliki role yang memuat izin itu
      * dan wilayah yang mencakup resource. Izin dari penugasan lain tidak dipinjam.
@@ -42,17 +53,29 @@ final class EffectiveAccess
             return [];
         }
 
-        $ids = [];
+        $revision = $this->assignmentRevision($user).'|'.$this->permissionRevision().'|'.app(TerritoryTree::class)->revision();
+        $memoKey = $user->id.'|'.$permission.'|'.$revision;
 
-        foreach ($this->activeAssignments($user) as $assignment) {
-            if (! $assignment->role->hasPermissionTo($permission)) {
-                continue;
-            }
-
-            $ids = array_merge($ids, $assignment->territory->selfAndDescendantIds());
+        if (isset($this->territoryMemo[$memoKey])) {
+            return $this->territoryMemo[$memoKey];
         }
 
-        return array_values(array_unique($ids));
+        $cacheKey = 'access.territories.'.hash('sha256', $memoKey);
+        $ids = Cache::remember($cacheKey, 60, function () use ($user, $permission): array {
+            $collected = [];
+
+            foreach ($this->activeAssignments($user) as $assignment) {
+                if (! $assignment->role->hasPermissionTo($permission)) {
+                    continue;
+                }
+
+                $collected = array_merge($collected, $assignment->territory->selfAndDescendantIds());
+            }
+
+            return array_values(array_unique($collected));
+        });
+
+        return $this->territoryMemo[$memoKey] = $ids;
     }
 
     public function hasActiveAssignment(User $user): bool
@@ -86,6 +109,10 @@ final class EffectiveAccess
 
     public function forgetCache(): void
     {
+        $this->revisions = [];
+        $this->assignments = [];
+        $this->territoryMemo = [];
+        app(TerritoryTree::class)->forget();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
@@ -113,9 +140,34 @@ final class EffectiveAccess
      */
     private function activeAssignments(User $user): Collection
     {
-        return $user->accessAssignments()
-            ->where('is_active', true)
-            ->with(['role.permissions', 'territory'])
-            ->get();
+        $revision = $this->assignmentRevision($user);
+
+        if (($this->revisions[$user->id] ?? null) !== $revision || ! isset($this->assignments[$user->id])) {
+            $this->revisions[$user->id] = $revision;
+            $this->assignments[$user->id] = $user->accessAssignments()
+                ->where('is_active', true)
+                ->with(['role.permissions', 'territory'])
+                ->get();
+        }
+
+        return $this->assignments[$user->id];
+    }
+
+    private function assignmentRevision(User $user): string
+    {
+        $row = AccessAssignment::query()
+            ->where('user_id', $user->id)
+            ->selectRaw('COUNT(*) as total, COALESCE(MAX(updated_at), "") as latest')
+            ->first();
+
+        return ((int) $row?->total).':'.((string) $row?->latest);
+    }
+
+    private function permissionRevision(): string
+    {
+        $roles = (string) DB::table('roles')->max('updated_at');
+        $grants = (int) DB::table('role_has_permissions')->count();
+
+        return $roles.':'.$grants;
     }
 }

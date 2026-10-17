@@ -12,6 +12,7 @@ import TableToolbar from '@/components/table/TableToolbar.vue';
 import type { FormOption } from '@/components/form/types';
 import type { RowAction, TableColumn } from '@/components/table/types';
 import { useListQuery } from '@/composables/useListQuery';
+import { pageLoading } from '@/lib/pageLoading';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type Place = FormOption & { parent: string };
@@ -382,7 +383,7 @@ function confirmStatus(): void {
             </p>
             <DialogFooter>
                 <button class="adm-btn-soft" type="button" @click="confirming = null">Batal</button>
-                <button class="adm-btn" type="button" @click="confirmStatus">Ya, ubah</button>
+                <button class="adm-btn" type="button" :disabled="pageLoading.mutating" @click="confirmStatus">Ya, ubah</button>
             </DialogFooter>
         </DialogContent>
     </Dialog>

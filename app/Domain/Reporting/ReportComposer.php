@@ -4,72 +4,142 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting;
 
-use App\Domain\Instrument\OfficialSkmQuestionnaire;
-use App\Domain\Instrument\PerceptionStatements;
 use App\Models\InstrumentElement;
 use App\Models\InstrumentVersion;
 use App\Models\SurveyConfiguration;
 use App\Models\SurveyElementDailySummary;
 use App\Models\SurveyOutboxEvent;
 use App\Models\SurveyProjectionCursor;
-use App\Models\SurveySubmission;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 final class ReportComposer
 {
+    private ?bool $partialCoverage = null;
+
+    /** @var array<string, array{valid_submissions: int, unique_respondents: int, cancelled_submissions: int, pending_submissions: int}> */
+    private array $countMemory = [];
+
+    /** @var array<string, list<array{date: string, valid_submissions: int}>> */
+    private array $trendMemory = [];
+
     /**
-     * @param  list<int>  $territoryIds
      * @return array<string, mixed>
      */
-    public function compose(array $territoryIds, string $family, ?int $configurationId = null, ?int $serviceId = null, ?string $from = null, ?string $to = null): array
+    public function compose(ReportScope $scope): array
     {
-        $family = in_array($family, ['skm', 'spkp', 'spak'], true) ? $family : 'skm';
-        $configurations = SurveyConfiguration::query()
-            ->with('instrumentVersion.instrument', 'instrumentVersion.elements', 'territory')
-            ->whereIn('territory_id', $territoryIds === [] ? [0] : $territoryIds)
-            ->when($configurationId !== null, fn ($query) => $query->whereKey($configurationId))
-            ->get()
-            ->filter(function (SurveyConfiguration $configuration) use ($family): bool {
-                $instrument = $configuration->instrumentVersion?->instrument;
+        return $this->composeMany($scope, [$scope->family])[$scope->family];
+    }
 
-                if ($instrument === null) {
-                    return false;
-                }
+    /**
+     * @param  list<string>  $families
+     * @return array<string, array<string, mixed>>
+     */
+    public function composeMany(ReportScope $scope, array $families): array
+    {
+        if (! config('survey.aggregate_cache')) {
+            return $this->composeUncached($scope, $families);
+        }
 
-                if ($instrument->family === $family) {
-                    return true;
-                }
+        $cursor = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->first();
+        $key = 'survey.aggregate.'.hash('sha256', json_encode([
+            $scope->filters(),
+            $families,
+            $scope->timezone,
+            $cursor?->high_water_event_id,
+            app(ActiveProjection::class)->id(),
+            ScoreMath::SIMULATION_VERSION,
+        ], JSON_THROW_ON_ERROR));
 
-                return $family === 'spak'
-                    && $instrument->family === 'spkp'
-                    && $instrument->name === OfficialSkmQuestionnaire::NAME;
-            });
+        $cached = Cache::get($key);
 
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $lock = null;
+
+        try {
+            $lock = Cache::lock($key.'.lock', 10);
+            $lock->block(3);
+            $cached = Cache::get($key);
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            $reports = $this->composeUncached($scope, $families);
+            Cache::put($key, $reports, (int) config('survey.aggregate_cache_seconds', 30));
+
+            return $reports;
+        } catch (LockTimeoutException) {
+            return $this->composeUncached($scope, $families);
+        } finally {
+            $lock?->release();
+        }
+    }
+
+    /**
+     * @param  list<string>  $families
+     * @return array<string, array<string, mixed>>
+     */
+    private function composeUncached(ReportScope $scope, array $families): array
+    {
+        $this->partialCoverage = null;
+        $this->countMemory = [];
+        $this->trendMemory = [];
+
+        return DB::transaction(function () use ($scope, $families): array {
+            $cursor = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->first();
+            $lag = (int) SurveyOutboxEvent::query()->whereNull('processed_at')->count();
+            $configurations = $this->configurations($scope, false);
+            $verifiedIds = $configurations
+                ->filter(fn (SurveyConfiguration $configuration): bool => $this->verified($configuration))
+                ->pluck('id')
+                ->map(fn ($id): int => (int) $id)
+                ->all();
+            $deduped = $verifiedIds === []
+                ? 0
+                : (int) $this->submissionQuery($scope, $verifiedIds)->where('contribution_state', 'counted')->count();
+            $sharedSums = $this->sharedElementSums($scope, $verifiedIds);
+            $reports = [];
+
+            foreach ($families as $family) {
+                $familyScope = $scope->withFamily($family);
+                $reports[$family] = $this->within(
+                    $familyScope,
+                    $cursor,
+                    $lag,
+                    $deduped,
+                    $this->familyConfigurations($configurations, $familyScope),
+                    $sharedSums,
+                );
+            }
+
+            return $reports;
+        });
+    }
+
+    /**
+     * @param  Collection<int, SurveyConfiguration>  $configurations
+     * @param  Collection<int, object>  $sharedSums
+     * @return array<string, mixed>
+     */
+    private function within(ReportScope $scope, ?SurveyProjectionCursor $cursor, int $lag, int $deduped, Collection $configurations, Collection $sharedSums): array
+    {
         $verified = $configurations->filter(fn (SurveyConfiguration $configuration): bool => $this->verified($configuration));
         $configIds = $verified->pluck('id')->map(fn ($id): int => (int) $id)->all();
-        [$start, $end] = $this->bounds($from, $to);
-        $submissions = $configIds === []
-            ? collect()
-            : SurveySubmission::query()
-                ->whereIn('survey_configuration_id', $configIds)
-                ->when($serviceId !== null, fn ($query) => $query->where('service_id', $serviceId))
-                ->when($start !== null, fn ($query) => $query->where('submitted_at', '>=', $start))
-                ->when($end !== null, fn ($query) => $query->where('submitted_at', '<', $end))
-                ->get(['id', 'survey_configuration_id', 'respondent_id', 'contribution_state', 'submitted_at']);
-
-        $counted = $submissions->where('contribution_state', 'counted');
-        $elements = $this->elements($family, $verified, $configIds, $serviceId, $from, $to);
-        $simulation = $this->simulation($verified, $elements);
-        $official = in_array($family, ['spkp', 'spak'], true)
-            && $verified->isNotEmpty()
-            && $verified->every(function (SurveyConfiguration $configuration): bool {
-                $instrument = $configuration->instrumentVersion?->instrument;
-
-                return $instrument !== null
-                    && $instrument->verification_status === 'verified'
-                    && in_array($instrument->name, [OfficialSkmQuestionnaire::NAME, PerceptionStatements::NAME], true);
-            });
+        $counts = $this->counts($scope, $configIds, $lag);
+        $elements = $this->elements($scope, $verified, $configIds, $sharedSums);
+        $simulation = $this->simulation($elements);
+        $versionIds = collect($elements)->pluck('version_id')->unique()->values()->all();
+        $official = $this->official($scope->family, $verified);
+        $freshness = $this->freshness($cursor, $lag);
+        $updatedAt = $cursor?->updated_at?->toIso8601String();
 
         if ($official) {
             $simulation['label'] = 'Indeks';
@@ -77,47 +147,160 @@ final class ReportComposer
                 ? 'Bobot tiap unsur sama di dalam instrumennya. Kategori mutu belum dikunci.'
                 : 'Indeks angka membutuhkan jawaban valid. Bobot tiap unsur sama. Kategori mutu belum dikunci.';
         }
-        $cursor = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->first();
-        $lag = (int) SurveyOutboxEvent::query()->whereNull('processed_at')->count();
-        $methods = $verified->pluck('sampling_method')->filter(fn ($value): bool => is_string($value) && $value !== '')->unique()->values();
+
+        $methods = $verified
+            ->pluck('sampling_method')
+            ->filter(fn ($value): bool => is_string($value) && $value !== '')
+            ->unique()
+            ->values();
 
         return [
-            'family' => $family,
-            'index_name' => ['skm' => 'IKM', 'spkp' => 'IPKP', 'spak' => 'IPAK'][$family],
+            'context' => [
+                'filters' => $scope->filters(),
+                'timezone' => $scope->timezone,
+                'family' => $scope->family,
+                'instrument_versions' => $versionIds,
+                'scoring_version' => $simulation['available'] ? ScoreMath::SIMULATION_VERSION : ScoreMath::COUNTS_VERSION,
+                'projection_generation' => AggregateProjection::NAME,
+                'cutoff' => $cursor?->high_water_event_id,
+                'updated_at' => $updatedAt,
+                'freshness' => $freshness['code'],
+                'freshness_label' => $freshness['label'],
+                'publication_status' => 'belum_diterbitkan',
+            ],
+            'family' => $scope->family,
+            'index_name' => ['skm' => 'IKM', 'spkp' => 'IPKP', 'spak' => 'IPAK'][$scope->family],
             'unit_of_analysis' => 'pengiriman valid',
-            'method_note' => 'Agregat pengiriman. Satu orang dapat berkontribusi lebih dari sekali. Bukan rata-rata unik penduduk dan bukan sampel acak representatif.',
+            'method_note' => 'Agregat pengiriman. Satu orang dapat berkontribusi lebih dari sekali. Responden unik dihitung sekali pada rentang filter, bukan jumlah unik harian. Bukan rata-rata unik penduduk dan bukan sampel acak representatif.',
             'sampling_note' => match (true) {
                 $methods->count() === 1 => (string) $methods->first(),
                 $methods->count() > 1 => 'Metode berbeda antar konfigurasi',
-                default => 'Metode belum ditetapkan',
+                default => 'belum ditetapkan',
             },
             'official_status' => $official ? 'resmi' : 'tertunda',
             'official_reason' => $official
                 ? 'Pertanyaan instrumen ini sudah ditetapkan resmi. Bobot tiap unsur sama. Konversi indeks dikali 25. Kategori mutu belum dikunci.'
                 : 'D-012 belum mengunci bobot, konversi, pembulatan, dan kategori mutu.',
-            'freshness' => $lag === 0 && $cursor?->high_water_event_id !== null ? 'final' : 'sementara',
+            'freshness' => $freshness['code'],
+            'freshness_label' => $freshness['label'],
+            'publication_status' => 'belum_diterbitkan',
             'cutoff_event_id' => $cursor?->high_water_event_id,
             'lag' => $lag,
-            'updated_at' => $cursor?->updated_at?->toIso8601String(),
+            'updated_at' => $updatedAt,
             'projection_version' => AggregateProjection::NAME,
             'scoring_version' => $simulation['available'] ? ScoreMath::SIMULATION_VERSION : ScoreMath::COUNTS_VERSION,
-            'valid_submissions' => $counted->count(),
-            'unique_respondents' => $counted->pluck('respondent_id')->unique()->count(),
-            'cancelled_submissions' => $submissions->where('contribution_state', 'invalidated')->count(),
+            'valid_submissions' => $counts['valid_submissions'],
+            'family_submissions' => $counts['valid_submissions'],
+            'deduped_submissions' => $deduped,
+            'unique_respondents' => $counts['unique_respondents'],
+            'cancelled_submissions' => $counts['cancelled_submissions'],
+            'pending_submissions' => $counts['pending_submissions'],
             'elements' => array_map(function (array $element): array {
                 unset($element['nrr_exact']);
 
                 return $element;
             }, $elements),
-            'trend' => $this->trend($counted),
+            'trend' => $this->trend($scope, $configIds),
             'simulation' => $simulation,
+            'comparable' => count($versionIds) === 1,
+            'version_note' => count($versionIds) > 1
+                ? 'Versi atau metodologi yang tidak sebanding dipisah. Indeks gabungan tidak dihitung.'
+                : null,
             'excluded_drafts' => $configurations->count() - $verified->count(),
+            'metric_definitions' => [
+                'pengiriman_keluarga' => 'Pengiriman counted yang cakupan keluarganya lengkap, atau baris lama tanpa status cakupan pada paket keluarga itu.',
+                'pengiriman_total' => 'Jumlah submission_id counted pada filter, tiap ID sekali lintas keluarga.',
+                'responden_unik' => 'COUNT DISTINCT responden pada rentang filter. Unik harian tidak dijumlahkan.',
+                'nrr' => 'score_sum / valid_answer_count. Denominator nol menghasilkan null, bukan nol.',
+                'indeks' => 'Jumlah bobot versi kali NRR. Wilayah menjumlahkan numerator dan denominator unsur. Versi tidak sebanding tidak digabung.',
+                'konversi' => 'Indeks kali 25. Pembulatan tampilan terpisah dari nilai hitungan.',
+                'kesegaran' => 'Mutakhir, tertunda, atau usang menyatakan watermark proyeksi. Bukan persetujuan publikasi.',
+            ],
             'configurations' => $verified->map(fn (SurveyConfiguration $configuration): array => [
                 'id' => $configuration->id,
                 'name' => $configuration->name,
                 'territory' => $configuration->territory->name,
             ])->values()->all(),
         ];
+    }
+
+    /**
+     * @return array{code: string, label: string}
+     */
+    private function freshness(?SurveyProjectionCursor $cursor, int $lag): array
+    {
+        $stamp = $cursor?->updated_at?->timezone((string) config('app.business_timezone'))->format('Y-m-d H:i');
+        $until = $stamp ?? 'belum ada watermark';
+
+        if ($lag > 0) {
+            return [
+                'code' => 'tertunda',
+                'label' => 'Data sementara. Mutakhir sampai '.$until.'. Masih ada peristiwa yang belum diproses. Ini bukan persetujuan publikasi.',
+            ];
+        }
+
+        if ($cursor?->high_water_event_id !== null) {
+            return [
+                'code' => 'mutakhir',
+                'label' => 'Mutakhir sampai '.$until.'. Ini bukan persetujuan publikasi.',
+            ];
+        }
+
+        return [
+            'code' => 'usang',
+            'label' => 'Proyeksi belum memiliki watermark. Angka ini bukan persetujuan publikasi.',
+        ];
+    }
+
+    /**
+     * @return Collection<int, SurveyConfiguration>
+     */
+    private function configurations(ReportScope $scope, bool $restrictFamily): Collection
+    {
+        $query = $this->configurationQuery($scope)
+            ->with('package.members.version.instrument', 'package.members.version.elements', 'instrumentVersion.instrument', 'territory')
+            ->whereIn('territory_id', $scope->territoryIds === [] ? [0] : $scope->territoryIds)
+            ->when($scope->configurationId !== null, fn (Builder $query) => $query->whereKey($scope->configurationId));
+
+        $achieved = array_flip(app(AchievedConfigurations::class)->ids($scope));
+
+        return $query->get()->filter(function (SurveyConfiguration $configuration) use ($scope, $restrictFamily, $achieved): bool {
+            if (! isset($achieved[(int) $configuration->id])) {
+                return false;
+            }
+
+            if ($scope->versionId !== null && ! $configuration->package?->members->contains(
+                fn ($member): bool => (int) $member->instrument_version_id === $scope->versionId,
+            )) {
+                return false;
+            }
+
+            if (! $restrictFamily) {
+                return true;
+            }
+
+            return $configuration->package?->members->contains(function ($member) use ($scope): bool {
+                return $member->version?->instrument?->family === $scope->family;
+            }) === true;
+        })->values();
+    }
+
+    /**
+     * @return Builder<SurveyConfiguration>
+     */
+    private function configurationQuery(ReportScope $scope): Builder
+    {
+        $query = SurveyConfiguration::query();
+
+        if ($scope->archive === 'arsip') {
+            return $query->onlyTrashed();
+        }
+
+        if ($scope->archive === 'semua') {
+            return $query->forAuthorizedHistory();
+        }
+
+        return $query;
     }
 
     private function verified(SurveyConfiguration $configuration): bool
@@ -131,61 +314,166 @@ final class ReportComposer
     }
 
     /**
+     * @param  list<int>  $configIds
+     * @return array{valid_submissions: int, unique_respondents: int, cancelled_submissions: int, pending_submissions: int}
+     */
+    private function counts(ReportScope $scope, array $configIds, int $lag): array
+    {
+        if ($configIds === []) {
+            return [
+                'valid_submissions' => 0,
+                'unique_respondents' => 0,
+                'cancelled_submissions' => 0,
+                'pending_submissions' => 0,
+            ];
+        }
+
+        $key = $this->memoryKey($scope, $configIds);
+
+        if (! $this->hasPartialCoverage() && isset($this->countMemory[$key])) {
+            return $this->countMemory[$key];
+        }
+
+        $select = "
+            SUM(CASE WHEN contribution_state = 'counted' THEN 1 ELSE 0 END) as valid_submissions,
+            COUNT(DISTINCT CASE WHEN contribution_state = 'counted' THEN respondent_id END) as unique_respondents,
+            SUM(CASE WHEN contribution_state = 'invalidated' THEN 1 ELSE 0 END) as cancelled_submissions
+        ";
+        $counted = $this->submissionQuery($scope, $configIds);
+
+        if ($this->hasPartialCoverage()) {
+            $counted->tap(fn ($query) => $this->whereFamilyCovered($query, $scope->family));
+        } else {
+            $counted->where(fn ($query) => $query->where('answer_coverage', 'complete')->orWhereNull('answer_coverage'));
+        }
+
+        $row = $counted->selectRaw($select)->first();
+        $partial = null;
+
+        $pending = $lag === 0
+            ? (int) $this->submissionQuery($scope, $configIds)->where('contribution_state', 'pending')->count()
+            : (int) $this->submissionQuery($scope, $configIds)
+                ->where(function ($query): void {
+                    $query->where('contribution_state', 'pending')
+                        ->orWhereExists(function ($events): void {
+                            $events->selectRaw('1')
+                                ->from('survey_outbox_events')
+                                ->whereColumn('survey_outbox_events.survey_submission_id', 'survey_submissions.id')
+                                ->whereNull('survey_outbox_events.processed_at');
+                        });
+                })
+                ->count();
+
+        $result = [
+            'valid_submissions' => (int) ($row->valid_submissions ?? 0) + (int) ($partial->valid_submissions ?? 0),
+            'unique_respondents' => (int) ($row->unique_respondents ?? 0) + (int) ($partial->unique_respondents ?? 0),
+            'cancelled_submissions' => (int) ($row->cancelled_submissions ?? 0) + (int) ($partial->cancelled_submissions ?? 0),
+            'pending_submissions' => $pending,
+        ];
+
+        if (! $this->hasPartialCoverage()) {
+            $this->countMemory[$key] = $result;
+        }
+
+        return $result;
+    }
+
+    private function dedupedSubmissions(ReportScope $scope): int
+    {
+        $configIds = $this->configurations($scope, false)
+            ->filter(fn (SurveyConfiguration $configuration): bool => $this->verified($configuration))
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
+        if ($configIds === []) {
+            return 0;
+        }
+
+        return (int) $this->submissionQuery($scope, $configIds)
+            ->where('contribution_state', 'counted')
+            ->count();
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     */
+    private function submissionQuery(ReportScope $scope, array $configIds): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('survey_submissions')
+            ->forceIndex('submissions_configuration_state_time_respondent_index')
+            ->whereIn('survey_configuration_id', $configIds)
+            ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
+            ->when($scope->startUtc !== null, fn ($query) => $query->where('submitted_at', '>=', $scope->startUtc))
+            ->when($scope->endUtc !== null, fn ($query) => $query->where('submitted_at', '<', $scope->endUtc));
+    }
+
+    private function whereFamilyCovered(\Illuminate\Database\Query\Builder $query, string $family): void
+    {
+        $query->where(function ($covered) use ($family): void {
+            $covered->whereNull('answer_coverage')
+                ->orWhere('answer_coverage', 'complete')
+                ->orWhere(function ($partial) use ($family): void {
+                    $partial->whereIn('answer_coverage', ['partial', 'uncertain'])
+                        ->whereExists(function ($questions) use ($family): void {
+                            $this->familyQuestions($questions, $family);
+                        })
+                        ->whereNotExists(function ($missing) use ($family): void {
+                            $this->familyQuestions($missing, $family);
+                            $missing->whereNotExists(function ($answer): void {
+                                $answer->selectRaw('1')
+                                    ->from('survey_answers as a')
+                                    ->whereColumn('a.survey_submission_id', 'survey_submissions.id')
+                                    ->whereColumn('a.instrument_question_id', 'q.id');
+                            });
+                        });
+                });
+        });
+    }
+
+    private function familyQuestions(\Illuminate\Database\Query\Builder $query, string $family): void
+    {
+        $query->selectRaw('1')
+            ->from('instrument_questions as q')
+            ->join('instrument_elements as e', 'e.id', '=', 'q.instrument_element_id')
+            ->join('instrument_versions as v', 'v.id', '=', 'e.instrument_version_id')
+            ->join('instruments as i', 'i.id', '=', 'v.instrument_id')
+            ->join('instrument_package_members as m', 'm.instrument_version_id', '=', 'v.id')
+            ->join('survey_configurations as c', 'c.instrument_package_id', '=', 'm.instrument_package_id')
+            ->whereColumn('c.id', 'survey_submissions.survey_configuration_id')
+            ->where('i.family', $family);
+    }
+
+    /**
      * @param  Collection<int, SurveyConfiguration>  $configurations
      * @param  list<int>  $configIds
      * @return list<array<string, mixed>>
      */
-    private function elements(string $family, $configurations, array $configIds, ?int $serviceId, ?string $from, ?string $to): array
+    private function elements(ReportScope $scope, Collection $configurations, array $configIds, Collection $sharedSums): array
     {
-        $sums = $configIds === []
-            ? collect()
-            : SurveyElementDailySummary::query()
-                ->whereIn('survey_configuration_id', $configIds)
-                ->when($serviceId !== null, fn ($query) => $query->where('service_id', $serviceId))
-                ->when($from !== null, fn ($query) => $query->whereDate('business_date', '>=', $from))
-                ->when($to !== null, fn ($query) => $query->whereDate('business_date', '<=', $to))
-                ->selectRaw('instrument_element_id, SUM(score_sum) as score_sum, SUM(valid_answer_count) as valid_answer_count, SUM(count_score_1) as count_score_1, SUM(count_score_2) as count_score_2, SUM(count_score_3) as count_score_3, SUM(count_score_4) as count_score_4, SUM(not_applicable_count) as not_applicable_count, SUM(low_score_count) as low_score_count, SUM(valid_submission_count) as valid_submission_count')
-                ->groupBy('instrument_element_id')
-                ->get()
-                ->keyBy('instrument_element_id');
-
-        if ($family === 'spak') {
-            $version = InstrumentVersion::query()
-                ->with('elements')
-                ->where('status', '!=', 'draft')
-                ->whereHas('instrument', fn ($query) => $query
-                    ->where('family', 'spak')
-                    ->where('name', PerceptionStatements::NAME)
-                    ->where('verification_status', 'verified'))
-                ->orderBy('number')
-                ->first();
-
-            if ($version instanceof InstrumentVersion) {
-                $rows = [];
-
-                foreach ($version->elements as $element) {
-                    $rows[$element->id] = $this->elementRow($element, $version, $sums->get($element->id));
-                }
-
-                return array_values($rows);
-            }
-        }
+        $sums = $this->foldElementSums($sharedSums, $configIds);
 
         $rows = [];
 
         foreach ($configurations as $configuration) {
-            $version = $configuration->instrumentVersion;
+            foreach ($configuration->package?->members ?? [] as $member) {
+                $version = $member->version;
 
-            if (! $version instanceof InstrumentVersion) {
-                continue;
-            }
-
-            foreach ($version->elements as $element) {
-                if (isset($rows[$element->id])) {
+                if (! $version instanceof InstrumentVersion || $version->instrument?->family !== $scope->family) {
                     continue;
                 }
 
-                $rows[$element->id] = $this->elementRow($element, $version, $sums->get($element->id));
+                if ($scope->versionId !== null && (int) $version->id !== $scope->versionId) {
+                    continue;
+                }
+
+                foreach ($version->elements as $element) {
+                    if (isset($rows[$element->id])) {
+                        continue;
+                    }
+
+                    $rows[$element->id] = $this->elementRow($element, $version, $sums->get($element->id));
+                }
             }
         }
 
@@ -200,6 +488,10 @@ final class ReportComposer
         $scoreSum = bcadd((string) ($sum->score_sum ?? '0'), '0', ScoreMath::CALC_SCALE);
         $validAnswers = (int) ($sum->valid_answer_count ?? 0);
         $nrr = ScoreMath::nrr($scoreSum, $validAnswers);
+        $weight = $element->weight !== null ? (string) $element->weight : null;
+        $contribution = $weight !== null && $nrr !== null
+            ? ScoreMath::display(bcmul($weight, $nrr, ScoreMath::CALC_SCALE), ScoreMath::DISPLAY_SCALE)
+            : null;
 
         return [
             'id' => $element->id,
@@ -211,6 +503,7 @@ final class ReportComposer
             'nrr' => ScoreMath::display($nrr, ScoreMath::DISPLAY_SCALE),
             'nrr_exact' => $nrr,
             'weight' => $element->weight,
+            'index_contribution' => $contribution,
             'count_score_1' => (int) ($sum->count_score_1 ?? 0),
             'count_score_2' => (int) ($sum->count_score_2 ?? 0),
             'count_score_3' => (int) ($sum->count_score_3 ?? 0),
@@ -222,13 +515,12 @@ final class ReportComposer
     }
 
     /**
-     * @param  Collection<int, SurveyConfiguration>  $configurations
      * @param  list<array<string, mixed>>  $elements
      * @return array<string, mixed>
      */
-    private function simulation($configurations, array $elements): array
+    private function simulation(array $elements): array
     {
-        $versionIds = $configurations->pluck('instrument_version_id')->unique();
+        $versionIds = collect($elements)->pluck('version_id')->unique();
         $parts = [];
 
         foreach ($elements as $element) {
@@ -249,40 +541,194 @@ final class ReportComposer
                 : 'Bobot ini bukan aturan resmi D-012.',
             'index' => ScoreMath::display($index, ScoreMath::DISPLAY_SCALE),
             'conversion' => ScoreMath::display($conversion, ScoreMath::CONVERSION_SCALE),
-            'rounding' => 'NRR dan indeks simulasi memakai 4 angka desimal. Konversi simulasi memakai 2 angka desimal. Keduanya terpisah dari jumlah skor.',
+            'rounding' => 'NRR dan indeks memakai 4 angka desimal tampilan. Konversi memakai 2 angka desimal tampilan. Keduanya terpisah dari jumlah skor.',
             'quality' => 'tidak_tersedia',
         ];
     }
 
     /**
-     * @param  Collection<int, SurveySubmission>  $counted
-     * @return list<array{date: string, valid_submissions: int}>
+     * @param  Collection<int, SurveyConfiguration>  $configurations
      */
-    private function trend($counted): array
+    private function official(string $family, Collection $configurations): bool
     {
-        $timezone = (string) config('app.business_timezone');
+        return in_array($family, ['spkp', 'spak'], true)
+            && $configurations->isNotEmpty()
+            && $configurations->every(function (SurveyConfiguration $configuration) use ($family): bool {
+                $member = $configuration->package?->members->first(function ($item) use ($family): bool {
+                    return $item->version?->instrument?->family === $family;
+                });
 
-        return $counted
-            ->groupBy(fn (SurveySubmission $submission): string => $submission->submitted_at->timezone($timezone)->toDateString())
-            ->map(fn ($rows, string $date): array => [
-                'date' => $date,
-                'valid_submissions' => $rows->count(),
-            ])
-            ->sortBy('date')
-            ->values()
-            ->all();
+                return $member !== null
+                    && $member->version->instrument->verification_status === 'verified'
+                    && $member->version->release_slot === $family;
+            });
     }
 
     /**
-     * @return array{0: ?Carbon, 1: ?Carbon}
+     * @param  list<int>  $configIds
+     * @return list<array{date: string, valid_submissions: int}>
      */
-    private function bounds(?string $from, ?string $to): array
+    private function trend(ReportScope $scope, array $configIds): array
     {
-        $timezone = (string) config('app.business_timezone');
+        if ($configIds === []) {
+            return [];
+        }
 
-        return [
-            $from !== null ? Carbon::parse($from, $timezone)->startOfDay()->utc() : null,
-            $to !== null ? Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc() : null,
-        ];
+        $minutes = Carbon::now($scope->timezone)->utcOffset();
+        $expression = 'DATE(DATE_ADD(submitted_at, INTERVAL '.$minutes.' MINUTE))';
+        $key = $this->memoryKey($scope, $configIds);
+
+        if (! $this->hasPartialCoverage() && isset($this->trendMemory[$key])) {
+            return $this->trendMemory[$key];
+        }
+
+        $rows = $this->submissionQuery($scope, $configIds)
+            ->where('contribution_state', 'counted')
+            ->where(fn ($query) => $query->where('answer_coverage', 'complete')->orWhereNull('answer_coverage'))
+            ->selectRaw($expression.' as business_date, COUNT(*) as valid_submissions')
+            ->groupByRaw($expression)
+            ->orderBy('business_date')
+            ->get();
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $totals[(string) $row->business_date] = (int) $row->valid_submissions;
+        }
+
+        if ($this->hasPartialCoverage()) {
+            $partialRows = $this->submissionQuery($scope, $configIds)
+                ->where('contribution_state', 'counted')
+                ->whereIn('answer_coverage', ['partial', 'uncertain'])
+                ->tap(fn ($query) => $this->whereFamilyCovered($query, $scope->family))
+                ->selectRaw($expression.' as business_date, COUNT(*) as valid_submissions')
+                ->groupByRaw($expression)
+                ->get();
+
+            foreach ($partialRows as $row) {
+                $date = (string) $row->business_date;
+                $totals[$date] = ($totals[$date] ?? 0) + (int) $row->valid_submissions;
+            }
+        }
+
+        ksort($totals);
+        $trend = [];
+
+        foreach ($totals as $date => $total) {
+            $trend[] = ['date' => $date, 'valid_submissions' => $total];
+        }
+
+        if (! $this->hasPartialCoverage()) {
+            $this->trendMemory[$key] = $trend;
+        }
+
+        return $trend;
+    }
+
+    /**
+     * @param  Collection<int, SurveyConfiguration>  $configurations
+     * @return Collection<int, SurveyConfiguration>
+     */
+    private function familyConfigurations(Collection $configurations, ReportScope $scope): Collection
+    {
+        return $configurations->filter(function (SurveyConfiguration $configuration) use ($scope): bool {
+            if ($scope->versionId !== null && ! $configuration->package?->members->contains(
+                fn ($member): bool => (int) $member->instrument_version_id === $scope->versionId,
+            )) {
+                return false;
+            }
+
+            return $configuration->package?->members->contains(function ($member) use ($scope): bool {
+                return $member->version?->instrument?->family === $scope->family;
+            }) === true;
+        })->values();
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     * @return Collection<int, object>
+     */
+    private function sharedElementSums(ReportScope $scope, array $configIds): Collection
+    {
+        if ($configIds === []) {
+            return collect();
+        }
+
+        return SurveyElementDailySummary::query()
+            ->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))
+            ->whereIn('survey_configuration_id', $configIds)
+            ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
+            ->when($scope->versionId !== null, fn ($query) => $query->where('instrument_version_id', $scope->versionId))
+            ->when($scope->from !== null, fn ($query) => $query->where('business_date', '>=', $scope->from))
+            ->when($scope->to !== null, fn ($query) => $query->where('business_date', '<=', $scope->to))
+            ->selectRaw('survey_configuration_id, instrument_element_id, SUM(score_sum) as score_sum, SUM(valid_answer_count) as valid_answer_count, SUM(count_score_1) as count_score_1, SUM(count_score_2) as count_score_2, SUM(count_score_3) as count_score_3, SUM(count_score_4) as count_score_4, SUM(not_applicable_count) as not_applicable_count, SUM(low_score_count) as low_score_count, SUM(valid_submission_count) as valid_submission_count')
+            ->groupBy('survey_configuration_id', 'instrument_element_id')
+            ->get();
+    }
+
+    /**
+     * @param  Collection<int, object>  $rows
+     * @param  list<int>  $configIds
+     * @return Collection<int, object>
+     */
+    private function foldElementSums(Collection $rows, array $configIds): Collection
+    {
+        $allowed = array_flip($configIds);
+        $folded = [];
+
+        foreach ($rows as $row) {
+            if (! isset($allowed[(int) $row->survey_configuration_id])) {
+                continue;
+            }
+
+            $id = (int) $row->instrument_element_id;
+
+            if (! isset($folded[$id])) {
+                $folded[$id] = (object) [
+                    'score_sum' => '0',
+                    'valid_answer_count' => 0,
+                    'count_score_1' => 0,
+                    'count_score_2' => 0,
+                    'count_score_3' => 0,
+                    'count_score_4' => 0,
+                    'not_applicable_count' => 0,
+                    'low_score_count' => 0,
+                    'valid_submission_count' => 0,
+                ];
+            }
+
+            $folded[$id]->score_sum = bcadd((string) $folded[$id]->score_sum, (string) $row->score_sum, ScoreMath::CALC_SCALE);
+            $folded[$id]->valid_answer_count += (int) $row->valid_answer_count;
+            $folded[$id]->count_score_1 += (int) $row->count_score_1;
+            $folded[$id]->count_score_2 += (int) $row->count_score_2;
+            $folded[$id]->count_score_3 += (int) $row->count_score_3;
+            $folded[$id]->count_score_4 += (int) $row->count_score_4;
+            $folded[$id]->not_applicable_count += (int) $row->not_applicable_count;
+            $folded[$id]->low_score_count += (int) $row->low_score_count;
+            $folded[$id]->valid_submission_count += (int) $row->valid_submission_count;
+        }
+
+        return collect($folded);
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     */
+    private function memoryKey(ReportScope $scope, array $configIds): string
+    {
+        $family = $this->hasPartialCoverage() ? $scope->family : '';
+
+        return implode(',', $configIds).'|'.($scope->from ?? '').'|'.($scope->to ?? '').'|'.($scope->serviceId ?? '').'|'.$family;
+    }
+
+    private function hasPartialCoverage(): bool
+    {
+        if ($this->partialCoverage === null) {
+            $this->partialCoverage = DB::table('survey_submissions')
+                ->whereIn('answer_coverage', ['partial', 'uncertain'])
+                ->limit(1)
+                ->exists();
+        }
+
+        return $this->partialCoverage;
     }
 }

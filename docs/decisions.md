@@ -94,6 +94,7 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Usulan yang tertunda: mengikuti contoh lampiran 0,11 untuk sembilan unsur, atau memakai pecahan 1/n agar jumlah bobot tepat 1.
 - Alasan masih terbuka: salinan lampiran menyebut keduanya. 0,11 dikali 9 sama dengan 0,99.
 - Konsekuensi: pengali mutu tidak dikunci sebelum naskah Berita Negara diperiksa.
+- Catatan 15 Oktober 2026: keputusan ini tidak membatalkan IPKP dan IPAK yang diterima pada D-033. Yang tetap terbuka adalah pilihan 0,11 lawan 1/n untuk naskah Berita Negara dan tabel mutu.
 - Catatan 11 Oktober 2026: Tahap 4B menyimpan `weight` null pada instrumen contoh. Status keputusan ini tetap terbuka.
 - Catatan 11 Oktober 2026: Tahap 6 dapat menghitung simulasi `I = Σ(w_e × NRR_e)` hanya bila setiap unsur pada satu versi punya bobot eksplisit dan denominator di atas nol. Hasil itu berlabel simulasi. Nilai 0,11, pecahan 1/n, dan tabel mutu tidak dikodekan. Status keputusan ini tetap terbuka.
 
@@ -142,6 +143,7 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Catatan 9 Oktober 2026: Tahap 4A membuat permission jeda, lanjut, dan publikasi hasil beserta UI matrix, tetapi tidak memasangnya pada role. Usulan pemegang hak dicatat di `docs/access-control.md` dan belum mengubah status keputusan ini.
 - Catatan 11 Oktober 2026: Tahap 4B menyediakan endpoint jeda dan publikasi hasil. Keduanya menolak tanpa permission yang dipegang, dan tidak mengubah status konfigurasi. Status keputusan ini tetap terbuka.
 - Catatan 11 Oktober 2026: Tahap 6 menyimpan cuplikan laporan beserta cutoff dan versi skor. Penerbitan cuplikan menolak tanpa `report_publications.publish`. Publikasi konfigurasi tidak menerbitkan cuplikan atau mengubah `result_publication_status`. Status keputusan ini tetap terbuka.
+- Catatan 15 Oktober 2026: Tahap 7F menambah izin `reports.snapshot` pada katalog, tetapi tidak memasangnya pada role. Menyimpan cuplikan tidak lagi mengikuti `reports.view`. Siapa yang memegang izin itu belum diputuskan. Penerbitan tetap `report_publications.publish`. Status keputusan ini tetap terbuka.
 
 ## D-018 Katalog biodata dan kategori layanan
 
@@ -192,6 +194,7 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Keputusan: konfigurasi survei tidak memakai draf, pengajuan, atau penerbitan. Menyimpan konfigurasi langsung membuat halaman survei dapat diakses. Jawaban tetap mengikuti rentang tanggal, jeda, cooldown, dan kuota. Hasil agregat tetap terpisah. Super Admin dapat membuat, mengubah, dan menghapus konfigurasi pada wilayahnya. Admin Desa hanya dapat membuat. Peran lain hanya dapat melihat. Penghapusan mengisi `deleted_at` dan tidak menghapus baris.
 - Alasan: pemilik meminta survei siap dipakai saat dibuat, dengan pembagian hak yang berbeda dari alur empat mata standar.
 - Konsekuensi: D-007 tetap berlaku untuk standar pelayanan. Bagian persetujuan konfigurasi survei pada D-007 tidak dipakai lagi. D-014 untuk jeda dan publikasi hasil tidak berubah. Instrumen yang masih draf dapat dipasang karena halaman harus langsung terbuka.
+- Catatan 15 Oktober 2026: kalimat instrumen draf dapat dipasang tidak berlaku untuk penyimpanan konfigurasi baru. D-034 memasang instrumen resmi. Riwayat keputusan ini tidak diubah.
 
 ## D-024 Halaman survei menampilkan sembilan pertanyaan Lampiran III
 
@@ -269,6 +272,7 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Keputusan: halaman survei menampilkan 14 pertanyaan setelah gerbang profil. Nomor 1–9 adalah pertanyaan SPKP dari contoh kuesioner Lampiran III. Nomor 10–14 adalah lima pernyataan SPAK yang sudah tersimpan. Teks tidak ditambah. Kedua instrumen tetap draf. Satu pengiriman menyimpan keempat belas jawaban dan tetap memakai versi SPKP sebagai versi pengiriman. Ringkasan harian tiap unsur memakai versi instrumen unsur itu, sehingga unsur SPAK tidak dicatat pada versi SPKP.
 - Alasan: pemilik melihat halaman masih berhenti di pertanyaan 9 dan meminta lima pernyataan SPAK ikut tampil.
 - Konsekuensi: bagian D-024, D-025, D-028, dan D-030 yang menahan halaman pada sembilan pertanyaan tidak berlaku lagi. Riwayat keputusan itu tidak diubah. Indeks resmi tetap tertunda selama D-012. Laporan keluarga SPAK tetap hanya membaca konfigurasi yang instrumennya keluarga SPAK. Konfigurasi desa saat ini memasang SPKP, jadi laporan IPAK belum memuat konfigurasi itu. Daftar standar mendapat saringan kecamatan dan desa/kelurahan di kanan jumlah data. Ikon tautan konfigurasi membuka halaman survei di tab baru. Modal QR berada di tengah, dengan tombol Menuju tautan dan Salin tautan di bawah kode. Tombol Tutup dan Salin tautan pada footer modal dihapus.
+- Catatan 15 Oktober 2026: kalimat indeks resmi tertunda dan laporan SPAK yang hanya membaca keluarga SPAK tidak berlaku lagi sejak D-033. Riwayat keputusan ini tidak diubah.
 
 ## D-033 Empat belas pertanyaan menjadi instrumen resmi
 
@@ -285,3 +289,19 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Keputusan: formulir konfigurasi tidak lagi meminta instrumen, kode, atau mode target. Satu survei memakai seluruh instrumen yang status versinya bukan draf dan status verifikasinya sudah diverifikasi. Kode dibuat server dari kode layanan dan tahun tanggal mulai, unik pada desa atau kelurahan itu. Konfigurasi baru memakai mode pemantauan. Layanan dipilih lewat satu select dari layanan aktif pada desa atau kelurahan itu yang revisi standarnya sudah terbit. Revisi terbit terbaru yang dipasang tetap tersimpan bila layanan yang sama disimpan ulang. Kode dan mode target konfigurasi yang sudah ada tidak diubah.
 - Alasan: pemilik meminta pemilihan instrumen dihapus karena satu survei memakai semua instrumen aktif, kode dibuat otomatis, mode target tidak dipakai, dan layanan diambil dari layanan aktif unit tersebut.
 - Konsekuensi: kalimat D-023 yang mengizinkan instrumen draf dipasang tidak berlaku untuk penyimpanan baru. Riwayat D-023 tidak diubah. Laporan tanpa parameter keluarga menampilkan SPKP bila cakupan tidak memiliki konfigurasi SKM. IPKP dan IPAK tetap terpisah. Kategori mutu belum dikunci.
+
+## D-035 Status proven berarti NIK tersimpan
+
+- Status: diterima untuk arti kolom. D-013 tetap terbuka.
+- Tanggal: 16 Oktober 2026.
+- Keputusan: kolom `proof_status` tidak dihapus. Nilai `proven` ditulis ketika NIK 16 digit disimpan, termasuk pengiriman formulir dan pengisian ulang responden sintetis. Nilai itu tidak membuktikan bahwa pengisi adalah pemilik NIK.
+- Alasan: pemilik meminta NIK acak 16 digit berstatus proven dan kolom tetap ada untuk modul manajemen responden nanti.
+- Konsekuensi: D-013 tidak ditutup dan riwayatnya tidak diubah. Lookup publik tetap mengembalikan bukti `tidak_dibuktikan`. Nama, telepon, dan alamat tetap ciphertext.
+
+## D-036 Hanya konfigurasi tercapai yang dihitung
+
+- Status: diterima untuk dasbor dan laporan operasional.
+- Tanggal: 16 Oktober 2026.
+- Keputusan: angka pada dasbor operasional dan laporan hanya memakai konfigurasi yang jumlah responden unik terhitungnya sudah mencapai `target_unique`. Target 0 atau kosong tidak pernah tercapai. Pencapaian dihitung seumur hidup konfigurasi, bukan di dalam jendela tanggal. Konfigurasi yang belum tercapai tidak masuk agregat, grafik, responden terakhir, maupun tabel konfigurasi.
+- Alasan: pemilik meminta konfigurasi dengan target 40 dan pengisi di bawah target tidak dihitung dan tidak muncul di tabel konfigurasi.
+- Konsekuensi: D-011 tetap berlaku untuk penyimpanan dan arti pengiriman valid. Riwayat D-011 tidak diubah. Pengecualian ini hanya pada pembacaan laporan operasional. Kartu target juga hanya memuat konfigurasi tercapai. Daftar filter konfigurasi tetap menampilkan konfigurasi yang ada, termasuk yang belum tercapai.

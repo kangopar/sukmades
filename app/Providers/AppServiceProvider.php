@@ -2,12 +2,15 @@
 
 namespace App\Providers;
 
+use App\Domain\Access\EffectiveAccess;
+use App\Domain\Access\TerritoryTree;
 use App\Domain\Identity\PopulationContract;
 use App\Domain\Identity\PopulationFieldMapper;
 use App\Domain\Identity\PopulationProvider;
 use App\Domain\Identity\SmartkampungPopulationProvider;
 use App\Domain\Identity\SmartkampungResidentParser;
 use App\Domain\Identity\UnconfirmedPopulationProvider;
+use App\Domain\Reporting\ActiveProjection;
 use App\Domain\Reporting\OutboxDispatcher;
 use App\Domain\Reporting\QueueOutboxDispatcher;
 use App\Models\AccessAssignment;
@@ -43,6 +46,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->bind(OutboxDispatcher::class, QueueOutboxDispatcher::class);
+        $this->app->singleton(EffectiveAccess::class);
+        $this->app->singleton(TerritoryTree::class);
+        $this->app->singleton(ActiveProjection::class);
     }
 
     /**

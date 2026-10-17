@@ -5,7 +5,11 @@ alwaysApply: false
 
 # Audit SUKMADES
 
-Jalankan audit ini setelah perubahan kode, konfigurasi, migrasi, atau perilaku aplikasi. Perubahan dokumentasi pada tahap yang sama ikut diaudit. Audit tanpa perubahan aplikasi tetap disimpan, tetapi tidak membuat entri changelog baru.
+Jalankan audit ini setelah perubahan kode, konfigurasi, migrasi, perilaku aplikasi, atau audit dokumen. Perubahan dokumentasi pada tahap yang sama ikut diaudit.
+
+Setiap pelaksanaan perubahan dan setiap audit mendapat entri `CHANGELOG.md` yang terpisah dari `docs/progress.md`. Audit tanpa perubahan aplikasi memakai bagian Documentation/Audit dan menyatakan tidak ada perubahan aplikasi. Jangan menulis klaim rilis atau perubahan aplikasi bila hanya dokumen yang diperbarui.
+
+Entri changelog memuat tanggal dan jam WIB aktual, ringkasan, bagian Added, Changed, Fixed, Security, atau Documentation yang relevan, dampak, migrasi atau dependensi bila ada, hasil verifikasi, dan tautan audit. Tes yang tidak dijalankan ditulis tidak dijalankan.
 
 ## Langkah
 

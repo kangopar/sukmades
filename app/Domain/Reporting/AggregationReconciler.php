@@ -23,7 +23,8 @@ final class AggregationReconciler
         $highWater = $cursor?->high_water_event_id;
 
         if ($highWater === null) {
-            return SurveyElementDailySummary::query()->exists() || SurveyReportRespondent::query()->where('valid_submission_count', '>', 0)->exists()
+            return SurveyElementDailySummary::query()->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))->exists()
+                || SurveyReportRespondent::query()->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))->where('valid_submission_count', '>', 0)->exists()
                 ? ['high_water_kosong']
                 : [];
         }
@@ -82,7 +83,7 @@ final class AggregationReconciler
 
         $differences = [];
 
-        $stored = SurveyElementDailySummary::query()->get();
+        $stored = SurveyElementDailySummary::query()->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))->get();
 
         foreach ($stored as $summary) {
             $key = implode(':', [
@@ -107,7 +108,7 @@ final class AggregationReconciler
             }
         }
 
-        $respondents = SurveyReportRespondent::query()->get();
+        $respondents = SurveyReportRespondent::query()->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))->get();
 
         foreach ($respondents as $row) {
             $key = $row->survey_configuration_id.':'.$row->respondent_id;

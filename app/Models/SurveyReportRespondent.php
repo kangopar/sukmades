@@ -12,6 +12,6 @@ use Illuminate\Database\Eloquent\Model;
 class SurveyReportRespondent extends Model
 {
     protected $fillable = [
-        'survey_configuration_id', 'respondent_id', 'valid_submission_count',
+        'generation_id', 'survey_configuration_id', 'respondent_id', 'valid_submission_count',
     ];
 }

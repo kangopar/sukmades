@@ -37,7 +37,7 @@ Pemeriksaan dilakukan pada 8 Oktober 2026. "Terverifikasi" berarti naskah atau h
   7. Perilaku pelaksana — “Bagaimana pendapat Saudara tentang perilaku petugas dalam pelayanan terkait kesopanan dan keramahan.” Pilihan: Tidak sopan dan ramah, Kurang sopan dan ramah, Sopan dan ramah, Sangat sopan dan ramah.
   8. Sarana dan prasarana — “Bagaimana pendapat Saudara tentang kualitas sarana dan prasarana.” Pilihan: Buruk, Cukup, Baik, Sangat baik.
   9. Penanganan pengaduan, saran, dan masukan — “Bagaimana pendapat Saudara tentang penanganan pengaduan pengguna layanan.” Pilihan: Tidak ada, Ada tetapi tidak berfungsi, Berfungsi kurang maksimal, Dikelola dengan baik.
-- Naskah BN 2017 Nomor 708 belum dicocokkan baris per baris. Instrumen katalog ini tetap berstatus verifikasi draf dan bukan dasar IKM resmi. Lihat D-012 dan D-024.
+- Naskah BN 2017 Nomor 708 belum dicocokkan baris per baris. Instrumen katalog contoh tetap bukan dasar IKM resmi. D-012 tidak membatalkan IPKP dan IPAK yang pemilik tetapkan pada D-033. Penetapan pemilik itu bukan verifikasi naskah Berita Negara. Lihat D-012, D-024, dan D-033.
 
 ### PHP 8.4
 
@@ -67,7 +67,7 @@ Pemeriksaan dilakukan pada 8 Oktober 2026. "Terverifikasi" berarti naskah atau h
 - Berita mengutip judul tentang syarat dan teknik pengusulan unit menuju WBK/WBBM serta pelaksanaan survei mandiri Zona Integritas tahun 2026, dengan batas usulan 30 Juni 2026.
 - Entri JDIH dan lampiran kuesioner tidak berhasil diambil pada pemeriksaan ini. Teks pertanyaan SPKP dan SPAK belum diverifikasi.
 - Pemeriksaan 13 Oktober 2026 menemukan laporan instansi yang redaksinya tidak sama, termasuk jumlah pertanyaan dan skala nilai. PermenPANRB 90/2021 yang terlihat pada JDIH tidak memuat lampiran kuesioner.
-- Pada 14 Oktober 2026 pemilik mengisi lima pernyataan untuk SPKP id 1 dan SPAK id 2. Teks itu disimpan sebagai draf dan belum dicocokkan ke lampiran resmi.
+- Pada 14 Oktober 2026 pemilik mengisi lima pernyataan untuk SPKP id 1 dan SPAK id 2. Teks itu mula-mula disimpan sebagai draf. Kalimat draf itu digantikan pada hari yang sama oleh penetapan pemilik pada D-033. Pencocokan lampiran regulator tetap belum selesai.
 - Pada 14 Oktober 2026 pemilik kemudian meminta hanya dua instrumen. Sembilan pertanyaan Lampiran III yang ada pada SKM id 4 dipindah ke SPKP id 1. Lima pernyataan pemilik tetap pada SPAK id 2. Pemindahan itu bukan pencocokan lampiran SPKP.
 - Pada 14 Oktober 2026 halaman survei menampilkan sembilan pertanyaan SPKP itu, lalu lima pernyataan SPAK yang sama.
 - Pada 14 Oktober 2026 pemilik menetapkan keempat belas pertanyaan itu resmi. Bobot tiap unsur sama di dalam SPKP dan di dalam SPAK. Lima pernyataan SPAK tetap belum dicocokkan ke lampiran yang belum terbaca. Kategori mutu belum dikunci.

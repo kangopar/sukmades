@@ -30,7 +30,7 @@ const emit = defineEmits<{
 
 function go(url: string | null | undefined, event: 'first' | 'prev' | 'next' | 'last'): void {
     if (typeof url === 'string' && url !== '') {
-        router.visit(url);
+        router.visit(url, { preserveState: true, preserveScroll: true });
 
         return;
     }

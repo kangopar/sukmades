@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Access\TerritoryTree;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -57,15 +58,7 @@ class Territory extends Model
      */
     public function selfAndDescendantIds(): array
     {
-        $ids = [(int) $this->id];
-
-        $children = self::query()->where('parent_id', $this->id)->get();
-
-        foreach ($children as $child) {
-            $ids = array_merge($ids, $child->selfAndDescendantIds());
-        }
-
-        return $ids;
+        return app(TerritoryTree::class)->descendantIds((int) $this->id);
     }
 
     public function covers(self $other): bool

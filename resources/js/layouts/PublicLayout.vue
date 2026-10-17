@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import PageLoading from '@/components/PageLoading.vue';
 import PublicLogo from '@/components/public/PublicLogo.vue';
 import PublicThemeSwitch from '@/components/public/PublicThemeSwitch.vue';
 import { Toaster } from '@/components/ui/sonner';
+import { pageLoading } from '@/lib/pageLoading';
 import { dashboard, login } from '@/routes';
 
 const page = usePage();
@@ -127,7 +129,8 @@ const links = [
                 </ul>
             </nav>
         </header>
-        <main id="isi">
+        <main id="isi" class="page-loading-host" :aria-busy="pageLoading.visible || pageLoading.partial">
+            <PageLoading />
             <div v-if="path === '/'">
                 <slot />
             </div>

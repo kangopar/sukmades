@@ -10,6 +10,8 @@ Container mengikat `SmartkampungPopulationProvider` dan mengirim GET bila kunci 
 
 Pengujian memakai `Http::fake` dengan data fiktif dan `MockPopulationProvider`. Uji tidak memanggil jaringan.
 
+Lookup dan kirim survei dibatasi di aplikasi, terpisah dari header batas laju API kependudukan yang tidak ada. Kunci subjek adalah hash dari token survei dan HMAC NIK, bukan NIK mentah. Batas subjek 30 pencarian dan 20 kirim per menit. Batas jaringan 120 per menit per aksi, sehingga banyak warga pada satu jaringan tidak sekaligus tertahan. Kelebihan menjawab 429 dengan `Retry-After`.
+
 Pada 13 Oktober 2026 panggilan langsung masih ditolak server dengan pesan `Authentication failed: App not found`. Data penduduk dari API belum dapat diisi sampai penolakan itu berubah.
 
 ## Kunci identitas

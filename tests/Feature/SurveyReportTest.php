@@ -92,7 +92,7 @@ class SurveyReportTest extends TestCase
             ->where('report.official_status', 'tertunda')
             ->where('report.unit_of_analysis', 'pengiriman valid')
             ->where('report.sampling_note', 'kuota purposif')
-            ->where('report.freshness', 'final')
+            ->where('report.freshness', 'mutakhir')
             ->where('report.lag', 0)
             ->where('report.cutoff_event_id', 11)
             ->where('report.scoring_version', ScoreMath::COUNTS_VERSION)
@@ -173,8 +173,9 @@ class SurveyReportTest extends TestCase
         $reasons = $this->actingAs($this->assign($world['kabupaten'], 'super_admin'))
             ->getJson('/admin/laporan/alasan?konfigurasi='.$world['configA']->id);
         $reasons->assertOk()
-            ->assertJsonPath('rows.0.reason', 'Waktu layanan terlalu panjang')
-            ->assertJsonPath('rows.0.comment', 'Catatan layanan');
+            ->assertJsonPath('reasons.data.0.reason', 'Waktu layanan terlalu panjang')
+            ->assertJsonPath('comments.data.0.comment', 'Catatan layanan')
+            ->assertJsonMissingPath('reasons.data.0.comment');
         $reasonBody = (string) $reasons->getContent();
         $this->assertStringNotContainsString(self::NAME_CIPHER, $reasonBody);
         $this->assertStringNotContainsString(self::NIK_CIPHER, $reasonBody);
@@ -248,12 +249,17 @@ class SurveyReportTest extends TestCase
         $this->assertContains($world['desaA']->id, $parentRow->scope['territory_ids']);
         $this->assertContains($world['desaB']->id, $parentRow->scope['territory_ids']);
 
+        Role::findByName('pimpinan', 'web')->givePermissionTo('reports.snapshot');
+        app(EffectiveAccess::class)->forgetCache();
         $snapshot = $this->actingAs($parent)->postJson('/admin/laporan/cuplikan', [
             'territory_id' => $world['kecamatan']->id,
             'keluarga' => 'skm',
         ])->assertCreated();
         $stored = ReportSnapshot::query()->findOrFail($snapshot->json('id'));
-        $this->assertSame('final', $stored->freshness);
+        $this->assertSame('mutakhir', $stored->freshness);
+        $this->assertSame(3, $stored->payload['valid_submissions']);
+        $this->assertContains($world['desaA']->id, $stored->payload['context']['filters']['territory_ids']);
+        $this->assertContains($world['desaB']->id, $stored->payload['context']['filters']['territory_ids']);
         $this->assertSame(11, $stored->cutoff_event_id);
         $this->assertSame(ScoreMath::COUNTS_VERSION, $stored->scoring_version);
         $this->assertSame(AggregateProjection::NAME, $stored->projection_version);
@@ -272,7 +278,7 @@ class SurveyReportTest extends TestCase
             'territory_id' => $world['desaA']->id,
             'keluarga' => 'skm',
         ])->assertCreated();
-        $this->assertSame('sementara', ReportSnapshot::query()->findOrFail($provisional->json('id'))->freshness);
+        $this->assertSame('tertunda', ReportSnapshot::query()->findOrFail($provisional->json('id'))->freshness);
 
         $this->actingAs($parent)
             ->postJson('/admin/laporan/cuplikan/'.$stored->id.'/terbit')
@@ -335,6 +341,7 @@ class SurveyReportTest extends TestCase
 
         $assignment = AccessAssignment::query()->where('user_id', $user->id)->firstOrFail();
         $assignment->update(['is_active' => false, 'revoked_at' => now()]);
+        app(EffectiveAccess::class)->forgetCache();
         $this->actingAs($user)->get('/admin/ekspor/'.$row->id)->assertForbidden();
     }
 
@@ -489,7 +496,7 @@ class SurveyReportTest extends TestCase
             'ends_on' => '2026-12-31',
             'starts_at' => '2025-12-31 17:00:00',
             'ends_exclusive_at' => '2026-12-31 17:00:00',
-            'target_unique' => 10,
+            'target_unique' => 1,
             'target_mode' => 'hard',
             'sampling_method' => 'kuota purposif',
             'cooldown_hours' => 168,

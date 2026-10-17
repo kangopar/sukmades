@@ -48,8 +48,10 @@ Route::get('/survei/{token}', [PublicSurveyController::class, 'show'])
     ->where('token', '[A-Za-z0-9]{32,80}')
     ->name('surveys.live');
 Route::post('/survei/{token}/profil', [PublicSurveyController::class, 'lookup'])
+    ->middleware('survey.limit:lookup')
     ->where('token', '[A-Za-z0-9]{32,80}')
     ->name('surveys.lookup');
 Route::post('/survei/{token}/kirim', [PublicSurveyController::class, 'store'])
+    ->middleware('survey.limit:submit')
     ->where('token', '[A-Za-z0-9]{32,80}')
     ->name('surveys.submit');

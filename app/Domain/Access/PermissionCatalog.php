@@ -18,6 +18,7 @@ final class PermissionCatalog
         'report_publications.publish',
         'responses.invalidate',
         'responses.restore',
+        'reports.snapshot',
     ];
 
     /**
@@ -77,6 +78,7 @@ final class PermissionCatalog
             'respondents.identity.export' => 'Ekspor yang memuat identitas',
             'reports.view' => 'Melihat laporan agregat',
             'reports.export' => 'Ekspor agregat',
+            'reports.snapshot' => 'Menyimpan cuplikan laporan',
             'report_publications.submit' => 'Mengajukan publikasi hasil',
             'report_publications.approve' => 'Menyetujui publikasi hasil',
             'report_publications.publish' => 'Menerbitkan hasil agregat',

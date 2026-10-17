@@ -15,7 +15,8 @@ Baca `docs/architecture.md` dan `docs/decisions.md` sebelum mengubah server, kon
 - Simpan timestamp dalam UTC. Hitung jendela bisnis dengan `Asia/Jakarta`.
 - Constraint dan indeks menjaga integritas yang disebut spesifikasi. Migrasi harus aman untuk MySQL 8.
 - Rahasia tidak masuk repository. Kunci enkripsi NIK dan kunci HMAC lookup terpisah dari `APP_KEY`. API key Smartkampung hanya berasal dari environment, tidak dari dokumentasi atau fixture.
-- Service membaca `config()`, bukan `env()`. Kontrak Smartkampung yang masih null di `config/smartkampung.php` tidak boleh ditebak. Provider produksi tidak mengirim HTTP sebelum kontrak wire dikonfirmasi.
+- Service membaca `config()`, bukan `env()`. Kontrak Smartkampung yang masih null di `config/smartkampung.php` tidak boleh ditebak. D-027 mengirim GET bila kredensial ada; `unauthorized` membuka isian manual dan tetap `unauthorized`. Timeout serta respons rusak menolak. Tes memakai provider palsu.
+- Sebelum tes yang menyegarkan skema, `Tests\TestCase` menjalankan `TestingDatabaseGuard` di `setUpTraits`, sebelum `RefreshDatabase`. Penjaga menolak lingkungan selain testing, cache `bootstrap/cache/config.php`, host di luar localhost, nama selain `sukmades_testing`, pengguna selain `sukmades_testing`, dan hak yang menjangkau basis lain. Nama yang hanya mengandung kata testing tidak cukup. Jangan menjalankan `migrate:fresh` pada basis operasional.
 - Jangan mencatat credential, NIK lengkap, atau payload biodata mentah.
 
 ```php

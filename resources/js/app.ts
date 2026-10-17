@@ -8,6 +8,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import SurveySheetLayout from '@/layouts/SurveySheetLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { ensurePageLoading } from '@/lib/pageLoading';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 

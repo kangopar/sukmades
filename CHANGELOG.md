@@ -2,6 +2,653 @@
 
 ## [Unreleased]
 
+### 2026-10-17 14:43 WIB — Matriks Excel mengikuti template pelaporan mandiri
+
+#### Changed
+
+- Unduhan matriks memakai tiga lembar template: Matriks, Hasil Rekapitulasi, dan Penyamaan Indikator Survei.
+- Tombol Matriks tampil pada kabupaten, kecamatan, dan desa atau kelurahan. Unduhan ditolak bila filter sudah masuk layanan atau konfigurasi.
+
+#### Dampak
+
+PDF tidak berubah. IPKP dan IPAK tidak digabung. D-012 tetap terbuka. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PHPUnit `test_pdf_and_indicator_matrix_keep_unmet_configurations_out` lulus. Contoh Kecamatan Giri memuat baris desa, dan indeks Grogol 62,69 sama dengan PDF. Audit: `docs/audits/2026-10-17-matriks-template.md`.
+
+### 2026-10-17 14:28 WIB — Huruf tabel responden dan header kapital
+
+#### Changed
+
+- Huruf tabel responden diperkecil dan teks yang tidak muat turun baris, tanpa dipotong.
+- Kop PDF dan judul kolom responden memakai huruf kapital.
+
+#### Dampak
+
+Nama, nomor, dan layanan yang panjang tetap terbaca. Excel dan dasbor tidak berubah. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PDF contoh memuat kop huruf kapital dan satu baris responden utuh. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-17-pdf-tabel-wrap.md`.
+
+### 2026-10-17 14:12 WIB — PDF konfigurasi tidak memutus sambungan
+
+#### Fixed
+
+- PDF level konfigurasi tidak lagi menyusun ribuan baris responden sebagai satu tabel HTML. Baris digambar di kanvas PDF.
+
+#### Dampak
+
+Unduhan 1.604 responden selesai dalam batas memori. Nama tetap tertutup untuk peran selain super admin. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PDF konfigurasi Desa Grogol setahun: 24 halaman, puncak memori 64 MB. Pint lulus. PHPUnit dua tes PDF tidak selesai. Audit: `docs/audits/2026-10-17-pdf-konfigurasi-500.md`.
+
+### 2026-10-17 13:23 WIB — Header berbingkai dan satu baris demografi
+
+#### Changed
+
+- Header PDF berbingkai tanpa warna isi. Teks rata tengah: judul, kabupaten, kecamatan dengan desa, layanan dengan konfigurasi, lalu tahun dan periode.
+- Pendidikan, usia, dan pekerjaan berada pada satu baris.
+
+#### Dampak
+
+Baris wilayah yang filternya tidak terbuka tidak dicetak. Excel dan dasbor tidak berubah. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PHPUnit dua tes PDF, 45 asersi, lulus. PDF Desa Grogol triwulan pertama menampilkan susunan header dan tiga kartu satu baris. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-17-pdf-kop-berbingkai.md`.
+
+### 2026-10-17 13:09 WIB — Header polos dan predikat huruf PDF
+
+#### Changed
+
+- Header PDF tanpa latar, ukuran judul berjenjang, dan lambang didekatkan ke teks.
+- Kartu indeks memuat skor dan predikat huruf, misalnya D (Tidak Baik). Judul kartu memakai huruf kapital.
+- Usia menjadi grafik garis. Pekerjaan menjadi grafik batang.
+
+#### Dampak
+
+Predikat huruf memakai interval salinan dan bukan penutupan D-012. Excel dan dasbor tidak berubah. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PHPUnit dua tes PDF, 45 asersi, lulus. PDF Desa Grogol satu halaman. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-17-pdf-header-huruf.md`.
+
+### 2026-10-17 12:49 WIB — Header hijau dan susunan kartu PDF
+
+#### Changed
+
+- Header PDF rata tengah, hijau, dan memuat lambang Kabupaten Banyuwangi.
+- Kartu total responden hanya memuat jumlah. Kartu indeks memuat nilai dan predikat dari interval salinan.
+- Unsur pelayanan menambah kolom indeks. Usia menjadi batang. Pendidikan di atas usia di kiri, pekerjaan di kanan selebar unsur.
+
+#### Dampak
+
+Teks “Rincian responden” tidak lagi dicetak. Predikat pada kartu bukan penutupan D-012. Excel dan dasbor tidak berubah. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PHPUnit dua tes PDF, 45 asersi, lulus. PDF kecamatan Songgon satu halaman. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-17-pdf-header-hijau.md`.
+
+### 2026-10-17 12:19 WIB — Judul dan kartu PDF
+
+#### Changed
+
+- Judul PDF memakai kepanjangan IPKP atau IPAK, jenjang wilayah, dan tahun atau triwulan.
+- Kartu kanan atas menjadi unsur pelayanan. Pendidikan berdampingan dengan usia, lalu pekerjaan.
+- Tabel konfigurasi memuat seluruh responden. NRR dan indeks per baris dihapus. Kaki tabel memuat jumlah, NRR, NRR terbilang, dan indeks.
+
+#### Dampak
+
+Judul kolom wilayah tidak lagi ganda. Nama responden tetap hanya untuk super admin. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PHPUnit dua tes PDF, 45 asersi, lulus. PDF kecamatan Songgon satu halaman. Konfigurasi desa memuat 1.604 baris. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-17-pdf-judul-kartu.md`.
+
+### 2026-10-17 11:54 WIB — Tabel bawah PDF mengikuti filter
+
+#### Changed
+
+- PDF kecamatan menampilkan desa, desa menampilkan layanan, dan layanan menampilkan konfigurasi.
+- PDF konfigurasi menampilkan lima belas responden terakhir dengan kolom yang sama seperti dasbor. Nama dan nomor hanya untuk super admin.
+
+#### Dampak
+
+PDF kabupaten tanpa filter tetap tabel kecamatan. Excel tidak memuat identitas. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+PHPUnit dua tes PDF, 44 asersi, lulus. PDF operasional kecamatan dan konfigurasi masing-masing satu halaman. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-17-pdf-tabel-berjenjang.md`.
+
+### 2026-10-17 11:23 WIB — Pengujian performa halaman
+
+#### Documentation
+
+- Kunjungan beranda sampai panel admin dicatat di `docs/audits/2026-10-17-performa-halaman.md`.
+- Dasbor kabupaten 76–87 detik dan laporan kabupaten 85–86 detik. Laporan satu desa sekitar 5 detik. Riwayat akses 146 detik sekali lalu 2,5 detik.
+
+#### Dampak
+
+Tidak ada perubahan aplikasi, data, atau migrasi. Tahap 9 belum dimulai.
+
+#### Verifikasi
+
+Setiap rute halaman diukur berurutan pada `php artisan serve`. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-17-performa-halaman.md`.
+
+### 2026-10-16 16:48 WIB — Kartu PDF seperti poster
+
+#### Changed
+
+- Susunan kartu PDF mengikuti poster: total responden, nilai indeks, setengah lingkaran kelamin, pekerjaan, donat pendidikan, tabel unsur, lalu umur.
+- Latar halaman tetap putih. Kategori mutu tidak dicetak.
+
+#### Dampak
+
+Halaman demo tidak berubah. PDF kabupaten tetap satu halaman, termasuk tabel kecamatan dan kesimpulan.
+
+#### Verifikasi
+
+Render PDF SPKP kabupaten satu halaman. Kartu, donat, dan setengah lingkaran terbaca. PHPUnit `test_pdf_and_indicator_matrix_keep_unmet_configurations_out` lulus. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-16-pdf-kartu.md`.
+
+### 2026-10-16 16:25 WIB — PDF satu halaman tanpa latar
+
+#### Fixed
+
+- PDF laporan tidak lagi menyisakan halaman sampul kosong dan halaman putih setelah tabel kecamatan.
+- Latar krem dihilangkan. Kelamin memakai setengah lingkaran dan pendidikan memakai donat.
+
+#### Dampak
+
+Halaman demo tidak berubah. IPKP dan IPAK tetap terpisah, tanpa kategori mutu. PDF kabupaten yang sudah tersimpan di simpanan sekarang satu halaman.
+
+#### Verifikasi
+
+PDF SPKP kabupaten hasil unduhan yang sama menjadi 1 halaman, 35.315 byte, dengan setengah lingkaran, donat, sembilan unsur, 24 kecamatan, kesimpulan, dan kaki. PHPUnit `test_pdf_and_indicator_matrix_keep_unmet_configurations_out` lulus. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-16-pdf-rapat.md`.
+
+### 2026-10-16 16:14 WIB — PDF kabupaten tidak memindai ulang
+
+#### Fixed
+
+- PDF SPKP dan SPAK pada cakupan kabupaten tidak lagi menyusun ulang seluruh laporan dan penelusuran wilayah pada setiap klik.
+- Hitungan poster disimpan sampai watermark proyeksi berubah. Unduhan berikutnya memakai simpanan itu.
+
+#### Dampak
+
+Halaman demo tidak berubah. Angka tetap IPKP dan IPAK terpisah, tanpa kategori mutu, dan hanya dari konfigurasi yang targetnya tercapai. Tabel kecamatan tetap ada pada PDF kabupaten yang belum memilih kecamatan, desa, layanan, atau konfigurasi. Layar laporan sendiri tidak berubah.
+
+#### Verifikasi
+
+Unduhan kabupaten yang sebelumnya 17–61 detik dan memutus koneksi sekarang selesai sekitar 1,4 detik: PDF SPKP 34.608 byte dan PDF SPAK 34.327 byte, keduanya status 200. Penyusunan pertama sebelum simpanan terisi sekitar 11–13 detik. PHPUnit `test_pdf_and_indicator_matrix_keep_unmet_configurations_out` lulus. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-16-pdf-kabupaten-cepat.md`.
+
+### 2026-10-16 15:50 WIB — Poster PDF dan menu Laporan
+
+#### Changed
+
+- Unduhan pada halaman laporan menjadi satu tombol Laporan. Isinya PDF SPKP, PDF SPAK, dan satu matriks Excel.
+- PDF satu keluarga disusun seperti poster: banner, responden, indeks keluarga, kelamin, pekerjaan, pendidikan, tabel unsur, umur, dan kesimpulan.
+- Tabel kecamatan ditambahkan hanya pada cakupan kabupaten yang belum memilih kecamatan atau desa.
+- Excel menjadi satu lembar Matriks. Unsur SPKP dan SPAK berada pada lembar yang sama, dengan kolom keluarga.
+
+#### Dampak
+
+Halaman demo tidak berubah. Berkas tetap mengikuti filter dan hanya konfigurasi yang targetnya tercapai. IPKP dan IPAK tidak digabung. Kategori mutu tidak dicetak. Identitas responden tidak masuk berkas. PDF kabupaten tanpa filter kecamatan ikut membaca tabel wilayah, yang sebelumnya terukur sekitar 10 detik.
+
+#### Verifikasi
+
+Peramban superadmin pada laporan Desa Bayu membuka menu Laporan berisi SPKP, SPAK, dan Matriks. PDF SPKP berstatus 200 berukuran 31.243 byte, PDF SPAK berstatus 200 berukuran 30.695 byte, dan Excel berstatus 200 berukuran 8.096 byte. Parameter keluarga selain `spkp` atau `spak` ditolak dengan 422. PHPUnit `test_pdf_and_indicator_matrix_keep_unmet_configurations_out` lulus. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-16-poster-laporan.md`.
+
+### 2026-10-16 15:35 WIB — PDF laporan dan matriks Excel
+
+#### Added
+
+- Tombol Unduh PDF dan Unduh matriks Excel pada halaman laporan operasional.
+- PDF memuat ringkasan, batang NRR, dan distribusi skor 1–4 untuk SPKP dan SPAK.
+- Excel berisi lembar Ringkasan, Matriks SPKP, dan Matriks SPAK: skor 1–4, tidak berlaku, jawaban valid, NRR, dan indeks.
+
+#### Dampak
+
+Halaman demo tidak berubah. Berkas memakai filter yang sedang terbuka dan hanya konfigurasi yang targetnya tercapai. Identitas responden tidak masuk berkas. Pustaka `dompdf/dompdf` 3.1.6 dan `phpoffice/phpspreadsheet` 5.10.0 ditambahkan. Keduanya berjalan pada PHP 8.4 tanpa mengabaikan syarat platform.
+
+#### Verifikasi
+
+Peramban superadmin pada laporan Desa Bayu menampilkan kedua tombol setinggi 36px. Unduhan PDF berstatus 200 berukuran 25.164 byte, dan Excel berstatus 200 berukuran 10.463 byte. PHPUnit `test_pdf_and_indicator_matrix_keep_unmet_configurations_out` lulus. Uji lain tidak dijalankan. Audit: `docs/audits/2026-10-16-pdf-dan-matriks.md`.
+
+### 2026-10-16 14:28 WIB — Tata letak laporan dan konfigurasi tercapai
+
+#### Added
+
+- Kolom NRR pada responden terakhir, setelah total skor.
+- Kolom jumlah responden pada tabel penelusuran.
+- Tooltip pada tombol Detail.
+
+#### Changed
+
+- Tombol Buka laporan diperkecil menjadi tinggi 36px.
+- Kelompok pertama laporan menjadi kisi: volume dan tren berdampingan, target lebih lebar daripada komposisi layanan, lalu kedua NRR.
+- Label unsur NRR memakai teks penuh.
+- Kelompok kedua hanya punya Distribusi jawaban dan Demografi. Demografi menampilkan kelamin dengan usia, lalu pekerjaan dengan pendidikan.
+- Dasbor dan laporan hanya menghitung konfigurasi yang responden uniknya mencapai target. D-036.
+
+#### Dampak
+
+Halaman demo tidak berubah. Pengiriman kabupaten turun dari 300.002 menjadi 299.953 karena 49 pengiriman pada dua konfigurasi yang belum mencapai target 40. IPKP tetap 62,47 dan IPAK tetap 62,51. Desa Bayu tetap tampil karena 1.604 responden melewati target. Watukebo (18 dari 40) tidak masuk tabel maupun angka.
+
+#### Verifikasi
+
+Peramban superadmin membuka dasbor dan laporan. PHPUnit `ReportFoundationTest`, `SurveyReportTest`, dan satu uji arsip di `SurveyIntegrityTest` lulus. Berkas lain tidak dijalankan. Audit: `docs/audits/2026-10-16-konfigurasi-tercapai.md`.
+
+### 2026-10-16 13:44 WIB — Responden terakhir dan penelusuran laporan
+
+#### Added
+
+- Dasbor menampilkan lima belas pengiriman terbaru untuk SPKP dan SPAK. Nama serta nomor HP hanya dikirim untuk superadmin.
+- Laporan mengelompokkan grafik menjadi dua tab dan menambah penelusuran dari kecamatan sampai konfigurasi.
+
+#### Changed
+
+- Buka laporan menjadi tombol berikon.
+- Empat angka laporan disamakan dengan dasbor: pengiriman, responden unik, IPKP, dan IPAK.
+- Admin desa melihat dasbor pada cakupan desanya. Kecamatan dan desa memulai penelusuran dari wilayahnya.
+
+#### Dampak
+
+Halaman demo tidak berubah. Angka kabupaten tetap 300.002 pengiriman, IPKP 62,47, dan IPAK 62,51. Penelusuran kabupaten masih sekitar 10 detik karena ringkasan unsur harian.
+
+#### Verifikasi
+
+Peramban superadmin membuka dasbor dan menelusuri Glenmore, Tegalharjo, layanan, lalu konfigurasi. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-16-responden-dan-penelusuran.md`.
+
+### 2026-10-16 12:49 WIB — Performa dasbor dan filter berjenjang
+
+#### Changed
+
+- Indeks demografi membaca jumlah skor yang disimpan pada pengiriman, bukan gabungan seluruh jawaban.
+- Filter operasional langsung memuat data. Desa mengikuti kecamatan, layanan mengikuti desa, dan konfigurasi mengikuti layanan.
+- Tombol Terapkan dan Atur ulang dihapus.
+
+#### Dampak
+
+Halaman demo tidak berubah. IPKP kabupaten tetap 62,47. Migrasi menambahkan dua kolom pada pengiriman dan satu indeks baca ringkasan unsur. Kartu demografi turun dari sekitar 128 detik menjadi sekitar 5 detik. Layar atas masih sekitar 20–30 detik.
+
+#### Verifikasi
+
+Peramban memilih Genteng lalu Genteng Wetan. Pengiriman berubah dari 300.002 menjadi 1.604, dengan satu layanan dan satu konfigurasi. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-16-performa-filter-berjenjang.md`.
+
+### 2026-10-16 12:21 WIB — Filter dan tabel dasbor operasional
+
+#### Changed
+
+- Volume dan tren operasional dapat diganti bulanan atau mingguan.
+- Target menampilkan dua belas konfigurasi terbaru pada grafik dan tabel.
+- Tabel NRR dan distribusi memakai Unsur, NRR, dan Indeks. Distribusi dapat diganti SPKP atau SPAK.
+- Perbandingan unit menjadi lima belas desa atau kelurahan dengan IPKP tertinggi.
+- Jenis kelamin memakai gauge, usia memakai pie, dan tabel demografi menambah indeks.
+- Dasbor dan laporan operasional mendapat filter tahun, periode, kecamatan, desa atau kelurahan, layanan, dan konfigurasi.
+
+#### Dampak
+
+Halaman demo tidak berubah. Agregat seluruh konfigurasi tetap 300.002/7.560. Tidak ada migrasi. Kartu demografi pada cakupan kabupaten masih lambat.
+
+#### Verifikasi
+
+Peramban `/admin` dan `/admin/laporan` memakai filter Triwulan I dan menampilkan 93.780 pengiriman. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-16-grafik-filter-dasbor-operasional.md`.
+
+### 2026-10-16 11:12 WIB — Tata letak dasbor operasional
+
+#### Fixed
+
+- Kartu grafik operasional memakai rentang kolom yang sama dengan mockup, sehingga volume, donut, tren, dan unsur tidak lagi berdesakan dalam satu baris.
+- Grafik target menampilkan dua belas konfigurasi dengan pencapaian terendah. Tabel tetap memuat seluruh konfigurasi.
+
+#### Dampak
+
+Halaman demo tidak berubah. Angka agregat tidak berubah. Tidak ada migrasi.
+
+#### Verifikasi
+
+Peramban `/admin` menampilkan volume di samping komposisi layanan, lalu tren di samping target. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-16-tata-letak-dasbor-operasional.md`.
+
+### 2026-10-16 11:00 WIB — Tampilan demo dikembalikan
+
+#### Fixed
+
+- `/demo/admin` dan `/demo/admin/laporan` kembali ke mockup fixture. Sesi yang sudah masuk tidak lagi mengganti kedua halaman itu dengan dasbor operasional.
+
+#### Dampak
+
+Angka operasional di `/admin` dan `/admin/laporan` tidak berubah. Tidak ada migrasi.
+
+#### Verifikasi
+
+Peramban menampilkan panel demo, 63 pengiriman, dan IPKP 71,42 pada kedua halaman. Tes laporan demo lulus. Suite lengkap tidak dijalankan. Audit: `docs/audits/2026-10-16-kembalikan-tampilan-demo.md`.
+
+### 2026-10-16 08:49 WIB — NIK, profil, dan demo yang sudah masuk
+
+#### Changed
+
+- Responden sintetis menyimpan NIK acak 16 digit sebagai ciphertext dan status `proven`. Kolom status tetap ada.
+- Profil responden sintetis diisi satu lawan satu. Nama, telepon, dan alamat terenkripsi. Wilayah, pendidikan, dan pekerjaan memakai katalog bila ada.
+- Pengiriman yang menyimpan NIK menulis `proven`. Lookup publik tetap `tidak_dibuktikan`.
+- `/demo/admin` dan `/demo/admin/laporan` memakai dasbor serta laporan operasional bila pengunjung sudah masuk. Tanpa sesi, halaman itu tetap fixture.
+
+#### Dampak
+
+Basis `sukmades` memperbarui 300.000 identitas sintetis dan menambah 300.000 profil. Pengiriman, jawaban, dan generasi proyeksi tidak dihapus. Tidak ada migrasi. D-035 mencatat arti `proven`. D-013 tetap terbuka.
+
+#### Verifikasi
+
+Profil sama dengan responden, 300.001. Penanda NIK habis dan tidak ada profil sintetis yang kolomnya kosong. Sampel NIK terdekripsi 16 digit tanpa nilai dicatat. Peramban tanpa sesi menampilkan fixture 63 pengiriman. Sesudah masuk, demo dan halaman operasional sama-sama 300.002 pengiriman, 300.001 unik, IPKP 62,47, dan IPAK 62,51. Dua tes fitur terkait lulus. Suite lengkap tidak dijalankan. Audit: `docs/audits/2026-10-16-nik-profil-demo.md`.
+
+### 2026-10-16 08:01 WIB — Audit pengiriman sintetis
+
+#### Fixed
+
+- Penyemaian sintetis tidak lagi menandai generasi sebagai `building` sebelum ringkasan selesai. Penjadwal agregat tidak mengambil generasi `loading`.
+
+#### Documentation
+
+- Audit angka, filter, watermark, dan cakupan ada di `docs/audits/2026-10-16-audit-pengiriman-sintetis.md`.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada sisipan baru. Generasi aktif yang sudah cocok dengan jawaban tidak diganti.
+
+#### Verifikasi
+
+Ringkasan generasi aktif sama dengan 4.200.028 jawaban. Filter Maret pada satu konfigurasi dan jendela konfigurasi 190 cocok antara SQL, laporan, dan volume. Permintaan lintas wilayah 404. Admin Desa tidak memegang `reports.view`. Perintah tanpa `--apply` tidak menulis. PHPUnit, peramban, dan unduhan CSV tidak dijalankan.
+
+### 2026-10-15 15:25 WIB — Pengiriman sintetis dan dasbor operasional
+
+#### Added
+
+- Perintah `survey:seed-synthetic --apply` menambah 300.000 pengiriman sintetis pada konfigurasi yang sudah terbit. Baris lama tidak dihapus.
+
+#### Changed
+
+- `/admin` dan `/admin/laporan` membaca agregat basis aplikasi. Halaman demo tetap fixture.
+
+#### Dampak
+
+Basis `sukmades` bertambah responden, jawaban, peristiwa, dan satu generasi proyeksi. Tidak ada migrasi. Dua konfigurasi sengaja di bawah target unik. Identitas sintetis tidak memakai NIK atau nama penduduk.
+
+#### Verifikasi
+
+Perintah selesai: 189 konfigurasi terisi, 2 di bawah target, skor 1 semuanya beralasan. Peramban dasbor dan laporan sama-sama menampilkan 300.002 pengiriman, 300.001 unik, IPKP 62,47, IPAK 62,51. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-15-data-sintetis-dasbor.md`.
+
+### 2026-10-15 14:38 WIB — UAT web peran dan menu
+
+#### Added
+
+- Perintah `uat:provision` membuat wilayah dan akun sintetis hanya bila basis efektif adalah `sukmades_testing`.
+- `docs/pengujian-website.md` mencatat menu, URL, hasil aktual, dan status tiap role.
+
+#### Security
+
+- Berkas rahasia UAT lokal diabaikan git. Sandi tidak masuk dokumen.
+
+#### Dampak
+
+Tidak ada migrasi. Basis operasional dan jam server tidak berubah. `/admin` dan `/admin/laporan` tetap menampilkan fixture demo. D-014 dan `standards.publish` tidak diberi pemegang izin.
+
+#### Verifikasi
+
+Matriks HTTP enam role pada `127.0.0.1:8001`: halaman berizin 200, URL terlarang 403, ekspor di luar scope 403, ekspor scope sah 202. Peramban: sandi salah ditolak, Super Admin masuk, menu dan pita demo terlihat, tema gelap aktif. Survei 14 pertanyaan, provider palsu, 168 jam, unduhan CSV, mobile, dan keyboard tidak dijalankan. PHPUnit tidak dijalankan. Pint pada perintah provision lulus. Audit: `docs/audits/2026-10-15-tahap-8b.md`.
+
+### 2026-10-15 14:07 WIB — Kapasitas, antrean, dan pemulihan agregat
+
+#### Added
+
+- Generasi proyeksi baru dengan potongan, checkpoint, dan pergantian setelah rekonsiliasi. Kegagalan rebuild tidak menghapus generasi yang sedang dibaca.
+- Indeks konfigurasi+state+waktu+responden dan konfigurasi+tanggal ringkasan.
+- Cache agregat non-PII yang kuncinya memuat filter, watermark, dan generasi. Stampede memakai kunci cache.
+- Perintah `survey:capacity-probe` hanya untuk `sukmades_testing`.
+
+#### Changed
+
+- Worker bayangan menulis generasi yang sedang dibangun tanpa memajukan watermark.
+- Pemulihan berhenti pada peristiwa terdepan yang gagal atau tertunda.
+- `survey:aggregate-pending` melanjutkan generasi `building` dan menyelaraskan state pengiriman.
+- Pohon wilayah dan penugasan di-cache per revisi, bukan per nama role.
+- Arsitektur antrean memisahkan Windows development dan produksi.
+
+#### Dampak
+
+Migrasi `2026_10_15_140000` menambah kolom nullable dan indeks. Migrasi itu dijalankan pada `sukmades` dan `sukmades_testing`. Tidak ada `migrate:fresh` pada basis operasional. Angka layar `/admin` tetap fixture mockup.
+
+#### Verifikasi
+
+PHPUnit agregasi dan satu tes grafik: 12 tes, 192 asersi, lulus. Probe sintetis: 100 ribu pengiriman dalam 164 detik, compose tanpa cache sekitar 1,6 detik; 1 juta pengiriman dan 14 juta jawaban dalam 1.069 detik, compose tanpa cache 53,6 detik, cache hangat p95 2,6 ms, JSON gzip 2,5 KB, memori puncak 35 MB. Target 1,5 detik tanpa cache pada 1 juta tidak tercapai dan tidak diubah. Dua puluh pembaca bersamaan, 5 submit HTTP per detik, dan restore dump tidak dijalankan. Audit: `docs/audits/2026-10-15-tahap-8a.md`.
+
+### 2026-10-15 13:15 WIB — Tampilan mockup pada dasbor operasional
+
+#### Changed
+
+- `/admin` dan `/admin/laporan` memakai komponen serta fixture mockup yang sama dengan `/demo/admin` bagi peran yang boleh melihat skor.
+- Kanvas kedua halaman itu tidak lagi dibungkus kartu daftar angka mentah.
+- Tautan laporan pada dasbor operasional menuju `/admin/laporan`.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada penulisan baris survei. Angka di layar adalah fixture sintetis, ditandai bukan data operasional. Agregat server tetap pada endpoint. Tahap 8A tidak dimulai.
+
+#### Verifikasi
+
+`vue-tsc` lulus sebelum penyesuaian tautan. Aset frontend dibangun ulang. Peramban membuka `/admin` dan `/admin/laporan`: KPI mockup 63 pengiriman, IPKP 71,42, filter Glenmore, dan tab IPKP/IPAK. Pint dan PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-15-tampilan-mockup-operasional.md`.
+
+### 2026-10-15 13:06 WIB — Dasbor dan laporan operasional
+
+#### Added
+
+- Grafik operasional pada `/admin` dan `/admin/laporan` membaca agregat server: volume, IPKP, IPAK, unsur, layanan, target, unit, dan demografi snapshot pengiriman.
+- Filter periode, kecamatan, desa atau kelurahan, layanan, konfigurasi, dan arsip tersimpan di URL. Pilihan besar dibatasi 20 dan dapat dicari.
+- Daftar pengiriman berpaginasi 15/50/100, urut nama layanan atau waktu, dengan rincian jawaban yang dimuat saat diminta.
+- Status ekspor pada endpoint yang sudah ada. Cuplikan memakai izin `reports.snapshot` yang belum dipasang pada role.
+
+#### Changed
+
+- Pengguna PHPUnit dikembalikan ke `sukmades_testing` agar penjaga 7A dapat lulus.
+- Middleware enkripsi riwayat Inertia dipasang kembali pada grup web.
+- Kolom perbandingan unit memakai nama kolom agregat yang tidak ambigu.
+- Token grafik dasbor memakai keluarga default yang sama dengan bagian lazy, sehingga demografi dan unit tidak dibuang.
+- Waktu daftar pengiriman ditampilkan dalam zona Asia/Jakarta. Keadaan `counted` tampil sebagai dihitung.
+
+#### Security
+
+- Peran tanpa `reports.view` tidak menerima payload skor. Ekspor tetap `reports.export`. Alasan jawaban tetap `responses.view`. Super Admin tidak diberi `reports.export`.
+
+#### Dampak
+
+Tidak ada migrasi. Data survei operasional tidak diubah. Fixture demo tetap di `/demo/admin`. D-014 tetap terbuka. Tahap 8A tidak dimulai.
+
+#### Verifikasi
+
+`vue-tsc` lulus, termasuk sesudah perbaikan tampilan waktu. Aset frontend dibangun ulang. Penjaga 7A lulus sebelum tes. Tes kontrak grafik lulus lagi sesudah perbaikan SQL dan token, 65 assertion. Putaran regresi fondasi laporan, laporan survei, dan akses sebelumnya: 22 lulus, satu gagal karena bendera riwayat hilang; tes itu lulus setelah middleware dipasang kembali. Seluruh tiga berkas itu tidak diulang sesudah perbaikan token. Pint tidak dijalankan. Peramban masuk sebagai Super Admin: dasbor menampilkan 2 pengiriman, kartu keluarga SPKP 2 dan SPAK 2, target pasangan 2/7.560, tabel volume berjumlah 2, filter kecamatan masuk URL tanpa identitas, laporan menolak ekspor dan cuplikan, rincian jawaban tampil tanpa nama responden. Baris izin `reports.snapshot` ditambahkan pada basis lokal tanpa dipasang ke role. Audit: `docs/audits/2026-10-15-tahap-7f.md`.
+
+### 2026-10-15 12:30 WIB — Penutup sintaks dan aset nama demo
+
+#### Fixed
+
+- Timer terima kasih survei publik ditutup kembali pada jeda tiga detik.
+- Metode `stringInput` pada pengontrol laporan dan kait `booted` konfigurasi survei ditutup sehingga kelas dapat diurai.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada perubahan data survei. Aset frontend dibangun ulang. Tahap 7F tidak dimulai.
+
+#### Verifikasi
+
+`vue-tsc` lulus. Wayfinder lulus. `npm run build` lulus. Daftar 15 survei pada `/demo/admin` diperiksa di peramban. PHPUnit dan penjaga 7A tidak dijalankan. Audit: `docs/audits/2026-10-15-audit-filter-tahun-demo.md`.
+
+### 2026-10-15 12:22 WIB — Audit filter tahun demo
+
+#### Fixed
+
+- Nama fiktif pada lima belas survei terakhir tidak lagi dipakai bersama oleh kode responden yang berbeda. Pengiriman ulang orang yang sama tetap satu nama.
+
+#### Documentation
+
+- Audit cakupan filter tahun, demografi, dan daftar survei ada di `docs/audits/2026-10-15-audit-filter-tahun-demo.md`.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada perubahan data survei. Perbaikan nama belum masuk aset `public/build` karena pembangunan gagal pada berkas di luar cakupan.
+
+#### Verifikasi
+
+Pemeriksaan fixture sintetis lulus setelah perbaikan nama. `vue-tsc` gagal pada `LiveSurvey.vue`. `npm run build` gagal karena `ReportController.php` tidak dapat diurai. PHPUnit dan penjaga 7A tidak dijalankan. Peramban tidak dibuka ulang pada putaran ini.
+
+### 2026-10-15 12:15 WIB — Filter tahun dan daftar survei demo
+
+#### Changed
+
+- Filter mockup memisahkan tahun dari periode. Periode berisi Semua dan Triwulan I–IV, tanpa tanggal pada label. Semua memakai satu tahun kalender yang dipilih dan berhenti pada batas hitung.
+- Komposisi usia dan jenis kelamin berada sejajar. Pendidikan dan pekerjaan berada sejajar di baris berikutnya, pada dasbor dan laporan demo.
+- Lima belas survei terakhir menampilkan nama fiktif, desa atau kelurahan, layanan, waktu survei dalam WIB, serta IPKP dan IPAK dari pengiriman itu. Nama tidak memakai data penduduk dan bukan NIK.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada perubahan data survei. Halaman operasional `/admin` tidak diubah. Tahap 7F tidak dimulai.
+
+#### Verifikasi
+
+`vue-tsc` lulus. Aset frontend dibangun ulang. Pemeriksaan fixture sintetis lulus. PHPUnit tidak dijalankan karena tidak ada perubahan PHP. Audit: `docs/audits/2026-10-15-tahap-7e.md`.
+
+### 2026-10-15 11:52 WIB — Revisi mockup periode dan demografi
+
+#### Changed
+
+- Periode mockup yang tidak dipilih menampilkan 15 Oktober 2025 sampai 14 Oktober 2026, dikelompokkan bulanan. Pilihan triwulan memakai jendela kalender dan berhenti pada batas hitung 14 Oktober 2026.
+- Tab demografi menambah komposisi jenis kelamin, mengganti usia menjadi diagram lingkaran, mempertahankan batang pendidikan, dan menambah batang pekerjaan dari nama katalog yang sudah ada.
+- Dasbor demo menampilkan lima desa atau kelurahan menurut konversi IPKP, dengan catatan bahwa urutan itu bukan peringkat resmi, serta lima belas pengiriman terakhir tanpa identitas responden.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada perubahan data survei. Halaman operasional `/admin` tidak diisi angka dummy. Tahap 7F tidak dimulai.
+
+#### Verifikasi
+
+`vue-tsc` lulus. Aset frontend dibangun ulang. Pemeriksaan fixture sintetis lulus. PHPUnit tidak dijalankan karena tidak ada perubahan PHP. Audit: `docs/audits/2026-10-15-tahap-7e.md`.
+
+### 2026-10-15 11:20 WIB — Kontrak grafik demo
+
+#### Added
+
+- Mockup dasbor dan laporan di `/demo/admin` memakai Apache ECharts 6.1.0 dan vue-echarts 8.3.2. Modul grafik dimuat hanya pada halaman analitik untuk peran demo yang boleh melihat skor.
+- Satu fixture sintetis memasok KPI, tren, unsur, distribusi, layanan, target, unit, dan demografi. Kasus demo mencakup kosong, satu data, null, nilai sama, antrean, gagal, label panjang, dan banyak unit.
+
+#### Changed
+
+- Dasbor demo tidak lagi menampilkan keluarga SKM. IPKP dan IPAK tetap terpisah pada skala 25–100. Panel demo dapat menutup sidebar di lebar desktop agar grafik mengikuti lebar isi.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada perubahan data survei. Halaman operasional `/admin` tidak diisi angka dummy.
+
+#### Verifikasi
+
+`vue-tsc` lulus. Aset frontend dibangun ulang. Pemeriksaan fixture sintetis lulus. PHPUnit tidak dijalankan karena tidak ada perubahan PHP. Audit: `docs/audits/2026-10-15-tahap-7e.md`.
+
+### 2026-10-15 10:49 WIB — Navigasi SPA dan layar muat
+
+#### Added
+
+- Layar muat area isi untuk perpindahan halaman internal, dengan label Memuat halaman dan garis kemajuan. Layar itu muncul setelah 250 ms.
+- Tombol Keluar pada panel operasional mengirim POST, membersihkan cache klien, dan menghapus kunci riwayat.
+
+#### Changed
+
+- Tab keluarga laporan memakai tautan Inertia dan mempertahankan filter yang sedang aktif.
+- Setelah modal terima kasih, beranda dibuka lewat Inertia. Jeda tiga detik tetap. NIK, profil, dan jawaban dikosongkan sebelum pindah.
+- Filter dan paginasi menandai bagian data, bukan seluruh halaman. Respons Inertia dienkripsi di riwayat peramban. Halaman operasional mengirim `Cache-Control: private, no-store`.
+
+#### Dampak
+
+Tidak ada migrasi dan tidak ada perubahan data survei.
+
+#### Verifikasi
+
+`vue-tsc` lulus. Aset frontend dibangun ulang. PHPUnit pada tes sesi operasional lulus, 6 asersi. Peramban: tab SPKP dan SPAK serta menu internal adalah XHR `X-Inertia`, tanpa entri navigasi dokumen baru. Audit: `docs/audits/2026-10-15-tahap-7d.md`.
+
+### 2026-10-15 10:23 WIB — Kebenaran laporan, cuplikan, dan ekspor
+
+#### Added
+
+- Filter laporan tervalidasi dipakai bersama dasbor, tabel, cuplikan, dan ekspor. Tanggal rusak, rentang terbalik, dan pengenal di luar cakupan ditolak di server.
+- Cuplikan menyimpan cakupan, filter, versi, watermark, dan definisi metrik. Berkas ekspor berlaku tujuh hari dan dibersihkan oleh `exports:purge`.
+
+#### Changed
+
+- Hitungan pengiriman, responden unik, tren, dan unsur memakai agregat SQL pada satu pembacaan watermark. NRR berdenominator nol tetap null. Konversi tampilan dibulatkan terpisah. Wilayah menjumlahkan numerator dan denominator. Versi yang tidak sebanding tidak digabung.
+- Kesegaran membedakan mutakhir, tertunda, dan usang. Label itu bukan persetujuan publikasi.
+- Ekspor menulis CSV dari payload yang ditangkap saat permintaan. Izin diperiksa lagi saat proses dan unduh. Alasan dipaginasi per jawaban, dan komentar sekali per pengiriman.
+
+#### Fixed
+
+- Simulasi crash agregasi melempar `RuntimeException` global.
+
+#### Dampak
+
+Migrasi aditif menambah `export_files.expires_at` pada basis operasional. Data survei tidak diubah: 189 konfigurasi, 2 pengiriman, 28 jawaban, dan bobot unsur tetap.
+
+#### Verifikasi
+
+PHPUnit pada basis uji: 110 lulus, 7 dilewati, 2199 asersi. `SurveyReportTest` diuji ulang setelah penyesuaian label metode. Dasbor dan laporan SPKP serta SPAK dibuka di peramban. Audit: `docs/audits/2026-10-15-tahap-7c.md`.
+
+### 2026-10-15 09:51 WIB — Integritas paket survei
+
+#### Added
+
+- Konfigurasi menunjuk paket versi instrumen. Pengiriman baru menyimpan paket, cakupan jawaban, versi tiap jawaban, serta kode domisili dan sumber profil bila diketahui.
+- Batas laju lookup dan kirim memakai kunci HMAC, menjawab 429 dengan `Retry-After`.
+
+#### Changed
+
+- Halaman survei dan pengiriman hanya membaca paket yang sudah dibekukan. Konfigurasi baru mengambil slot resmi aktif, lalu keanggotaannya tidak berubah saat versi resmi berikutnya terbit.
+- Retry kunci yang sama mengembalikan receipt lama bila konteksnya sama, termasuk setelah periode berakhir. Konteks lain ditolak. Penghapusan akun Super Admin terakhir ditolak pada penghapusan profil sendiri.
+
+#### Dampak
+
+Migrasi aditif pada basis operasional menambah paket untuk 189 konfigurasi. Bobot unsur tidak berubah. Dua pengiriman yang sudah ada tetap 28 jawaban dan tidak diberi domisili palsu. 187 konfigurasi kosong berstatus cakupan tidak pasti karena keanggotaan resmi diambil dari slot, bukan dari jawaban.
+
+#### Verifikasi
+
+PHPUnit pada basis uji: 105 lulus, 7 dilewati. Halaman survei desa menampilkan 14 pertanyaan dari paket beku, tanpa NIK pada props. Audit: `docs/audits/2026-10-15-tahap-7b.md`.
+
+### 2026-10-15 09:01 WIB — Pengamanan basis uji
+
+#### Changed
+
+- PHPUnit menolak basis selain `sukmades_testing` sebelum skema disegarkan. Cache konfigurasi tes dipisah dari `bootstrap/cache/config.php`.
+- Dokumen aktif membedakan IPKP/IPAK yang sudah ditetapkan dari D-012 yang masih terbuka. Baris outbox dicatat di transaksi yang sama dengan pengiriman, dan dispatch setelah commit.
+
+#### Dampak
+
+Tidak ada perubahan skema operasional. Akun MySQL lokal `sukmades_testing` hanya menerima hak pada basis uji. Tiga seeder historis yang menghapus atau menambah data desa tidak dijalankan.
+
+#### Verifikasi
+
+Sepuluh tes penjaga lulus. Satu boot ke nama basis operasional ditolak sebelum migrasi. Dua putaran PHPUnit pada basis uji: putaran kedua 94 lulus dan 7 dilewati. Kegagalan satu tes pada putaran pertama tidak terulang. Basis operasional tetap 189 konfigurasi dan 2 pengiriman. Audit: `docs/audits/2026-10-15-tahap-7a.md`.
+
+### 2026-10-15 08:47 WIB — Aturan kerja dan urutan tahap 7A–9
+
+#### Documentation
+
+- Aturan proyek menyimpan cara kerja 15 Oktober, keputusan yang tetap berlaku, dan larangan tes destruktif.
+- Paket referensi diindeks di `docs/reviews/2026-10-15/`. Urutan 7A sampai 9 dicatat belum mulai.
+- Nilai kata sandi dihapus dari panduan uji aktif.
+
+#### Dampak
+
+Tidak ada perubahan aplikasi, skema, atau dependensi. Tahap 7A belum dimulai.
+
+#### Verifikasi
+
+Dokumen dan aturan dibaca ulang. Tes aplikasi tidak dijalankan. Audit: `docs/audits/2026-10-15-paket-revisi.md`.
+
 ### 2026-10-14 11:15 WIB — Formulir konfigurasi dan laporan dua pengiriman
 
 #### Changed

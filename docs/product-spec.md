@@ -170,7 +170,7 @@ Tiga keluarga instrumen tidak dicampur:
 
 Laporan IPKP dan IPAK terpisah. SKM/IKM dihitung hanya jika instrumennya diaktifkan pada konfigurasi. Ketentuan Zona Integritas tidak otomatis mewajibkan SPKP atau SPAK untuk setiap survei desa.
 
-Instrumen menyimpan sumber, versi, status verifikasi, pertanyaan, pilihan, arah skor, bobot, dan kebijakan jawaban tidak relevan. Pertanyaan adaptasi yang belum diverifikasi berstatus `draft`. Instrumen draft dapat dipasang pada konfigurasi agar halaman survei langsung terbuka. Instrumen draft tidak menjadi dasar indeks resmi. Lihat D-023. SPKP dan SPAK yang tersimpan ditetapkan resmi pada D-033.
+Instrumen menyimpan sumber, versi, status verifikasi, pertanyaan, pilihan, arah skor, bobot, dan kebijakan jawaban tidak relevan. Pertanyaan adaptasi yang belum diverifikasi berstatus `draft`. Kalimat D-023 bahwa instrumen draft dapat dipasang agar halaman langsung terbuka tidak berlaku untuk penyimpanan konfigurasi baru. D-034 memasang instrumen resmi yang aktif dan menolak simpan bila instrumen itu belum ada. Instrumen draft tidak menjadi dasar indeks resmi. SPKP dan SPAK yang tersimpan ditetapkan resmi oleh pemilik pada D-033. Penetapan itu terpisah dari pencocokan lampiran regulator, yang belum selesai untuk lima pernyataan SPAK. D-012 tidak membatalkan IPKP dan IPAK tersebut.
 
 Jika responden memilih skor normalisasi terendah, alasan wajib diisi. Pada mockup, alasan itu paling panjang 500 karakter dan tidak sah bila hanya spasi. Kritik dan saran tersedia setelah seluruh pertanyaan kelompok yang aktif lengkap. Kritik paling panjang 1000 karakter dan opsional.
 

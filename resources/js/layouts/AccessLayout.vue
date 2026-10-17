@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import PageLoading from '@/components/PageLoading.vue';
 import { Toaster } from '@/components/ui/sonner';
 import PublicLogo from '@/components/public/PublicLogo.vue';
 import { useAppearance } from '@/composables/useAppearance';
+import { pageLoading } from '@/lib/pageLoading';
+import { logout } from '@/routes';
 
 type AccessShare = {
     menu: string[];
@@ -17,6 +20,7 @@ const page = usePage<{
     auth: { access: AccessShare | null };
 }>();
 const path = computed(() => page.url.split('?')[0]);
+const analyticSheet = computed(() => path.value === '/admin' || path.value === '/admin/laporan');
 const open = ref(false);
 const { appearance, updateAppearance } = useAppearance();
 const menu = computed(() => page.props.auth.access?.menu ?? []);
@@ -171,7 +175,7 @@ function toggleGroup(id: string, value: boolean): void {
                 </div>
             </header>
             <main id="isi" class="admin-page">
-                <div class="adm-card admin-sheet">
+                <div :class="analyticSheet ? '' : 'adm-card admin-sheet'">
                     <slot />
                 </div>
             </main>

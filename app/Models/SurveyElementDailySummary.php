@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
 class SurveyElementDailySummary extends Model
 {
     protected $fillable = [
-        'business_date', 'survey_configuration_id', 'territory_id', 'service_id',
+        'generation_id', 'business_date', 'survey_configuration_id', 'territory_id', 'service_id',
         'instrument_version_id', 'instrument_element_id', 'score_sum', 'valid_answer_count',
         'count_score_1', 'count_score_2', 'count_score_3', 'count_score_4',
         'not_applicable_count', 'low_score_count', 'valid_submission_count',

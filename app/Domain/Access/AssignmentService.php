@@ -180,6 +180,18 @@ final class AssignmentService
         return $this->activeSuperAdminCount() <= 1;
     }
 
+    public function rejectLastSuperAdminRemoval(User $subject): void
+    {
+        $active = $subject->accessAssignments()
+            ->where('is_active', true)
+            ->whereHas('role', fn ($query) => $query->where('name', 'super_admin'))
+            ->exists();
+
+        if ($active && $this->activeSuperAdminCount() <= 1) {
+            PanelToast::reject('password', 'Akun Super Admin terakhir tidak dapat dihapus tanpa akun pemulihan lain.');
+        }
+    }
+
     private function activeSuperAdminCount(): int
     {
         return AccessAssignment::query()

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Domain\Master\OperationalAuditor;
+use App\Models\SurveyConfiguration;
 use App\Models\SurveyOutboxEvent;
 use App\Models\SurveySubmission;
 use App\Models\User;
@@ -89,8 +90,9 @@ final class SubmissionLifecycle
                 'created_at' => now(),
             ]);
 
-            $locked->loadMissing('configuration.territory');
-            $this->auditor->record($actor, $auditAction, $locked->configuration->territory, SurveySubmission::class, $locked->id, [
+            $locked->loadMissing('answers');
+            $configuration = SurveyConfiguration::forProjection((int) $locked->survey_configuration_id);
+            $this->auditor->record($actor, $auditAction, $configuration?->territory, SurveySubmission::class, $locked->id, [
                 'submission_id' => $locked->id,
                 'reason' => $reason,
             ]);

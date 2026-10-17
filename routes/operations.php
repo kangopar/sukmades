@@ -23,6 +23,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'verified', 'operational'])->prefix('admin')->group(function () {
     Route::get('/', DashboardController::class)->name('admin.dashboard');
     Route::get('/laporan', [ReportController::class, 'show'])->name('admin.reports.show');
+    Route::get('/laporan/pdf', [ReportController::class, 'pdf'])->name('admin.reports.pdf');
+    Route::get('/laporan/excel', [ReportController::class, 'excel'])->name('admin.reports.excel');
+    Route::get('/laporan/saringan', [ReportController::class, 'choices'])->name('admin.reports.choices');
+    Route::get('/laporan/bagian', [ReportController::class, 'section'])->name('admin.reports.section');
+    Route::get('/laporan/baris', [ReportController::class, 'rows'])->name('admin.reports.rows');
+    Route::get('/laporan/baris/{submission}', [ReportController::class, 'row'])->name('admin.reports.row');
     Route::get('/laporan/alasan', [ReportController::class, 'reasons'])->name('admin.reports.reasons');
     Route::post('/laporan/cuplikan', [ReportController::class, 'storeSnapshot'])->name('admin.reports.snapshots.store');
     Route::post('/laporan/cuplikan/{snapshot}/terbit', [ReportController::class, 'publishSnapshot'])->name('admin.reports.snapshots.publish');
@@ -46,6 +52,7 @@ Route::middleware(['auth', 'verified', 'operational'])->prefix('admin')->group(f
     Route::post('/tinjauan', [ReviewController::class, 'store'])->name('admin.reviews.store');
     Route::post('/tinjauan/{submission}/setujui', [ReviewController::class, 'approve'])->name('admin.reviews.approve');
     Route::post('/ekspor', [ExportController::class, 'store'])->name('admin.exports.store');
+    Route::get('/ekspor/{export}/status', [ExportController::class, 'status'])->name('admin.exports.status');
     Route::get('/ekspor/{export}', [ExportController::class, 'download'])->name('admin.exports.download');
     Route::get('/identitas/{respondent}', IdentityController::class)->name('admin.identity.show');
     Route::get('/wilayah/{territory}/anak', [TerritoryController::class, 'children'])->name('admin.territories.children');

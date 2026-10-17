@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Domain\Access\PermissionCatalog;
 use App\Domain\Access\RoleCatalog;
+use App\Domain\Instrument\OfficialSkmQuestionnaire;
+use App\Domain\Instrument\PerceptionStatements;
 use App\Models\AccessAssignment;
 use App\Models\FollowUp;
 use App\Models\Instrument;
@@ -181,10 +183,14 @@ class MasterDataTest extends TestCase
 
         $version->instrument->update(['verification_status' => 'verified']);
         $version->update(['status' => 'frozen', 'frozen_at' => now()]);
+        OfficialSkmQuestionnaire::ensure();
+        PerceptionStatements::ensure();
         $payload = $this->configurationPayload($desa, $service, $revision, $version, '2026-10-08', '2026-10-08');
         $this->actingAs($admin)->post('/admin/konfigurasi', $payload)->assertRedirect();
         $configuration = SurveyConfiguration::query()->firstOrFail();
-        $this->assertSame($version->id, $configuration->instrument_version_id);
+        $official = OfficialSkmQuestionnaire::ensure();
+        $this->assertSame($official->id, $configuration->instrument_version_id);
+        $this->assertSame(2, $configuration->package()->firstOrFail()->members()->count());
         $this->assertSame('monitor', $configuration->target_mode);
         $this->assertNotSame('OKT-2026', $configuration->code);
         $this->assertSame('2026-10-07 17:00:00', $configuration->starts_at->utc()->format('Y-m-d H:i:s'));

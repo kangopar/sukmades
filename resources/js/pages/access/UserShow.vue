@@ -14,6 +14,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import type { FormOption } from '@/components/form/types';
+import { pageLoading } from '@/lib/pageLoading';
 
 type Assignment = {
     id: string;
@@ -63,6 +64,10 @@ function save(): void {
 }
 
 function revoke(id: string): void {
+    if (pageLoading.mutating) {
+        return;
+    }
+
     router.delete(`/admin/penugasan/${id}`, { preserveScroll: true });
 }
 

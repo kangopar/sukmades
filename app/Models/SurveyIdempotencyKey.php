@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 class SurveyIdempotencyKey extends Model
 {
     protected $fillable = [
-        'idempotency_key', 'payload_hash', 'survey_submission_id', 'receipt',
+        'idempotency_key', 'survey_configuration_id', 'respondent_id', 'instrument_package_id',
+        'service_id', 'payload_hash', 'context_hash', 'survey_submission_id', 'receipt',
     ];
 }

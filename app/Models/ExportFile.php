@@ -26,6 +26,7 @@ class ExportFile extends Model
         'storage_path',
         'status',
         'ready_at',
+        'expires_at',
     ];
 
     /**
@@ -36,6 +37,7 @@ class ExportFile extends Model
         return [
             'scope' => 'array',
             'ready_at' => 'datetime',
+            'expires_at' => 'datetime',
         ];
     }
 

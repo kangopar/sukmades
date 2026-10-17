@@ -43,7 +43,7 @@ class PublicSurveyController extends Controller
                     'id' => (string) $link->service_id,
                     'label' => $link->service->name,
                 ])->values(),
-            'questions' => PublicQuestionnaire::payload(),
+            'questions' => PublicQuestionnaire::payload($configuration),
             'catalogs' => [
                 'education' => $this->options(RespondentCatalog::educationOptions()),
                 'occupation' => $this->options(RespondentCatalog::occupationOptions()),

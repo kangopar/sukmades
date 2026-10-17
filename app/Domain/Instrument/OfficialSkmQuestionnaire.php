@@ -102,6 +102,7 @@ final class OfficialSkmQuestionnaire
             self::writeDefinitions($version);
 
             EqualElementWeights::accept($instrument, $version, self::SOURCE);
+            self::slot($version, 'spkp');
 
             return $version->load('elements.questions.options');
         });
@@ -147,9 +148,17 @@ final class OfficialSkmQuestionnaire
             }
 
             EqualElementWeights::accept($instrument, $version, self::SOURCE);
+            self::slot($version, 'spkp');
 
             return $version->load('elements.questions.options');
         });
+    }
+
+    private static function slot(InstrumentVersion $version, string $slot): void
+    {
+        if ($version->release_slot === null) {
+            $version->forceFill(['release_slot' => $slot])->save();
+        }
     }
 
     /**

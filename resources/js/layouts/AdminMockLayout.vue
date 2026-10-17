@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import PageLoading from '@/components/PageLoading.vue';
 import { Toaster } from '@/components/ui/sonner';
 import PublicLogo from '@/components/public/PublicLogo.vue';
 import { useAppearance } from '@/composables/useAppearance';
+import { pageLoading } from '@/lib/pageLoading';
 import { useAdminSession } from '@/composables/useAdminSession';
 import {
     type AdminPageId,
@@ -15,6 +17,19 @@ import {
 const page = usePage();
 const path = computed(() => page.url.split('?')[0]);
 const open = ref(false);
+const collapsed = ref(false);
+
+onMounted(() => {
+    collapsed.value = window.sessionStorage.getItem('sukmades-demo-sidebar') === 'collapsed';
+});
+
+function toggleSidebar(): void {
+    collapsed.value = !collapsed.value;
+    window.sessionStorage.setItem(
+        'sukmades-demo-sidebar',
+        collapsed.value ? 'collapsed' : 'open',
+    );
+}
 const { appearance, updateAppearance } = useAppearance();
 const { state, role, setRole } = useAdminSession();
 
@@ -137,8 +152,8 @@ function current(href: string): boolean {
 </script>
 
 <template>
-    <div class="admin-ui min-h-screen">
-        <aside class="admin-sidebar" :class="open ? 'is-open' : ''">
+    <div class="admin-ui min-h-screen" :class="{ 'is-collapsed': collapsed }">
+        <aside id="panel-demo" class="admin-sidebar" :class="open ? 'is-open' : ''">
             <Link href="/demo/admin" class="admin-brand" @click="open = false">
                 <PublicLogo word-class="text-white" />
             </Link>
@@ -205,11 +220,24 @@ function current(href: string): boolean {
             <header class="admin-topbar">
                 <button
                     type="button"
-                    class="adm-icon-btn lg:hidden"
+                    class="adm-icon-btn admin-menu-toggle"
                     aria-label="Menu panel"
                     @click="open = !open"
                 >
                     <i class="ri-menu-line" aria-hidden="true" />
+                </button>
+                <button
+                    type="button"
+                    class="adm-icon-btn admin-sidebar-collapse"
+                    :aria-expanded="!collapsed"
+                    aria-controls="panel-demo"
+                    :aria-label="collapsed ? 'Buka menu panel' : 'Tutup menu panel'"
+                    @click="toggleSidebar"
+                >
+                    <i
+                        :class="collapsed ? 'ri-menu-unfold-line' : 'ri-menu-fold-line'"
+                        aria-hidden="true"
+                    />
                 </button>
                 <p
                     class="hidden min-w-0 flex-1 truncate text-[13px] text-[var(--adm-muted)] sm:block"
@@ -276,8 +304,11 @@ function current(href: string): boolean {
                 Data DEMO dan fiktif. Pergantian peran hanya mengubah tampilan.
                 Bukan pemeriksaan izin produksi.
             </p>
-            <main id="isi" class="admin-page">
-                <slot />
+            <main id="isi" class="admin-page page-loading-host" :aria-busy="pageLoading.visible || pageLoading.partial">
+                <PageLoading />
+                <div :class="{ 'is-data-pending': pageLoading.partial }">
+                    <slot />
+                </div>
             </main>
             <Toaster
                 position="top-right"

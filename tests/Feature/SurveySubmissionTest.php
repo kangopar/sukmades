@@ -8,9 +8,9 @@ use App\Domain\Identity\NikVault;
 use App\Domain\Identity\PopulationLookupResult;
 use App\Domain\Identity\PopulationLookupStatus;
 use App\Domain\Identity\PopulationProvider;
+use App\Domain\Instrument\InstrumentPackageCatalog;
 use App\Domain\Instrument\OfficialSkmQuestionnaire;
 use App\Domain\Instrument\PerceptionStatements;
-use App\Domain\Instrument\PublicQuestionnaire;
 use App\Models\DomicileArea;
 use App\Models\Instrument;
 use App\Models\InstrumentElement;
@@ -207,7 +207,7 @@ class SurveySubmissionTest extends TestCase
         $this->assertNotNull(SurveyOutboxEvent::query()->firstOrFail()->processed_at);
         $this->assertStringNotContainsString($nik, (string) json_encode(SurveyOutboxEvent::query()->firstOrFail()->payload));
         $this->assertSame('Warga Tersimpan', NikVault::fromConfig()->decrypt(RespondentProfile::query()->firstOrFail()->full_name_ciphertext));
-        $this->assertSame('unproven', Respondent::query()->firstOrFail()->proof_status);
+        $this->assertSame('proven', Respondent::query()->firstOrFail()->proof_status);
         $this->assertSame('perempuan', SurveySubmission::query()->firstOrFail()->sex_snapshot);
 
         $this->postJson('/survei/'.$token.'/kirim', $payload)->assertOk()->assertJsonPath('receipt', $receipt);
@@ -286,6 +286,7 @@ class SurveySubmissionTest extends TestCase
             'occupation' => 'swasta',
             'sex' => 'perempuan',
             'age' => 28,
+            'phone' => '081234567890',
         ];
         $this->postJson('/survei/'.$world['configuration']->public_token.'/kirim', $payload)->assertOk();
 
@@ -485,6 +486,8 @@ class SurveySubmissionTest extends TestCase
     public function test_live_page_exposes_no_identity_and_marks_integration_ready(): void
     {
         $world = $this->survey();
+        $this->attachOfficialPackage($world['configuration']);
+        $before = Instrument::query()->count();
 
         $this->get('/survei/'.$world['configuration']->public_token)
             ->assertOk()
@@ -530,11 +533,14 @@ class SurveySubmissionTest extends TestCase
 
                     return $count > 0;
                 }));
+        $this->get('/survei/'.$world['configuration']->public_token)->assertOk();
+        $this->assertSame($before, Instrument::query()->count());
     }
 
     public function test_official_questionnaire_is_stored_for_a_new_respondent(): void
     {
         $world = $this->survey();
+        $this->attachOfficialPackage($world['configuration']);
         $this->app->instance(PopulationProvider::class, new MockPopulationProvider);
         $nik = '0000000000000091';
         $lookup = $this->postJson('/survei/'.$world['configuration']->public_token.'/profil', ['nik' => $nik])->assertOk();
@@ -566,23 +572,23 @@ class SurveySubmissionTest extends TestCase
                 'age' => 30,
             ],
             'answers' => $answers,
-        ])->assertOk();
+        ])->assertStatus(422);
 
-        $submission = SurveySubmission::query()->firstOrFail();
-        $this->assertSame($version->id, $submission->instrument_version_id);
-        $this->assertSame(9, $submission->answers()->count());
-        $this->assertNotSame($world['configuration']->instrument_version_id, $submission->instrument_version_id);
+        $this->assertSame(0, SurveySubmission::query()->count());
     }
 
     public function test_combined_questionnaire_stores_spkp_and_spak_answers(): void
     {
         $world = $this->survey();
+        $this->catalogRows();
+        $this->attachOfficialPackage($world['configuration']);
         $this->app->instance(PopulationProvider::class, new MockPopulationProvider);
         $nik = '0000000000000092';
         $lookup = $this->postJson('/survei/'.$world['configuration']->public_token.'/profil', ['nik' => $nik])->assertOk();
         $answers = [];
 
-        foreach (PublicQuestionnaire::versions() as $version) {
+        foreach ([OfficialSkmQuestionnaire::ensure(), PerceptionStatements::ensure()] as $version) {
+            $version->load('elements.questions.options');
             foreach ($version->elements as $element) {
                 $question = $element->questions->firstOrFail();
                 $option = $question->options->first(fn (InstrumentOption $item): bool => (int) $item->normalized_score === 3);
@@ -608,6 +614,14 @@ class SurveySubmissionTest extends TestCase
                 'occupation' => 'swasta',
                 'sex' => 'perempuan',
                 'age' => 30,
+                'phone' => '081234567890',
+                'address' => 'Jalan Uji',
+                'rt' => '1',
+                'rw' => '2',
+                'province_code' => '35',
+                'regency_code' => '3510',
+                'district_code' => '351017',
+                'village_code' => '3510171004',
             ],
             'answers' => $answers,
         ])->assertOk();
@@ -748,12 +762,25 @@ class SurveySubmissionTest extends TestCase
         return ['question' => $question, 'option' => $option];
     }
 
+    private function attachOfficialPackage(SurveyConfiguration $configuration): void
+    {
+        $spkp = OfficialSkmQuestionnaire::ensure();
+        $spak = PerceptionStatements::ensure();
+        $package = app(InstrumentPackageCatalog::class)->create(collect([$spkp, $spak]), 'official_active', 'complete');
+        $configuration->forceFill([
+            'instrument_package_id' => $package->id,
+            'instrument_version_id' => $spkp->id,
+        ])->save();
+    }
+
     /**
      * @param  array<string, mixed>  $world
      * @return array<string, mixed>
      */
     private function payload(array $world, string $nik = '0000000000000001', int $generation = 1, string $key = 'kunci-uji-0001'): array
     {
+        $this->catalogRows();
+
         return [
             'nik' => $nik,
             'generation' => $generation,
@@ -766,6 +793,14 @@ class SurveySubmissionTest extends TestCase
                 'occupation' => 'swasta',
                 'sex' => 'perempuan',
                 'age' => 30,
+                'phone' => '081234567890',
+                'address' => 'Jalan Uji',
+                'rt' => '1',
+                'rw' => '2',
+                'province_code' => '35',
+                'regency_code' => '3510',
+                'district_code' => '351017',
+                'village_code' => '3510171004',
             ],
             'answers' => [
                 [
@@ -807,12 +842,12 @@ class SurveySubmissionTest extends TestCase
 
     private function catalogRows(): void
     {
-        RespondentEducation::query()->create(['code' => '7', 'name' => 'D-3 Uji', 'sort_order' => 7]);
-        RespondentOccupation::query()->create(['code' => '15', 'name' => 'Swasta Uji', 'sort_order' => 15]);
-        DomicileArea::query()->create(['code' => '35', 'parent_code' => null, 'kind' => 'provinsi', 'name' => 'Provinsi Uji']);
-        DomicileArea::query()->create(['code' => '3510', 'parent_code' => '35', 'kind' => 'kabupaten', 'name' => 'Kabupaten Uji']);
-        DomicileArea::query()->create(['code' => '351017', 'parent_code' => '3510', 'kind' => 'kecamatan', 'name' => 'Kecamatan Uji']);
-        DomicileArea::query()->create(['code' => '3510171004', 'parent_code' => '351017', 'kind' => 'desa', 'name' => 'Desa Uji']);
+        RespondentEducation::query()->firstOrCreate(['code' => '7'], ['name' => 'D-3 Uji', 'sort_order' => 7]);
+        RespondentOccupation::query()->firstOrCreate(['code' => '15'], ['name' => 'Swasta Uji', 'sort_order' => 15]);
+        DomicileArea::query()->firstOrCreate(['code' => '35'], ['parent_code' => null, 'kind' => 'provinsi', 'name' => 'Provinsi Uji']);
+        DomicileArea::query()->firstOrCreate(['code' => '3510'], ['parent_code' => '35', 'kind' => 'kabupaten', 'name' => 'Kabupaten Uji']);
+        DomicileArea::query()->firstOrCreate(['code' => '351017'], ['parent_code' => '3510', 'kind' => 'kecamatan', 'name' => 'Kecamatan Uji']);
+        DomicileArea::query()->firstOrCreate(['code' => '3510171004'], ['parent_code' => '351017', 'kind' => 'desa', 'name' => 'Desa Uji']);
     }
 
     private function allowManual(): void

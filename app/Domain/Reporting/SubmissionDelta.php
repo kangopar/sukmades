@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Models\SurveyAnswer;
+use App\Models\SurveyConfiguration;
 use App\Models\SurveySubmission;
 
 final class SubmissionDelta
@@ -34,11 +35,17 @@ final class SubmissionDelta
             $elements[$elementId]['valid_submission_count'] = 1;
         }
 
+        $configuration = SurveyConfiguration::forProjection((int) $submission->survey_configuration_id);
+
+        if ($configuration === null) {
+            throw new \RuntimeException('Konfigurasi proyeksi tidak ditemukan.');
+        }
+
         return [
             'business_date' => $submission->submitted_at
                 ->timezone((string) config('app.business_timezone'))
                 ->toDateString(),
-            'territory_id' => (int) $submission->configuration->territory_id,
+            'territory_id' => (int) $configuration->territory_id,
             'elements' => $elements,
         ];
     }

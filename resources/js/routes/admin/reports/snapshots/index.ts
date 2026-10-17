@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Access\ReportController::store
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::store
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::store
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Access\ReportController::store
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Access\ReportController::store
- * @see app/Http/Controllers/Access/ReportController.php:86
+ * @see app/Http/Controllers/Access/ReportController.php:149
  * @route '/admin/laporan/cuplikan'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Access\ReportController::publish
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
 export const publish = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -71,7 +71,7 @@ publish.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::publish
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
 publish.url = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ publish.url = (args: { snapshot: number | { id: number } } | [snapshot: number |
 
 /**
 * @see \App\Http\Controllers\Access\ReportController::publish
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
 publish.post = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -114,7 +114,7 @@ publish.post = (args: { snapshot: number | { id: number } } | [snapshot: number 
 
     /**
 * @see \App\Http\Controllers\Access\ReportController::publish
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
     const publishForm = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -124,7 +124,7 @@ publish.post = (args: { snapshot: number | { id: number } } | [snapshot: number 
 
             /**
 * @see \App\Http\Controllers\Access\ReportController::publish
- * @see app/Http/Controllers/Access/ReportController.php:112
+ * @see app/Http/Controllers/Access/ReportController.php:177
  * @route '/admin/laporan/cuplikan/{snapshot}/terbit'
  */
         publishForm.post = (args: { snapshot: number | { id: number } } | [snapshot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -31,7 +31,7 @@ final class ScoreMath
             return null;
         }
 
-        return bcadd($value, '0', $scale);
+        return bcround($value, $scale);
     }
 
     /**

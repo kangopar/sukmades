@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue';
 import SukCombobox from '@/components/form/SukCombobox.vue';
 import CelebrationMark from '@/components/survey/CelebrationMark.vue';
@@ -9,6 +9,7 @@ import { useSurveyFlow } from '@/composables/useSurveyFlow';
 import { notify, type ToastTone } from '@/lib/notify';
 import type { FormOption } from '@/components/form/types';
 import type { SurveyQuestion } from '@/data/surveyQuestions';
+import { apiUnavailableFields, manualRequiredFields } from '@/data/surveyProfileContract';
 
 type LookupPhase =
     | 'idle'
@@ -363,25 +364,27 @@ function filled(field: keyof typeof profile): boolean {
     return String(profile[field] ?? '').trim() !== '';
 }
 
-const manualReady = computed(() => {
-    const age = Number(profile.age);
+function profileFieldReady(field: (typeof manualRequiredFields)[number] | (typeof apiUnavailableFields)[number]): boolean {
+    if (field === 'phone') {
+        return indonesianPhone(profile.phone);
+    }
 
-    return filled('full_name')
-        && filled('education')
-        && filled('occupation')
-        && filled('sex')
-        && Number.isInteger(age)
-        && age >= 15
-        && age <= 122
-        && indonesianPhone(profile.phone)
-        && filled('address')
-        && /^\d{1,3}$/.test(profile.rt)
-        && /^\d{1,3}$/.test(profile.rw)
-        && filled('province_code')
-        && filled('regency_code')
-        && filled('district_code')
-        && filled('village_code');
-});
+    if (field === 'age') {
+        const age = Number(profile.age);
+
+        return Number.isInteger(age) && age >= 15 && age <= 122;
+    }
+
+    if (field === 'rt' || field === 'rw') {
+        return /^\d{1,3}$/.test(profile[field]);
+    }
+
+    return filled(field);
+}
+
+const manualReady = computed(() =>
+    manualRequiredFields.every((field) => profileFieldReady(field)),
+);
 
 const openedFieldsReady = computed(() =>
     missing.value.every((field) => field in profile && profile[field as keyof typeof profile].trim() !== ''),
@@ -397,7 +400,7 @@ const questionsOpen = computed(() => {
     }
 
     if (origin.value === 'api') {
-        return indonesianPhone(profile.phone) && openedFieldsReady.value;
+        return apiUnavailableFields.every((field) => profileFieldReady(field)) && openedFieldsReady.value;
     }
 
     return manualEntry.value && manualReady.value;
@@ -661,9 +664,11 @@ async function submit(): Promise<void> {
             thankYouOpen.value = true;
             stopThankYouTimer();
             thankYouTimer = window.setTimeout(() => {
-                window.location.assign('/');
+                lookupGeneration += 1;
+                nik.value = '';
+                idempotencyKey.value = crypto.randomUUID();
+                router.visit('/', { replace: true });
             }, 3000);
-
             return;
         }
 

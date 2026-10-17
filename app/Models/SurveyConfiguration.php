@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Domain\Instrument\InstrumentPackageCatalog;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -37,7 +39,7 @@ class SurveyConfiguration extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'territory_id', 'instrument_version_id', 'name', 'code', 'starts_on', 'ends_on',
+        'territory_id', 'instrument_version_id', 'instrument_package_id', 'name', 'code', 'starts_on', 'ends_on',
         'starts_at', 'ends_exclusive_at', 'target_unique', 'target_mode', 'sampling_method',
         'population_note', 'cooldown_hours', 'repeat_policy', 'status', 'paused_at',
         'result_publication_status', 'public_token', 'submitted_by', 'submitted_at',
@@ -77,6 +79,41 @@ class SurveyConfiguration extends Model
     }
 
     /**
+     * @return BelongsTo<InstrumentPackage, $this>
+     */
+    public function package(): BelongsTo
+    {
+        return $this->belongsTo(InstrumentPackage::class, 'instrument_package_id');
+    }
+
+    /**
+     * Pembacaan sejarah setelah izin wilayah sudah diperiksa, atau oleh proyeksi sistem.
+     *
+     * @param  Builder<SurveyConfiguration>  $query
+     * @return Builder<SurveyConfiguration>
+     */
+    public function scopeForAuthorizedHistory($query)
+    {
+        return $query->withTrashed();
+    }
+
+    /**
+     * Reservasi kode setelah izin wilayah lolos, supaya kode konfigurasi arsip tidak terpakai ulang.
+     *
+     * @param  Builder<SurveyConfiguration>  $query
+     * @return Builder<SurveyConfiguration>
+     */
+    public function scopeForCodeReservation($query)
+    {
+        return $query->withTrashed();
+    }
+
+    public static function forProjection(int $id): ?self
+    {
+        return self::query()->forAuthorizedHistory()->find($id);
+    }
+
+    /**
      * @return HasMany<SurveyConfigurationService, $this>
      */
     public function services(): HasMany
@@ -95,5 +132,16 @@ class SurveyConfiguration extends Model
     public function isEditable(): bool
     {
         return $this->deleted_at === null;
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (SurveyConfiguration $configuration): void {
+            if ($configuration->instrument_package_id !== null || $configuration->instrument_version_id === null) {
+                return;
+            }
+
+            app(InstrumentPackageCatalog::class)->attachAnchor($configuration);
+        });
     }
 }

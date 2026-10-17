@@ -6,6 +6,7 @@ import SukInput from '@/components/form/SukInput.vue';
 import SukSelect from '@/components/form/SukSelect.vue';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { FormOption } from '@/components/form/types';
+import { pageLoading } from '@/lib/pageLoading';
 
 type Choice = {
     id: string;
@@ -180,7 +181,7 @@ function save(): void {
             <p>Konfigurasi hilang dari daftar dan halaman survei. Data tidak dihapus permanen.</p>
             <DialogFooter>
                 <button class="adm-btn-soft" type="button" @click="removing = false">Batal</button>
-                <button class="adm-btn" type="button" @click="remove">Hapus</button>
+                <button class="adm-btn" type="button" :disabled="pageLoading.mutating" @click="remove">Hapus</button>
             </DialogFooter>
         </DialogContent>
     </Dialog>
