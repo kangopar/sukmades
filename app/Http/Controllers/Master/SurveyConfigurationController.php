@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Master;
 
 use App\Domain\Access\EffectiveAccess;
+use App\Domain\Master\OperationalAuditor;
 use App\Domain\Master\ScopedIndex;
 use App\Domain\Survey\ConfigurationWorkflow;
 use App\Http\Controllers\Controller;
@@ -226,6 +227,10 @@ class SurveyConfigurationController extends Controller
         $actor = $this->actor($request);
         $configuration->load('territory');
         abort_unless($access->allows($actor, 'survey_configs.pause', $configuration->territory), 403);
+        app(OperationalAuditor::class)->record($actor, 'configuration.pause_blocked', $configuration->territory, 'survey_configuration', $configuration->id, [
+            'before' => ['status' => $configuration->status],
+            'after' => ['status' => $configuration->status],
+        ]);
         PanelToast::warning('Jeda survei belum dapat dijalankan.');
 
         return back();
@@ -236,6 +241,10 @@ class SurveyConfigurationController extends Controller
         $actor = $this->actor($request);
         $configuration->load('territory');
         abort_unless($access->allows($actor, 'report_publications.publish', $configuration->territory), 403);
+        app(OperationalAuditor::class)->record($actor, 'configuration.publish_results_blocked', $configuration->territory, 'survey_configuration', $configuration->id, [
+            'before' => ['status' => $configuration->result_publication_status],
+            'after' => ['status' => $configuration->result_publication_status],
+        ]);
         PanelToast::warning('Publikasi hasil belum dapat dijalankan.');
 
         return back();

@@ -86,6 +86,10 @@ class ExportController extends Controller
         ]);
 
         BuildScopedExport::dispatch($export->id);
+        app(AccessAuditor::class)->record($user, 'export.requested', null, $permission, $territory, [
+            'export_id' => $export->id,
+            'kind' => $data['kind'],
+        ]);
 
         return response()->json(['id' => $export->id, 'status' => 'queued'], 202);
     }

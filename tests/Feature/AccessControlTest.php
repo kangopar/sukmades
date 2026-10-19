@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Access\AccessAuditor;
+use App\Domain\Access\BoardAudience;
 use App\Domain\Access\EffectiveAccess;
 use App\Domain\Access\PermissionCatalog;
 use App\Domain\Access\RoleCatalog;
@@ -11,6 +12,9 @@ use App\Models\AccessAssignment;
 use App\Models\AccessAuditLog;
 use App\Models\ExportFile;
 use App\Models\InternalRespondent;
+use App\Models\ReviewSubmission;
+use App\Models\Service;
+use App\Models\ServiceType;
 use App\Models\Territory;
 use App\Models\User;
 use Database\Seeders\AccessCatalogSeeder;
@@ -45,8 +49,8 @@ class AccessControlTest extends TestCase
     {
         [$kabupaten, , $desa] = $this->territories();
         $cases = [
-            'super_admin' => [$kabupaten, ['dashboard.view', 'reports.view', 'users.view', 'access.manage', 'audits.view', 'services.create', 'catalogs.view'], ['respondents.identity.view']],
-            'admin_desa' => [$desa, ['dashboard.view', 'services.view', 'followups.view'], ['reports.view', 'users.view', 'audits.view']],
+            'super_admin' => [$kabupaten, ['dashboard.view', 'reports.view', 'reports.export', 'users.view', 'access.manage', 'audits.view', 'audits.global.view', 'services.create', 'catalogs.view', 'respondents.identity.view', 'survey_configs.pause'], []],
+            'admin_desa' => [$desa, ['dashboard.view', 'services.view', 'followups.view', 'reports.view', 'reports.export'], ['users.view', 'audits.view', 'respondents.identity.view']],
         ];
 
         foreach ($cases as $role => [$territory, $present, $absent]) {
@@ -131,11 +135,11 @@ class AccessControlTest extends TestCase
             }
 
             foreach (PermissionCatalog::HELD as $permission) {
-                $this->assertFalse($access->allows($user, $permission, $places[$role]));
+                $this->assertSame($role === 'super_admin', $access->allows($user, $permission, $places[$role]));
             }
 
-            $this->assertFalse($access->allows($user, 'respondents.identity.view', $places[$role]));
-            $this->assertFalse($access->allows($user, 'respondents.identity.export', $places[$role]));
+            $this->assertSame($role === 'super_admin', $access->allows($user, 'respondents.identity.view', $places[$role]));
+            $this->assertSame($role === 'super_admin', $access->allows($user, 'respondents.identity.export', $places[$role]));
         }
     }
 
@@ -389,7 +393,7 @@ class AccessControlTest extends TestCase
 
         foreach (Role::query()->where('guard_name', 'web')->get() as $role) {
             foreach (PermissionCatalog::HELD as $permission) {
-                $this->assertFalse($role->hasPermissionTo($permission));
+                $this->assertSame($role->name === 'super_admin', $role->hasPermissionTo($permission));
             }
         }
 
@@ -411,9 +415,9 @@ class AccessControlTest extends TestCase
 
         $this->actingAs($delegate)->put('/admin/peran/'.$superAdmin->id, [
             'permissions' => ['dashboard.view', 'respondents.identity.view'],
-        ])->assertInvalid(['permissions']);
+        ])->assertRedirect();
 
-        $this->assertFalse($superAdmin->fresh()->hasPermissionTo('respondents.identity.view'));
+        $this->assertTrue($superAdmin->fresh()->hasPermissionTo('respondents.identity.view'));
     }
 
     public function test_assignment_rules_reject_illegal_scope_and_protect_the_last_super_admin(): void
@@ -494,6 +498,126 @@ class AccessControlTest extends TestCase
 
         $this->assertSame($hash, $user->fresh()->password);
         $this->assertStringNotContainsString('Sandi-Bootstrap', (string) file_get_contents(base_path('config/access.php')));
+    }
+
+    public function test_mixed_assignments_do_not_lend_report_scope_across_roles(): void
+    {
+        [, , $desa, $otherDesa] = $this->territories();
+        $user = User::factory()->create();
+        $this->assign($user, 'admin_desa', $desa);
+        $this->assign($user, 'reviewer', $otherDesa);
+        $access = app(EffectiveAccess::class);
+
+        $this->assertSame([$desa->id], $access->territoryIds($user, 'reports.view'));
+        $this->assertSame([$desa->id], BoardAudience::boardTerritoryIds($user, $access));
+        $this->assertFalse($access->allows($user, 'reports.view', $otherDesa));
+        $this->assertTrue($access->allows($user, 'standards.review', $otherDesa));
+        $this->assertFalse($access->allows($user, 'standards.review', $desa));
+    }
+
+    public function test_null_territory_audits_require_the_global_permission(): void
+    {
+        [$kabupaten, , $desa] = $this->territories();
+        $auditor = User::factory()->create();
+        $admin = User::factory()->create();
+        $this->assign($auditor, 'auditor', $desa);
+        $this->assign($admin, 'super_admin', $kabupaten);
+        AccessAuditLog::query()->create([
+            'action' => 'global.marker',
+            'context' => [],
+            'created_at' => now(),
+        ]);
+        AccessAuditLog::query()->create([
+            'action' => 'local.marker',
+            'territory_id' => $desa->id,
+            'context' => [],
+            'created_at' => now(),
+        ]);
+
+        $this->actingAs($auditor)->get('/admin/riwayat-akses')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('logs.data', function ($rows): bool {
+                $actions = collect($rows)->pluck('action');
+
+                return $actions->contains('local.marker') && ! $actions->contains('global.marker');
+            }));
+        $this->actingAs($admin)->get('/admin/riwayat-akses')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('logs.data', fn ($rows): bool => collect($rows)->pluck('action')->contains('global.marker')));
+    }
+
+    public function test_only_super_admin_can_approve_their_own_submission_with_a_reason(): void
+    {
+        [$kabupaten] = $this->territories();
+        $admin = User::factory()->create();
+        $reviewer = User::factory()->create();
+        $this->assign($admin, 'super_admin', $kabupaten);
+        $this->assign($reviewer, 'reviewer', $kabupaten);
+        $own = ReviewSubmission::query()->create([
+            'territory_id' => $kabupaten->id,
+            'submitted_by' => $admin->id,
+            'subject' => 'standard',
+            'status' => 'submitted',
+        ]);
+        $foreign = ReviewSubmission::query()->create([
+            'territory_id' => $kabupaten->id,
+            'submitted_by' => $reviewer->id,
+            'subject' => 'standard',
+            'status' => 'submitted',
+        ]);
+
+        $this->actingAs($reviewer)->postJson('/admin/tinjauan/'.$foreign->id.'/setujui')->assertForbidden();
+        $this->actingAs($admin)->postJson('/admin/tinjauan/'.$own->id.'/setujui')->assertInvalid(['review_note']);
+        $this->actingAs($admin)->postJson('/admin/tinjauan/'.$own->id.'/setujui', [
+            'override_alasan' => 'Override tercatat untuk uji.',
+        ])->assertOk();
+        $this->assertSame('approved', $own->fresh()->status);
+        $this->assertNotNull(AccessAuditLog::query()->where('action', 'review.override')->first());
+    }
+
+    public function test_disabled_super_admin_loses_every_permission(): void
+    {
+        [$kabupaten] = $this->territories();
+        $admin = User::factory()->create();
+        $admin->forceFill(['disabled_at' => now()])->save();
+        $this->assign($admin, 'super_admin', $kabupaten);
+
+        $this->assertFalse(app(EffectiveAccess::class)->allows($admin, 'reports.export', $kabupaten));
+        $this->actingAs($admin)->get('/admin')->assertForbidden();
+    }
+
+    public function test_read_roles_stay_inside_one_assignment_and_cannot_open_another_territory_object(): void
+    {
+        [, $kecamatan, $desa, $otherDesa] = $this->territories();
+        $leader = User::factory()->create();
+        $auditor = User::factory()->create();
+        $reviewer = User::factory()->create();
+        $this->assign($leader, 'pimpinan', $desa);
+        $this->assign($auditor, 'auditor', $kecamatan);
+        $this->assign($reviewer, 'reviewer', $desa);
+        $access = app(EffectiveAccess::class);
+        $type = ServiceType::query()->create(['code' => 'uji-akses', 'name' => 'Uji Akses', 'is_active' => true]);
+        $foreign = Service::query()->create([
+            'territory_id' => $otherDesa->id,
+            'service_type_id' => $type->id,
+            'name' => 'Layanan asing',
+            'code' => 'ASING',
+            'status' => 'active',
+        ]);
+
+        $this->assertTrue($access->allows($leader, 'services.view', $desa));
+        $this->assertFalse($access->allows($leader, 'services.create', $desa));
+        $this->assertFalse($access->allows($leader, 'services.view', $otherDesa));
+        $this->assertTrue($access->allows($auditor, 'followups.view', $desa));
+        $this->assertFalse($access->allows($auditor, 'followups.manage', $desa));
+        $this->assertFalse($access->allows($auditor, 'standards.view', $otherDesa));
+        $this->assertTrue($access->allows($reviewer, 'survey_configs.review', $desa));
+        $this->assertFalse($access->allows($reviewer, 'survey_configs.publish', $desa));
+        $this->assertFalse($access->allows($reviewer, 'reports.view', $desa));
+        $this->actingAs($leader)->get('/admin/layanan/'.$foreign->id.'/berkas/sop')->assertForbidden();
+        $this->actingAs($leader)->postJson('/admin/ekspor', [
+            'territory_id' => $otherDesa->id,
+            'kind' => 'aggregate',
+            'keluarga' => 'spkp',
+        ])->assertForbidden();
     }
 
     /**

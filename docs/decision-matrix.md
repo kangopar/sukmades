@@ -15,8 +15,8 @@ Sumber terverifikasi adalah naskah yang sudah dibaca dan dicatat di `docs/refere
 | D-012 | Tetap terbuka untuk 0,11 lawan 1/n pada naskah Berita Negara dan untuk tabel mutu. | Anggapan bahwa D-012 membatalkan IPKP dan IPAK. | Keputusan masih terbuka |
 | Alur survei | D-025 gerbang profil, lalu D-032 menampilkan 14 pertanyaan. Terima kasih tanpa tombol, lalu beranda setelah 3 detik. | Halaman yang berhenti pada sembilan pertanyaan. | Keputusan pemilik |
 | API penduduk | D-027: GET bila kredensial ada. `unauthorized` membuka isian manual dan tetap `unauthorized`. Timeout dan respons rusak menolak. | Rencana tahap 5 yang menahan seluruh HTTP sampai kontrak D-015 selesai. | Keputusan pemilik; bentuk not_found belum terverifikasi |
-| Laporan | IPKP dan IPAK terpisah pada D-033. Laporan IPAK membaca jawaban pada konfigurasi SPKP resmi. SKM tetap tertunda. Publikasi hasil tetap D-014, belum diberi wewenang. | D-032 kalimat laporan SPAK hanya membaca keluarga SPAK. | Keputusan pemilik |
-| Identitas dan laporan | Hak melihat identitas tidak mengikuti hak baca laporan. | Menu laporan sebagai pengganti izin identitas. | D-013 masih terbuka untuk bukti kepemilikan |
+| Laporan | IPKP dan IPAK terpisah pada D-033. Laporan IPAK membaca jawaban pada konfigurasi SPKP resmi. SKM tetap tertunda. D-037 memberi Super Admin wewenang publikasi hasil. D-014 tetap terbuka untuk role lain. | D-032 kalimat laporan SPAK hanya membaca keluarga SPAK. | Keputusan pemilik |
+| Identitas dan laporan | Hak melihat identitas tidak mengikuti hak baca laporan. D-037 memasang izin identitas pada Super Admin. | Menu laporan sebagai pengganti izin identitas. | D-013 masih terbuka untuk bukti kepemilikan |
 | Cooldown dan target | Seluruh pengiriman valid dihitung. Cooldown 168 jam per responden per konfigurasi. Target memakai responden unik. Retry bukan pengiriman baru. | Respons terakhir saja. | D-011 |
 | Outbox | Baris outbox satu transaksi dengan pengiriman. Dispatch setelah commit. | Kalimat arsitektur lama yang menulis event setelah commit. | Kode `SubmissionWriter` |
 
@@ -32,4 +32,24 @@ Sumber terverifikasi adalah naskah yang sudah dibaca dan dicatat di `docs/refere
 | Dokumen outbox | Ditutup sebagai teks. Kode sudah menulis baris di dalam transaksi. | Tahap 7A |
 | Draf pada metodologi | Ditutup sebagai teks aktif. Riwayat D-023 tetap. | Tahap 7A |
 
-Temuan F05 sampai F14, F16, F17, dan F19 pada paket 15 Oktober tidak diubah di tahap ini. Daftar itu ada di `docs/reviews/2026-10-15/01-analisis-sukmades.md`.
+Temuan F05 sampai F14, F16, F17, dan F19 pada paket 15 Oktober tidak diubah di tahap ini. Daftar itu ada di `docs/reviews/2026-10-15/01-analisis-sukmades.md`. F02, F03, F04, dan F15 tetap terbuka karena belum ada bukti penutupan pada kode tahap 9A.
+
+## Temuan paket 17 Oktober yang ditutup pada 9A
+
+Catatan asal di `docs/reviews/2026-10-17/01-analisis-sukmades.md` tidak dihapus.
+
+| ID | Status | Bukti |
+| --- | --- | --- |
+| N05 | Ditutup. PDF, Excel, dan CSV agregat memakai `reports.export`. Halaman dan grafik tetap `reports.view`. | `ReportController`, uji pembaca tanpa ekspor |
+| N06 | Ditutup. Angka dasbor hanya mengikuti `reports.view` pada penugasan yang sama. | `BoardAudience`, uji Admin Desa A dan Reviewer B |
+| N07 | Ditutup. Cache poster menyimpan agregat tanpa nama. Identitas diambil setelah izin. | `PosterBundle::forPdf`, uji buka lalu baca cache |
+| N08 | Ditutup. Jejak tanpa wilayah hanya untuk `audits.global.view`. | `AuditScope`, uji auditor desa |
+| N01 | Ditutup pada 9B.1. Kartu demografi tidak lagi menghitung indeks dari jumlah skor seluruh keluarga. | `ChartSeries::namedSlices`, uji komposisi tanpa kunci indeks |
+| N02 | Ditutup pada 9B.1. Jawaban tidak berlaku tidak menambah jumlah skor pengiriman maupun ringkasan unsur. | `SubmissionWriter`, `SubmissionDelta`, uji opsi tidak berlaku |
+| N15 | Ditutup pada 9B.1. Stempel cache memuat target konfigurasi, versi kebijakan, dan mode data. | `ReportCacheStamp`, uji ubah target tanpa kiriman baru |
+| N17 | Ditutup pada 9B.1. Indeks keluarga memakai bobot unsur. Lebar 9/5 tidak memotong katalog. Versi campuran tidak digabung. | `ScoreMath`, `familyScores`, kaki poster |
+| N03, N04, N09–N14, N16, N18 | Tetap terbuka. Bukan cakupan 9B.1. | Analisis 17 Oktober |
+
+## Status pada tahap 11
+
+N18 tetap terbuka. `SURVEY_DATASET_MODE` hanya mengubah stempel cache dan belum mengeluarkan pengiriman bertanda `SYN` dari laporan. D-012, D-013, dan D-014 tetap terbuka. D-037 tidak menutup D-014 untuk role lain. Kategori mutu tidak dinyatakan terverifikasi.

@@ -55,6 +55,10 @@ P1 berarti hasil salah, akses tidak konsisten/berisiko, atau alur utama tergangg
 | N17 | P2, rumus tabel perlu disatukan | `ChartSeries::familyScores` rata-rata jawaban sederhana dan lebar 9/5; skor utama memakai bobot versi | Untuk versi dengan bobot/jumlah pertanyaan berbeda hasil dapat tidak cocok. Definisikan NRR deskriptif versus indeks berbobot; metadata menjadi sumber kolom. Template Excel tetap adaptor terpisah. |
 | N18 | P1, risiko salah tafsir dataset | Audit 15–16 Oktober menyebut 300 ribu pengiriman sintetis pada basis lokal operasional | Bukan bug penjumlahan otomatis. Pisahkan provenance/batch dan mode demo/operasional; jangan menghapus data tersebut tanpa instruksi. Produksi harus dapat mengecualikan data sintetis secara eksplisit. |
 
+Catatan 17 Oktober 2026, Tahap 9A: N05, N06, N07, dan N08 ditutup dengan bukti di `docs/decision-matrix.md` dan `docs/audits/2026-10-17-tahap-9a.md`. Baris temuan di atas tetap sebagai catatan pemeriksaan awal.
+
+Catatan 17 Oktober 2026, Tahap 9B.1: N01, N02, N15, dan N17 ditutup dengan bukti di `docs/audits/2026-10-17-tahap-9b1.md`. N03, N04, serta N09 sampai N14, N16, dan N18 belum ditutup.
+
 ### Contoh uji matematis yang mengungkap N01/N02
 
 SPKP berisi sembilan skor 1 dan SPAK lima skor 4. Dengan bobot masing-masing keluarga berjumlah 1, IPKP adalah 25 dan IPAK 100. Rata-rata gabungan 14 jawaban menghasilkan 51,79: angka ini bukan salah satu indeks tersebut. Untuk satu jawaban 4 dan satu jawaban null, rata-rata jawaban yang mempunyai skor adalah 4, bukan 2. Kasus uji ini harus mencapai jalur writer, agregat, grafik dan PDF, bukan hanya fungsi rumus terisolasi.

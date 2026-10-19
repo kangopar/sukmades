@@ -227,10 +227,13 @@ class SeedSyntheticSurveys extends Command
                 DB::update(
                     'UPDATE survey_submissions AS s
                     INNER JOIN (
-                        SELECT survey_submission_id, SUM(normalized_score) AS score_sum, COUNT(*) AS answers
-                        FROM survey_answers
-                        WHERE survey_submission_id BETWEEN ? AND ?
-                        GROUP BY survey_submission_id
+                        SELECT a.survey_submission_id,
+                            SUM(CASE WHEN o.is_not_applicable = 1 THEN 0 ELSE a.normalized_score END) AS score_sum,
+                            SUM(CASE WHEN o.is_not_applicable = 1 THEN 0 ELSE 1 END) AS answers
+                        FROM survey_answers AS a
+                        INNER JOIN instrument_options AS o ON o.id = a.instrument_option_id
+                        WHERE a.survey_submission_id BETWEEN ? AND ?
+                        GROUP BY a.survey_submission_id
                     ) AS a ON a.survey_submission_id = s.id
                     SET s.answer_score_sum = a.score_sum, s.scored_answer_count = a.answers',
                     [$submissionId, $submissionId + $batch - 1],

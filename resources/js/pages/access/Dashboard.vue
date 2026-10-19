@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { defineAsyncComponent } from 'vue';
-import AnalyticLoading from '@/components/analytics/AnalyticLoading.vue';
+import { Deferred, Link } from '@inertiajs/vue3';
+import BoardSkeleton from '@/components/analytics/BoardSkeleton.vue';
+import BoardWait from '@/components/analytics/BoardWait.vue';
 import MetricCard from '@/components/analytics/MetricCard.vue';
 import OperationalPeriodBar from '@/components/analytics/OperationalPeriodBar.vue';
 import RecentRespondents from '@/components/analytics/RecentRespondents.vue';
+import BoardChunkHost from '@/components/analytics/BoardChunkHost.vue';
+import { useDeferredBoard } from '@/components/analytics/useDeferredBoard';
 import type { OperationalCharts } from '@/components/analytics/OperationalBoard.vue';
 import { formatCount } from '@/data/analyticTypes';
 
-const OperationalBoard = defineAsyncComponent({
-    loader: () => import('@/components/analytics/OperationalBoard.vue'),
-    loadingComponent: AnalyticLoading,
-    delay: 200,
-    timeout: 30000,
-});
+const { loadError, sessionEnded, retryLoad } = useDeferredBoard('dasbor');
 
 type Family = {
     family: string;
@@ -26,32 +23,37 @@ type Family = {
 
 defineProps<{
     counts: { territories: number; users: number; configurations: number };
-    families: Family[];
-    deduped_submissions: number | null;
-    charts: OperationalCharts | null;
-    choices: {
-        kecamatan: { id: number; name: string }[];
-        unit: { id: number; name: string; parent_id: number | null }[];
-        layanan: { id: number; name: string; territory_id: number }[];
-        konfigurasi: { id: number; name: string; service_id: number | null; territory_id: number }[];
-    } | null;
+    papan: {
+        state: 'siap' | 'menunggu' | 'berjalan' | 'usang' | 'gagal';
+        label: string;
+        payload: {
+            families: Family[];
+            deduped_submissions: number | null;
+            charts: OperationalCharts | null;
+            recent: {
+                reveal: boolean;
+                rows: {
+                    date: string;
+                    time: string;
+                    name: string | null;
+                    phone: string | null;
+                    unit: string;
+                    service: string;
+                    spkp: { scores: (string | null)[]; total: string | null; nrr: string | null; indeks: string | null };
+                    spak: { scores: (string | null)[]; total: string | null; nrr: string | null; indeks: string | null };
+                }[];
+            } | null;
+        } | null;
+    };
     years: number[];
     can_view_reports: boolean;
     scope_level: 'kabupaten' | 'kecamatan' | 'desa';
-    recent: {
-        reveal: boolean;
-        rows: {
-            date: string;
-            time: string;
-            name: string | null;
-            phone: string | null;
-            unit: string;
-            service: string;
-            spkp: { scores: (string | null)[]; total: string | null; nrr: string | null; indeks: string | null };
-            spak: { scores: (string | null)[]; total: string | null; nrr: string | null; indeks: string | null };
-        }[];
-    } | null;
+    filter_token: string;
 }>();
+
+function countLabel(value: number | null | undefined): string {
+    return value === null || value === undefined ? 'tidak tersedia' : formatCount(value);
+}
 
 function shown(value: string | null): string {
     return value === null || value === '' ? 'tidak tersedia' : value.replace('.', ',');
@@ -59,33 +61,71 @@ function shown(value: string | null): string {
 </script>
 
 <template>
-    <section v-if="charts" class="analytic-page">
-        <header class="analytic-heading">
-            <div>
-                <h1>Dasbor operasional</h1>
-                <p>{{ families.find((item) => item.family === 'spkp')?.freshness_label }}</p>
+    <Deferred data="papan">
+        <template #fallback>
+            <section class="analytic-page">
+                <header class="analytic-heading">
+                    <div>
+                        <h1>Dasbor operasional</h1>
+                        <p>Angka sedang disusun. Filter menunggu sampai angka ini selesai.</p>
+                    </div>
+                </header>
+                <p v-if="loadError" role="alert">{{ loadError }}</p>
+                <a v-if="sessionEnded" href="/login">Masuk kembali</a>
+                <button v-else-if="loadError" type="button" class="analytic-btn analytic-compact-btn" @click="retryLoad">Coba lagi</button>
+                <BoardSkeleton v-if="!loadError" />
+            </section>
+        </template>
+        <section v-if="papan.payload?.charts" class="analytic-page">
+            <header class="analytic-heading">
+                <div>
+                    <h1>Dasbor operasional</h1>
+                    <p>{{ papan.label }} <template v-if="papan.state === 'siap'">{{ papan.payload.families.find((item) => item.family === 'spkp')?.freshness_label }}</template></p>
+                    <p class="sr-only">Tingkat {{ scope_level }}.</p>
+                </div>
+                <Link v-if="can_view_reports && papan.state === 'siap'" href="/admin/laporan" class="analytic-btn analytic-icon-btn analytic-compact-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3zm7 1.5V9h4.5L14 4.5zM9 13h6v1.5H9V13zm0 3h6v1.5H9V16z" /></svg>
+                    Buka laporan
+                </Link>
+            </header>
+            <BoardWait :state="papan.state" :token="filter_token" mode="dasbor" />
+            <OperationalPeriodBar v-if="papan.state === 'siap' && years.length > 0" :years="years" />
+            <div class="analytic-grid">
+                <div class="analytic-span-3">
+                    <MetricCard label="Pengiriman valid" :value="countLabel(papan.payload.deduped_submissions)" hint="Setiap pengiriman dihitung sekali." />
+                </div>
+                <div class="analytic-span-3">
+                    <MetricCard label="Responden unik" :value="countLabel(papan.payload.families.find((item) => item.family === 'spkp')?.unique_respondents)" hint="Unik pada filter, bukan jumlah unik harian." />
+                </div>
+                <div v-for="family in papan.payload.families.filter((item) => item.family === 'spkp' || item.family === 'spak')" :key="family.family" class="analytic-span-3">
+                    <MetricCard :label="family.index_name" :value="shown(family.conversion)" hint="Konversi indeks kali 25. Bukan skala bintang." />
+                </div>
             </div>
-            <Link v-if="can_view_reports" href="/admin/laporan" class="analytic-btn analytic-icon-btn analytic-compact-btn">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7V3zm7 1.5V9h4.5L14 4.5zM9 13h6v1.5H9V13zm0 3h6v1.5H9V16z" /></svg>
-                Buka laporan
-            </Link>
-        </header>
-        <OperationalPeriodBar v-if="choices" :choices="choices" :years="years" />
-        <div class="analytic-grid">
-            <div class="analytic-span-3">
-                <MetricCard label="Pengiriman valid" :value="formatCount(deduped_submissions ?? 0)" hint="Setiap pengiriman dihitung sekali." />
+            <BoardChunkHost :charts="papan.payload.charts" />
+            <RecentRespondents :recent="papan.payload.recent" />
+        </section>
+        <section v-else-if="papan.state === 'menunggu' || papan.state === 'berjalan' || papan.state === 'gagal' || papan.state === 'usang'" class="analytic-page">
+            <header class="analytic-heading">
+                <div>
+                    <h1>Dasbor operasional</h1>
+                    <p>{{ papan.label }}</p>
+                </div>
+            </header>
+            <BoardWait :state="papan.state" :token="filter_token" mode="dasbor" />
+            <div v-if="papan.payload?.families?.length" class="analytic-grid">
+                <div class="analytic-span-3">
+                    <MetricCard label="Pengiriman valid" :value="countLabel(papan.payload.deduped_submissions)" hint="Setiap pengiriman dihitung sekali." />
+                </div>
+                <div class="analytic-span-3">
+                    <MetricCard label="Responden unik" :value="countLabel(papan.payload.families.find((item) => item.family === 'spkp')?.unique_respondents)" hint="Unik pada filter, bukan jumlah unik harian." />
+                </div>
+                <div v-for="family in papan.payload.families.filter((item) => item.family === 'spkp' || item.family === 'spak')" :key="family.family" class="analytic-span-3">
+                    <MetricCard :label="family.index_name" :value="shown(family.conversion)" hint="Konversi indeks kali 25. Bukan skala bintang." />
+                </div>
             </div>
-            <div class="analytic-span-3">
-                <MetricCard label="Responden unik" :value="formatCount(families.find((item) => item.family === 'spkp')?.unique_respondents ?? 0)" hint="Unik pada filter, bukan jumlah unik harian." />
-            </div>
-            <div v-for="family in families.filter((item) => item.family === 'spkp' || item.family === 'spak')" :key="family.family" class="analytic-span-3">
-                <MetricCard :label="family.index_name" :value="shown(family.conversion)" hint="Konversi indeks kali 25. Bukan skala bintang." />
-            </div>
-        </div>
-        <OperationalBoard :charts="charts" :drill="scope_level !== 'kabupaten'" />
-        <RecentRespondents :recent="recent" />
-    </section>
-    <section v-else class="analytic-page">
+            <BoardSkeleton :cards="!papan.payload?.families?.length" />
+        </section>
+        <section v-else class="analytic-page">
         <header class="analytic-heading">
             <div>
                 <h1>Dasbor operasional</h1>
@@ -104,4 +144,5 @@ function shown(value: string | null): string {
             </div>
         </div>
     </section>
+    </Deferred>
 </template>

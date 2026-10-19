@@ -24,6 +24,9 @@ class AccessAuditLog extends Model
         'action',
         'permission',
         'territory_id',
+        'module',
+        'result',
+        'correlation_id',
         'context',
         'created_at',
     ];

@@ -178,10 +178,9 @@ final class SubmissionWriter
                         'normalized_score' => $answer['normalized_score'],
                         'reason' => $answer['reason'],
                     ]);
-                    $scoredAnswers++;
-
-                    if ($answer['normalized_score'] !== null && $answer['normalized_score'] !== '') {
+                    if (! ($answer['not_applicable'] ?? false) && $answer['normalized_score'] !== null && $answer['normalized_score'] !== '') {
                         $scoreSum = bcadd($scoreSum, (string) $answer['normalized_score'], 4);
+                        $scoredAnswers++;
                     }
                 }
 
@@ -367,6 +366,7 @@ final class SubmissionWriter
                 'instrument_version_id' => (int) $version->id,
                 'option_id' => $option->id,
                 'normalized_score' => $option->normalized_score,
+                'not_applicable' => (bool) $option->is_not_applicable,
                 'reason' => $reason === '' ? null : $reason,
             ];
         }

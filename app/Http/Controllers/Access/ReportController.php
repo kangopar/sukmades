@@ -2,57 +2,58 @@
 
 namespace App\Http\Controllers\Access;
 
+use App\Domain\Access\AccessAuditor;
 use App\Domain\Access\BoardAudience;
 use App\Domain\Access\EffectiveAccess;
+use App\Domain\Reporting\AggregateProjection;
 use App\Domain\Reporting\ChartSeries;
 use App\Domain\Reporting\IndicatorMatrixWorkbook;
 use App\Domain\Reporting\PosterBundle;
+use App\Domain\Reporting\ReportBusy;
 use App\Domain\Reporting\ReportComposer;
+use App\Domain\Reporting\ReportFlight;
 use App\Domain\Reporting\ReportQuery;
 use App\Domain\Reporting\ReportScope;
 use App\Domain\Reporting\SurveyReportPdf;
 use App\Http\Controllers\Controller;
+use App\Jobs\BuildReportFile;
+use App\Models\ExportFile;
 use App\Models\ReportSnapshot;
 use App\Models\SurveyAnswer;
+use App\Models\SurveyProjectionCursor;
 use App\Models\SurveySubmission;
 use App\Models\Territory;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ReportController extends Controller
 {
-    public function show(Request $request, EffectiveAccess $access, ReportComposer $reports): Response
+    public function show(Request $request, EffectiveAccess $access, ReportFlight $flight): Response
     {
         $user = $this->actor($request);
         abort_unless($access->allows($user, 'reports.view'), 403);
         $territoryIds = $this->scopedTerritories($request, $access, $user, 'reports.view');
         $family = ReportQuery::family($request, $territoryIds);
         $scope = ReportQuery::scope($request, $territoryIds, $family);
-        $many = $reports->composeMany($scope, ['skm', 'spkp', 'spak']);
-        $charts = app(ChartSeries::class);
 
         return Inertia::render('access/Report', [
-            'report' => $many[$family],
-            'charts' => $charts->build($scope, $many),
+            'papan' => Inertia::optional(
+                fn (): array => $flight->recall($scope, 'laporan', $user->id, 'reports.view', $request->headers->get('X-Board-Retry') === '1'),
+            ),
             'can_read_responses' => $access->allows($user, 'responses.view'),
             'can_export' => $access->allows($user, 'reports.export'),
             'can_snapshot' => $access->allows($user, 'reports.snapshot'),
             'can_publish' => $access->allows($user, 'report_publications.publish'),
-            'summary' => [
-                'deduped_submissions' => $many['skm']['deduped_submissions'],
-                'unique_respondents' => $many['spkp']['unique_respondents'],
-                'ipkp' => $many['spkp']['simulation']['conversion'] ?? null,
-                'ipak' => $many['spak']['simulation']['conversion'] ?? null,
-                'freshness_label' => $many['spkp']['freshness_label'],
-            ],
             'scope_level' => BoardAudience::home($user),
-            'choices' => $this->choicePayload($request, $territoryIds),
             'years' => ReportQuery::years($territoryIds),
+            'filter_token' => ReportQuery::filterToken($request),
+            'berkas' => $this->ownFiles($user, $access),
             'snapshots' => ReportSnapshot::query()
                 ->whereIn('territory_id', $territoryIds === [] ? [0] : $territoryIds)
                 ->latest('id')
@@ -61,17 +62,60 @@ class ReportController extends Controller
         ]);
     }
 
-    public function pdf(Request $request, EffectiveAccess $access, SurveyReportPdf $pdf, PosterBundle $poster): HttpResponse
+    /**
+     * @return list<array{id: int, label: string, status: string, status_label: string}>
+     */
+    private function ownFiles(User $user, EffectiveAccess $access): array
+    {
+        if (! $access->allows($user, 'reports.export')) {
+            return [];
+        }
+
+        return ExportFile::query()
+            ->where('requested_by', $user->id)
+            ->where('permission', 'reports.export')
+            ->latest('id')
+            ->limit(5)
+            ->get(['id', 'kind', 'status'])
+            ->map(function (ExportFile $file): array {
+                $status = (string) $file->status;
+
+                return [
+                    'id' => $file->id,
+                    'label' => $file->kind === 'report_pdf' ? 'PDF' : 'Matriks',
+                    'status' => $status,
+                    'status_label' => match ($status) {
+                        'queued' => 'Dalam antrean',
+                        'running' => 'Sedang disusun',
+                        'completed' => 'Siap diunduh',
+                        'failed' => 'Gagal disusun',
+                        default => 'Status belum diketahui',
+                    },
+                ];
+            })
+            ->all();
+    }
+
+    public function pdf(Request $request, EffectiveAccess $access, SurveyReportPdf $pdf, PosterBundle $poster, AccessAuditor $auditor): HttpResponse
     {
         $user = $this->actor($request);
-        abort_unless($access->allows($user, 'reports.view'), 403);
-        $territoryIds = $this->scopedTerritories($request, $access, $user, 'reports.view');
+        abort_unless($access->allows($user, 'reports.export'), 403);
+        $territoryIds = $this->scopedTerritories($request, $access, $user, 'reports.export');
         abort_if($territoryIds === [], 403);
         $family = $request->query('keluarga', 'spkp');
         abort_unless(is_string($family) && in_array($family, ['spkp', 'spak'], true), 422);
         $scope = ReportQuery::scope($request, $territoryIds, $family);
         $breakdown = $this->pdfBreakdown($scope, BoardAudience::home($user));
-        $bundle = $poster->forPdf($scope, $family, $breakdown, BoardAudience::revealIdentity($user));
+        $reveal = BoardAudience::revealIdentity($user, $access, $territoryIds);
+
+        if ($reveal) {
+            $auditor->record($user, 'identity.viewed', null, 'respondents.identity.view', null, [
+                'surface' => 'pdf',
+                'family' => $family,
+            ]);
+        }
+
+        $bundle = $poster->forPdf($scope, $family, $breakdown, $reveal);
 
         return response($pdf->render($scope, $bundle['reports'], $family, $bundle['demographics'], $bundle['places'], $bundle['title'], $bundle['respondents'], BoardAudience::home($user)), 200, [
             'Content-Type' => 'application/pdf',
@@ -83,8 +127,8 @@ class ReportController extends Controller
     public function excel(Request $request, EffectiveAccess $access, PosterBundle $posters, IndicatorMatrixWorkbook $workbook): HttpResponse
     {
         $user = $this->actor($request);
-        abort_unless($access->allows($user, 'reports.view'), 403);
-        $territoryIds = $this->scopedTerritories($request, $access, $user, 'reports.view');
+        abort_unless($access->allows($user, 'reports.export'), 403);
+        $territoryIds = $this->scopedTerritories($request, $access, $user, 'reports.export');
         abort_if($territoryIds === [], 403);
         $scope = ReportQuery::scope($request, $territoryIds, 'spkp');
         $breakdown = $this->pdfBreakdown($scope, BoardAudience::home($user));
@@ -104,7 +148,13 @@ class ReportController extends Controller
         abort_if($territoryIds === [], 403);
         $family = ReportQuery::family($request, $territoryIds);
         $scope = ReportQuery::scope($request, $territoryIds, $family);
-        $report = $reports->compose($scope);
+
+        try {
+            $report = $reports->compose($scope);
+        } catch (ReportBusy) {
+            return response()->json(['message' => 'Laporan sedang disusun.'], 409);
+        }
+
         $configIds = collect($report['configurations'])->pluck('id')->map(fn ($id): int => (int) $id)->all();
 
         $reasons = SurveyAnswer::query()
@@ -159,7 +209,12 @@ class ReportController extends Controller
         abort_unless($access->allows($user, 'reports.snapshot', $territory), 403);
         $ids = array_values(array_intersect($territoryIds, $territory->selfAndDescendantIds()));
         $scope = ReportQuery::scope($request, $ids, $data['keluarga']);
-        $report = $reports->compose($scope);
+
+        try {
+            $report = $reports->compose($scope);
+        } catch (ReportBusy) {
+            return response()->json(['message' => 'Laporan sedang disusun.'], 409);
+        }
         $snapshot = ReportSnapshot::query()->create([
             'territory_id' => $territory->id,
             'family' => $data['keluarga'],
@@ -189,7 +244,79 @@ class ReportController extends Controller
         $user = $this->actor($request);
         abort_unless($access->allows($user, 'reports.view'), 403);
 
-        return response()->json($this->choicePayload($request, $access->territoryIds($user, 'reports.view')));
+        return response()->json(ReportQuery::search($request, $access->territoryIds($user, 'reports.view')));
+    }
+
+    public function queueFile(Request $request, EffectiveAccess $access): JsonResponse
+    {
+        $user = $this->actor($request);
+        abort_unless($access->allows($user, 'reports.export'), 403);
+        $territoryIds = $this->scopedTerritories($request, $access, $user, 'reports.export');
+        abort_if($territoryIds === [], 403);
+        $kind = $request->input('jenis', $request->query('jenis'));
+        abort_unless(is_string($kind) && in_array($kind, ['pdf', 'excel'], true), 422);
+        $family = $request->input('keluarga', $request->query('keluarga', 'spkp'));
+        abort_unless(is_string($family) && in_array($family, ['spkp', 'spak'], true), 422);
+        $scope = ReportQuery::scope($request, $territoryIds, $family);
+        $breakdown = $this->pdfBreakdown($scope, BoardAudience::home($user));
+
+        if ($kind === 'excel') {
+            abort_unless(in_array($breakdown, ['kecamatan', 'desa', 'layanan'], true), 404);
+        }
+
+        $anchorId = $scope->unitId ?? $scope->districtId ?? $territoryIds[0];
+        $territory = Territory::query()->findOrFail($anchorId);
+        abort_unless($access->allows($user, 'reports.export', $territory), 403);
+        $cutoff = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->value('high_water_event_id');
+        $export = ExportFile::query()->create([
+            'requested_by' => $user->id,
+            'territory_id' => $territory->id,
+            'kind' => $kind === 'pdf' ? 'report_pdf' : 'report_excel',
+            'permission' => 'reports.export',
+            'scope' => [
+                'territory_ids' => $territoryIds,
+                'filters' => $scope->filters(),
+                'family' => $family,
+                'breakdown' => $breakdown,
+            ],
+            'cutoff_event_id' => $cutoff,
+            'projection' => AggregateProjection::NAME,
+            'status' => 'queued',
+            'expires_at' => now()->addDays(7),
+        ]);
+        BuildReportFile::dispatch($export->id);
+
+        return response()->json(['id' => $export->id, 'status' => 'queued'], 202);
+    }
+
+    public function fileStatus(Request $request, ExportFile $export, EffectiveAccess $access): JsonResponse
+    {
+        $user = $this->actor($request);
+        abort_unless($export->requested_by === $user->id, 404);
+        abort_unless($access->allows($user, 'reports.export', $export->territory), 403);
+
+        return response()->json([
+            'id' => $export->id,
+            'status' => $export->status,
+        ]);
+    }
+
+    public function fileDownload(Request $request, ExportFile $export, EffectiveAccess $access): HttpResponse
+    {
+        $user = $this->actor($request);
+        abort_unless($export->requested_by === $user->id, 404);
+        abort_unless($access->allows($user, 'reports.export', $export->territory), 403);
+        abort_unless($export->status === 'completed' && is_string($export->storage_path), 409);
+        abort_if($export->expires_at !== null && $export->expires_at->isPast(), 404);
+        $bytes = Storage::disk('exports')->get($export->storage_path);
+        abort_if(! is_string($bytes), 404);
+        $pdf = $export->kind === 'report_pdf';
+
+        return response($bytes, 200, [
+            'Content-Type' => $pdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.($pdf ? 'laporan.pdf' : 'matriks.xlsx').'"',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 
     public function section(Request $request, EffectiveAccess $access, ReportComposer $reports, ChartSeries $charts): JsonResponse
@@ -210,7 +337,13 @@ class ReportController extends Controller
             ]);
         }
 
-        $many = $reports->composeMany($scope, ['skm', 'spkp', 'spak']);
+        $cutoff = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->value('high_water_event_id');
+
+        if ($part === 'demografi') {
+            return response()->json($charts->demographicPayload($scope, $reports->boardConfigurationIds($scope), $cutoff === null ? null : (int) $cutoff));
+        }
+
+        $many = $reports->composeMany($scope, ['spkp', 'spak']);
 
         return response()->json($charts->section($scope, $many, $part));
     }
@@ -222,8 +355,8 @@ class ReportController extends Controller
         $territoryIds = $this->scopedTerritories($request, $access, $user, 'reports.view');
         $family = ReportQuery::family($request, $territoryIds);
         $scope = ReportQuery::scope($request, $territoryIds, $family);
-        $report = $reports->compose($scope);
-        $configIds = collect($report['configurations'])->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $configIds = $reports->configurationIds($scope);
+        $cutoff = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->value('high_water_event_id');
         $perPage = in_array((int) $request->query('ukuran', 15), [15, 50, 100], true) ? (int) $request->query('ukuran', 15) : 15;
         $direction = $request->query('arah') === 'asc' ? 'asc' : 'desc';
         $sort = $request->query('urut') === 'nama' ? 'services.name' : 'survey_submissions.submitted_at';
@@ -254,7 +387,7 @@ class ReportController extends Controller
             ], 'halaman');
 
         return response()->json([
-            'context_token' => app(ChartSeries::class)->token($scope, [$family => $report]),
+            'context_token' => app(ChartSeries::class)->token($scope, [['cutoff_event_id' => $cutoff]]),
             'rows' => $page->through(fn ($row): array => [
                 'id' => $row->id,
                 'nama' => $row->nama,
@@ -347,15 +480,6 @@ class ReportController extends Controller
         }
 
         return 'kecamatan';
-    }
-
-    /**
-     * @param  list<int>  $territoryIds
-     * @return array<string, mixed>
-     */
-    private function choicePayload(Request $request, array $territoryIds): array
-    {
-        return ReportQuery::choices($request, $territoryIds);
     }
 
     private function actor(Request $request): User

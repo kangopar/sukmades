@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 import { pageLoading, retryPageLoad } from '@/lib/pageLoading';
 
 const barStyle = computed(() => (
@@ -7,6 +7,22 @@ const barStyle = computed(() => (
         ? { width: `${Math.min(pageLoading.progress, 100)}%` }
         : undefined
 ));
+
+const busy = computed(() => pageLoading.visible || pageLoading.partial || pageLoading.mutating);
+
+function markBusy(value: boolean): void {
+    document.body.setAttribute('aria-busy', value ? 'true' : 'false');
+}
+
+onMounted(() => {
+    markBusy(busy.value);
+});
+
+watch(busy, markBusy);
+
+onUnmounted(() => {
+    document.body.removeAttribute('aria-busy');
+});
 </script>
 
 <template>

@@ -1,7 +1,6 @@
+import type { ActiveVisit, PendingVisit } from '@inertiajs/core';
 import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
-
-const SHOW_AFTER_MS = 250;
 
 export type PageLoadFailure = {
     status: number | null;
@@ -9,18 +8,8 @@ export type PageLoadFailure = {
     url: string;
 };
 
-type TrackedVisit = {
-    id: string;
-    url: URL;
-    method: string;
-    prefetch: boolean;
-    async: boolean;
-    showProgress: boolean;
-    only: string[];
-    except: string[];
-    reset: string[];
-    preserveState: unknown;
-};
+type TrackedVisit = PendingVisit | ActiveVisit;
+type VisitKind = 'ignore' | 'page' | 'partial' | 'mutation';
 
 export const pageLoading = reactive({
     visible: false,
@@ -34,52 +23,63 @@ const pageVisits = new Set<string>();
 const partialVisits = new Set<string>();
 const mutationVisits = new Set<string>();
 let registered = false;
-let showTimer = 0;
-let showToken = 0;
-let generation = 0;
-let lastUrl = '';
+let lastPageUrl = '';
 
-function isPartial(visit: TrackedVisit): boolean {
-    if (visit.prefetch) {
-        return false;
-    }
+function pathname(url: URL): string {
+    const path = url.pathname.replace(/\/+$/, '');
 
-    return visit.only.length > 0
-        || visit.except.length > 0
-        || visit.reset.length > 0
-        || visit.preserveState === true;
-}
-
-function isPageNavigation(visit: TrackedVisit): boolean {
-    if (visit.prefetch || visit.async || visit.showProgress === false) {
-        return false;
-    }
-
-    if (visit.method.toLowerCase() !== 'get') {
-        return false;
-    }
-
-    return !isPartial(visit);
+    return path === '' ? '/' : path;
 }
 
 function isMutation(visit: TrackedVisit): boolean {
-    return !visit.prefetch && visit.method.toLowerCase() !== 'get';
+    const method = visit.method.toLowerCase();
+
+    return method !== 'get' && method !== 'head';
 }
 
-function hidePageOverlay(): void {
-    window.clearTimeout(showTimer);
-    showToken += 1;
-    pageLoading.visible = false;
-    pageLoading.progress = 0;
+function isPartial(visit: TrackedVisit): boolean {
+    if (visit.only.length > 0 || visit.except.length > 0 || visit.reset.length > 0) {
+        return true;
+    }
+
+    return pathname(visit.url) === pathname(new URL(window.location.href));
+}
+
+function kind(visit: TrackedVisit): VisitKind {
+    if (visit.prefetch) {
+        return 'ignore';
+    }
+
+    if (isMutation(visit)) {
+        return 'mutation';
+    }
+
+    if (visit.showProgress === false || visit.async) {
+        return 'ignore';
+    }
+
+    if (isPartial(visit)) {
+        return 'partial';
+    }
+
+    return 'page';
 }
 
 function syncFlags(): void {
     pageLoading.partial = partialVisits.size > 0;
     pageLoading.mutating = mutationVisits.size > 0;
+    pageLoading.visible = pageVisits.size > 0;
 
-    if (pageVisits.size === 0) {
-        hidePageOverlay();
+    if (!pageLoading.visible) {
+        pageLoading.progress = 0;
     }
+}
+
+function release(id: string): void {
+    pageVisits.delete(id);
+    partialVisits.delete(id);
+    mutationVisits.delete(id);
+    syncFlags();
 }
 
 function failureMessage(status: number): string {
@@ -110,12 +110,12 @@ function failureMessage(status: number): string {
     return 'Halaman gagal dimuat. Coba lagi.';
 }
 
-function rememberFailure(status: number | null, message: string): void {
-    if (pageVisits.size === 0 || lastUrl === '') {
+function rememberFailure(status: number | null, message: string, url: string): void {
+    if (url === '') {
         return;
     }
 
-    pageLoading.failure = { status, message, url: lastUrl };
+    pageLoading.failure = { status, message, url };
 }
 
 export function retryPageLoad(): void {
@@ -138,38 +138,31 @@ export function ensurePageLoading(): void {
 
     router.on('start', (event) => {
         const visit = event.detail.visit;
+        const mode = kind(visit);
 
-        if (isPageNavigation(visit)) {
-            generation += 1;
+        if (mode === 'ignore') {
+            return;
+        }
+
+        if (mode === 'page') {
             pageVisits.add(visit.id);
-            lastUrl = visit.url.href;
+            lastPageUrl = visit.url.href;
             pageLoading.failure = null;
             pageLoading.progress = 0;
-
-            if (!pageLoading.visible) {
-                window.clearTimeout(showTimer);
-                const token = ++showToken;
-                showTimer = window.setTimeout(() => {
-                    if (token === showToken && pageVisits.size > 0) {
-                        pageLoading.visible = true;
-                    }
-                }, SHOW_AFTER_MS);
-            }
+            syncFlags();
 
             return;
         }
 
-        if (isPartial(visit)) {
+        if (mode === 'partial') {
             partialVisits.add(visit.id);
-            pageLoading.partial = true;
+            syncFlags();
 
             return;
         }
 
-        if (isMutation(visit)) {
-            mutationVisits.add(visit.id);
-            pageLoading.mutating = true;
-        }
+        mutationVisits.add(visit.id);
+        syncFlags();
     });
 
     router.on('progress', (event) => {
@@ -180,63 +173,59 @@ export function ensurePageLoading(): void {
         }
     });
 
-    router.on('error', () => {
-        rememberFailure(422, failureMessage(422));
+    router.on('error', (event) => {
+        const id = event.detail.visitId;
+
+        if (id !== undefined && pageVisits.has(id)) {
+            rememberFailure(422, failureMessage(422), lastPageUrl);
+        }
     });
 
     router.on('httpException', (event) => {
         const status = event.detail.response.status;
-        rememberFailure(status, failureMessage(status));
+
+        if (pageVisits.size > 0) {
+            rememberFailure(status, failureMessage(status), lastPageUrl);
+
+            return;
+        }
+
+        if (status !== 422 && (mutationVisits.size > 0 || partialVisits.size > 0)) {
+            rememberFailure(status, failureMessage(status), window.location.href);
+        }
     });
 
     router.on('networkError', () => {
-        rememberFailure(null, 'Koneksi terputus. Periksa jaringan, lalu coba lagi.');
+        const message = 'Koneksi terputus. Periksa jaringan, lalu coba lagi.';
+
+        if (pageVisits.size > 0) {
+            rememberFailure(null, message, lastPageUrl);
+
+            return;
+        }
+
+        if (mutationVisits.size > 0 || partialVisits.size > 0) {
+            rememberFailure(null, message, window.location.href);
+        }
     });
 
-    router.on('success', () => {
-        pageLoading.failure = null;
+    router.on('success', (event) => {
+        const id = event.detail.visitId;
+
+        if (id !== undefined && pageVisits.has(id)) {
+            pageLoading.failure = null;
+        }
     });
 
     router.on('finish', (event) => {
-        const visit = event.detail.visit;
-        const seen = generation;
-        pageVisits.delete(visit.id);
-        partialVisits.delete(visit.id);
-        mutationVisits.delete(visit.id);
-
-        queueMicrotask(() => {
-            if (isPageNavigation(visit) && generation !== seen) {
-                pageLoading.partial = partialVisits.size > 0;
-                pageLoading.mutating = mutationVisits.size > 0;
-
-                return;
-            }
-
-            syncFlags();
-        });
-    });
-
-    router.on('cancel', () => {
-        const seen = generation;
-
-        queueMicrotask(() => {
-            if (generation !== seen) {
-                return;
-            }
-
-            pageVisits.clear();
-            syncFlags();
-        });
+        release(event.detail.visit.id);
     });
 
     router.on('location', () => {
         pageVisits.clear();
         partialVisits.clear();
         mutationVisits.clear();
-        generation += 1;
         pageLoading.failure = null;
-        pageLoading.partial = false;
-        pageLoading.mutating = false;
-        hidePageOverlay();
+        syncFlags();
     });
 }

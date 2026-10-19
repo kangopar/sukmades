@@ -26,8 +26,15 @@
 | 7E. Kontrak grafik dan mockup | selesai | Mockup demo memakai ECharts dan satu fixture. Revisi periode, demografi, dan daftar dasbor tercatat di audit yang sama. |
 | 7F. Dashboard dan laporan terintegrasi | selesai | Grafik operasional membaca agregat 7C. Fixture tetap di `/demo/admin`. Audit ada di `docs/audits/2026-10-15-tahap-7f.md`. |
 | 8A. Performa dan pemulihan | selesai | Generasi proyeksi, indeks, dan antrean terukur sampai 1 juta pengiriman sintetis. Tanpa cache, 1 juta melewati target 1,5 detik. Audit ada di `docs/audits/2026-10-15-tahap-8a.md`. |
-| 8B. UAT semua peran | sebagian | Menu dan akses enam role diuji di basis terisolasi. Angka layar masih fixture. Survei, 168 jam, dan unduhan CSV belum dijalankan. Audit ada di `docs/audits/2026-10-15-tahap-8b.md`. |
-| 9. Kesiapan rilis | belum mulai | Menyusul 8B. |
+| 8B. UAT semua peran | sebagian | Menu dan akses enam role diuji di basis terisolasi. Angka layar masih fixture. Survei, 168 jam, dan unduhan CSV belum dijalankan. Audit ada di `docs/audits/2026-10-15-tahap-8b.md`. Hasil itu riwayat. |
+| 9A–9H. Akses, angka, loader, instrumen, masukan, jejak, FAQ, kunjungan | diterapkan | Audit 17 Oktober. Bukan deploy. |
+| 10A. UAT peran dan menu | sebagian | HTTP dan sebagian peramban. Banyak mutasi dan survei tetap NOT RUN. |
+| 10B. Kapasitas dan pemulihan | sebagian | 100 ribu dan latihan pulih lulus di basis uji. Sejuta baris dan beban produksi belum selesai. |
+| 11. Kesiapan rilis | NO-GO untuk deploy | Catatan ada di `docs/release-readiness.md`. Deploy tidak dijalankan. |
+| R1. Pemulihan dasbor dan laporan | selesai untuk jalur data | Angka dan grafik tampil lagi. Target 1,5 detik belum terpenuhi. Audit ada di `docs/audits/2026-10-19-pemulihan-r1.md`. |
+| R1.1. Koreksi paket dan filter | selesai untuk koreksi yang diminta | Paket papan satu transaksi baca. Filter mengikuti halaman Layanan. Target waktu tetap terbuka. Audit ada di `docs/audits/2026-10-19-pemulihan-r1-1.md`. |
+| R1.2. Koreksi batas tunggu dan pemulihan grafik | selesai untuk koreksi yang diminta | Deadline, chunk, dan muatan awal dipulihkan. Isolasi sesi uji REPEATABLE READ. Paket dua koneksi dan target waktu tetap terbuka. Audit ada di `docs/audits/2026-10-19-pemulihan-r1-2.md`. |
+| R2. Tata letak, UAT integrasi, dan performa | tata letak kode selesai; UAT dan performa belum | Susunan 8:4 dan menu berkas diselaraskan. Peramban dan sampel waktu NOT RUN. Audit ada di `docs/audits/2026-10-19-pemulihan-r2.md`. |
 
 ## Rencana Tahap 5
 
@@ -59,13 +66,13 @@
 3. `AGENTS.md` hanya jika berkas itu sudah ada
 4. `docs/progress.md` dan `docs/decisions.md`
 5. Bagian terkait di `docs/product-spec.md`, `docs/architecture.md`, `docs/survey-methodology.md`, dan `docs/references.md`
-6. Paket `docs/reviews/2026-10-15/` untuk pekerjaan setelah tahap 6
+6. Paket `docs/reviews/2026-10-17/` untuk pekerjaan lanjutan. Paket 15 Oktober tetap riwayat.
 
 ## Butir yang masih menghalangi bagian tertentu
 
 - D-012 bobot IKM dan tabel mutu, sebelum pengali dikodekan. Keputusan ini tidak membatalkan IPKP dan IPAK pada D-033.
 - D-013 pembuktian pemilik NIK, sebelum ada kanal pembuktian.
-- D-014, sebelum tombol jeda dan penerbitan hasil diberi wewenang.
+- D-014 untuk role selain Super Admin. D-037 sudah memberi wewenang itu kepada Super Admin aktif.
 - D-027, sebelum server penduduk menerima aplikasi. Bentuk tidak ditemukan belum teramati.
 - Lampiran SE 5/2026, sebelum lima pernyataan SPAK dicocokkan ke naskah lampiran. Pemilik sudah menetapkan pernyataan itu resmi pada D-033. Sembilan pertanyaan SPKP adalah teks Lampiran III.
 - Naskah Berita Negara 2014/615 dan 2017/708, sebelum konstanta mutu dikunci.
@@ -78,12 +85,52 @@
 - 7C selesai: laporan, cuplikan, dan ekspor membaca filter serta watermark yang sama.
 - 7D selesai: navigasi internal memakai Inertia, dan layar muat hanya untuk perpindahan halaman.
 - 7E selesai: kontrak grafik terkunci pada mockup demo. 7F menampilkan dashboard dan laporan operasional.
-- 8A selesai: pengukuran sampai 1 juta pengiriman sintetis. Target hangat lewat cache terpenuhi; pemindaian tanpa cache pada 1 juta tidak memenuhi 1,5 detik. 8B menjalankan UAT. 9 menilai kesiapan rilis.
-- 8B sebagian: akses menu enam role lulus di basis uji. Angka dasbor masih fixture demo. D-014 dan `standards.publish` tetap tanpa izin. Survei produksi, cooldown, dan isi ekspor belum diuji. Tahap 9 belum dimulai.
+- 8A selesai: pengukuran sampai 1 juta pengiriman sintetis. Target hangat lewat cache terpenuhi; pemindaian tanpa cache pada 1 juta tidak memenuhi 1,5 detik. 8B menjalankan UAT. Kesiapan rilis berada di tahap 11.
+- 8B sebagian: akses menu enam role lulus di basis uji pada 15 Oktober. Hasil itu menjadi riwayat dan harus diuji ulang karena template izin berubah.
+- 9A selesai: Super Admin aktif memegang seluruh izin katalog pada wilayah penugasannya. Role lain mengikuti matrix baru.
+- 9B.1 selesai: indeks keluarga terpisah dari komposisi pengiriman. Jawaban tidak berlaku tidak masuk penyebut skor.
+- 9B.2 diterapkan: cangkang dasbor dan laporan terpisah dari angka berat, dan angka itu menjadi job bila cache hidup. Target kueri kabupaten tanpa cache belum memenuhi.
+- 9C diterapkan: loader global dan grup Survey.
+- 9D diterapkan: pengelolaan versi instrumen sampai pertanyaan.
+- 9E.1 diterapkan: kritik/saran dan alasan nilai rendah menjadi case pada unit layanan.
+- 9E.2 diterapkan: tindak lanjut yang sudah ada memuat penugasan, bukti privat, verifikasi, dan pembukaan ulang.
+- 9F diterapkan: riwayat akses dan audit operasional dapat disaring, dibaca, dan diekspor tanpa mengubah isi jejak.
+- 9H diterapkan: kunjungan situs dicatat terpisah dari responden survei. Beranda menampilkan agregat bila sudah ada.
+- 10A sebagian: matriks menu delapan akun diuji lewat HTTP pada `sukmades_testing`. Simpan draf FAQ dan validasi diuji di peramban. Survei, cooldown 168 jam, unggah bukti, dan sebagian mutasi menu tetap NOT RUN.
+- 10B sebagian: 100 ribu pengiriman diukur di basis uji, latihan pulih ke `sukmades_restore` dicocokkan lalu dihapus, dan 300 ribu sintetis operasional tetap utuh. Sejuta baris, konkurensi produksi, dan PDF besar belum selesai. Tahap tidak lulus penuh.
+- 11 NO-GO untuk deploy: paket dapat ditinjau, tetapi UAT, kapasitas produksi, pemisahan data sintetis, dan kategori mutu belum menutup rilis. Deploy tidak dijalankan.
+- R1 memulihkan angka dasbor dan laporan lewat antrean `reports`. Target waktu 1,5 detik belum terpenuhi. R2 tidak dimulai.
+- R1.1 menyatukan pembacaan paket papan dan menyamakan filter dasbor dengan halaman Layanan. Target waktu tetap terbuka. R2 tidak dimulai.
+- R1.2 memperbaiki batas tunggu, pemulihan grafik, dan muatan awal. Target waktu tetap terbuka.
+- R2 menyelaraskan susunan dasbor dan laporan pada kode. UAT peramban dan target waktu belum terpenuhi. 12A, 12B, dan deploy tidak dimulai.
 - Tahap berikutnya hanya dimulai jika diminta.
 
 ## Riwayat
 
+- 2026-10-19 14:21 WIB: Unduhan PDF dan Excel laporan mengambil berkas tanpa mengganti halaman. Halaman hasil menampilkan kartu, batang unsur, serta tabel kecamatan dan desa untuk IPKP dan IPAK.
+- 2026-10-19 14:00 WIB: URL layanan memakai kecamatan, desa, dan nama layanan. Halaman layanan menampilkan 14 standar dan 4 data tambahan. Skor IPKP dan IPAK publik dihitung dari konfigurasi yang sudah mencapai target.
+- 2026-10-19 13:33 WIB: Unduhan laporan dibuka di tab baru tanpa daftar antrean. Beranda, kartu desa, daftar layanan, dan hasil IPKP/IPAK memakai data aplikasi ini.
+- 2026-10-19 12:52 WIB: PDF laporan yang tertahan di antrean default dipindah ke antrean reports dan selesai. Beranda publik mengikuti urutan SIPP dengan data kecamatan, layanan, dan hasil survei aplikasi ini.
+- 2026-10-19 12:29 WIB: Sidebar operasional disusun ulang dan tombol Menu menutup panel. Filter dasbor serta laporan menunggu angka siap. Sidebar tetap dapat dipakai.
+- 2026-10-19 11:58 WIB: Laporan dengan filter kecamatan dan desa gagal disusun karena wilayah job sudah dipersempit. Pemeriksaan sekarang menerima induk desa itu. Tiga job gagal tidak dihapus.
+- 2026-10-19 11:20 WIB: R2 menyelaraskan tata letak dasbor dan laporan serta menu berkas. UAT peramban dan sampel waktu tidak dijalankan. Target 1,5 detik tetap terbuka. 12A tidak dimulai.
+- 2026-10-19 11:06 WIB: R1.2 memasang batas tunggu pada retry, siklus filter, chunk grafik, dan muatan awal. Isolasi sesi uji adalah REPEATABLE READ. Target 1,5 detik belum terpenuhi. R2 tidak dimulai.
+- 2026-10-19 10:39 WIB: R1.1 membaca KPI, grafik, dan daftar terakhir papan dalam satu transaksi baca. Filter dasbor memakai combobox halaman Layanan. Target 1,5 detik belum terpenuhi. R2 tidak dimulai.
+- 2026-10-19 09:44 WIB: R1 menampilkan kembali angka dan grafik di `/admin` dan `/admin/laporan`. Penyusunan tetap di antrean `reports`. Target 1,5 detik belum terpenuhi. R2 tidak dimulai.
+- 2026-10-17 22:56 WIB: Tahap 11 menilai paket belum siap di-deploy. Catatan, daftar periksa, dan runbook disimpan. Layanan yang sedang berjalan tidak diubah.
+- 2026-10-17 22:48 WIB: Tahap 10B mengukur 100 ribu pengiriman sintetis dan latihan pulih pada basis uji. Dataset 300 ribu di basis aplikasi tidak dihapus. Skala sejuta dan beban produksi belum selesai. Tahap 11 belum dimulai.
+- 2026-10-17 21:59 WIB: Tahap 10A menguji menu peran pada basis uji. Akses URL mengikuti katalog. Pesan validasi FAQ memakai label Indonesia. Kasus survei dan sebagian mutasi tetap NOT RUN. Tahap 10B belum dimulai.
+- 2026-10-17 21:34 WIB: Tahap 9H menambah statistik kunjungan situs. Tayangan, sesi, dan estimasi peramban terpisah dari responden survei. Halaman global tidak disalin ke desa. Tahap 10A belum dimulai.
+- 2026-10-17 20:58 WIB: Tahap 9G menambah CMS FAQ dan menghubungkan beranda serta halaman FAQ ke catatan terbit. Contoh demo tidak disalin. Ringkasan kunjungan belum diaktifkan. Tahap 9H belum dimulai.
+- 2026-10-17 20:40 WIB: Tahap 9F memisahkan riwayat akses dari audit operasional dan menambah saringan, detail aman, serta ekspor berizin. Isi jejak tidak diubah atau dihapus. Pembersihan baris tidak dijalankan. Tahap 9G belum dimulai.
+- 2026-10-17 19:52 WIB: Tahap 9E.2 memperluas tindak lanjut yang sudah ada. Status lama `closed` menjadi selesai beserta riwayat. Menutup tugas tidak mengubah skor. Tahap 9F belum dimulai.
+- 2026-10-17 19:26 WIB: Tahap 9E.1 menambah case kritik/saran dan alasan nilai rendah. Teks asli tetap di pengiriman. Backfill operasional tidak dijalankan. Tahap 9E.2 belum dimulai.
+- 2026-10-17 18:18 WIB: Tahap 9D menambah pengelolaan draf, tinjauan, rilis, dan arsip instrumen. Persetujuan pemilik tidak memverifikasi naskah regulator. Tahap 9E.1 belum dimulai.
+- 2026-10-17 17:39 WIB: Tahap 9C memasang loader global dan grup Survey. Menu tanpa halaman tidak dipasang. Tahap 9D belum dimulai.
+- 2026-10-17 16:35 WIB: Tahap 9B.2 memisahkan cangkang halaman dari angka berat dan memindahkan susunan itu ke job. Kueri kabupaten tanpa cache tidak diukur ulang dan tetap di atas target. Tahap 9C belum dimulai.
+- 2026-10-17 16:07 WIB: Tahap 9B.1 memisahkan IPKP dan IPAK dari komposisi demografi. Jawaban tidak berlaku tidak menambah penyebut. Cache laporan mengikuti perubahan target. Tahap 9B.2 belum dimulai.
+- 2026-10-17 15:35 WIB: Sisa matriks 9A ditutup. Pimpinan dan Auditor membaca layanan serta standar. Reviewer meninjau konfigurasi tanpa laporan. N05 sampai N08 ditandai selesai. Tahap 9B belum dimulai.
+- 2026-10-17 15:25 WIB: Tahap 9A memberi Super Admin aktif seluruh izin katalog. Admin Desa mengekspor agregat unitnya. Reviewer tetap tanpa laporan. Jejak tanpa wilayah terpisah. Tahap 9B belum dimulai.
 - 2026-10-17 14:43 WIB: Matriks Excel memakai tiga lembar template pelaporan mandiri. Tombolnya hanya pada kabupaten, kecamatan, dan desa atau kelurahan. Tahap 9 belum dimulai.
 - 2026-10-17 14:28 WIB: Tabel responden memakai huruf lebih kecil dan teks turun baris tanpa dipotong. Kop PDF memakai huruf kapital. Tahap 9 belum dimulai.
 - 2026-10-17 14:12 WIB: PDF konfigurasi 1.604 responden tidak lagi memutus sambungan. Baris digambar di kanvas, 24 halaman, puncak memori 64 MB. Tahap 9 belum dimulai.

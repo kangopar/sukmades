@@ -170,17 +170,24 @@ function serviceActions(row: Row): RowAction[] {
     return actions;
 }
 
+const fileNote = ref('');
+
+function downloadFile(url: string): void {
+    fileNote.value = 'Berkas sedang disiapkan.';
+    window.location.assign(url);
+}
+
 function chooseService(row: Row, action: string): void {
     if (action === 'standard') {
         router.visit(`/admin/standar/${row.id}`);
     } else if (action === 'edit') {
         openEdit(row);
     } else if (action === 'sop') {
-        window.location.href = `/admin/layanan/${row.id}/berkas/sop`;
+        downloadFile(`/admin/layanan/${row.id}/berkas/sop`);
     } else if (action === 'decree') {
-        window.location.href = `/admin/layanan/${row.id}/berkas/sk-pengaduan`;
+        downloadFile(`/admin/layanan/${row.id}/berkas/sk-pengaduan`);
     } else if (action === 'recognition') {
-        window.location.href = `/admin/layanan/${row.id}/berkas/rekognisi`;
+        downloadFile(`/admin/layanan/${row.id}/berkas/rekognisi`);
     }
 }
 
@@ -216,6 +223,7 @@ function confirmStatus(): void {
     <Head title="Layanan" />
     <div class="admin-page-head">
         <h1>Layanan</h1>
+        <p v-if="fileNote" role="status">{{ fileNote }}</p>
         <button v-if="canCreate" class="adm-btn" type="button" @click="openCreate">Tambah layanan</button>
     </div>
     <div class="adm-filters is-layanan">

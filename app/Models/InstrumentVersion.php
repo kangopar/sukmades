@@ -13,6 +13,10 @@ use Illuminate\Support\Carbon;
  * @property int $number
  * @property string|null $release_slot
  * @property string $status
+ * @property string $source_verification
+ * @property string|null $review_note
+ * @property int|null $cloned_from_id
+ * @property string $scoring_policy
  * @property bool $lowest_score_requires_reason
  * @property int $reason_max_length
  * @property string $irrelevant_policy
@@ -22,7 +26,8 @@ use Illuminate\Support\Carbon;
 class InstrumentVersion extends Model
 {
     protected $fillable = [
-        'instrument_id', 'number', 'status', 'lowest_score_requires_reason',
+        'instrument_id', 'number', 'release_slot', 'status', 'source_verification',
+        'review_note', 'cloned_from_id', 'scoring_policy', 'lowest_score_requires_reason',
         'reason_max_length', 'irrelevant_policy', 'weight', 'frozen_at',
     ];
 
@@ -53,8 +58,22 @@ class InstrumentVersion extends Model
         return $this->hasMany(InstrumentElement::class)->orderBy('position');
     }
 
+    /**
+     * @return BelongsTo<InstrumentVersion, $this>
+     */
+    public function clonedFrom(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'cloned_from_id');
+    }
+
     public function isFrozen(): bool
     {
         return $this->status === 'frozen' || $this->frozen_at !== null;
+    }
+
+    public function isEditable(): bool
+    {
+        return in_array($this->status, ['draft', 'revision_requested'], true)
+            && $this->frozen_at === null;
     }
 }

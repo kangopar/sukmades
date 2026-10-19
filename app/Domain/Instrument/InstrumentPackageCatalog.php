@@ -19,7 +19,7 @@ final class InstrumentPackageCatalog
         $versions = InstrumentVersion::query()
             ->with('instrument')
             ->whereIn('release_slot', ['spkp', 'spak'])
-            ->where('status', '!=', 'draft')
+            ->where('status', 'frozen')
             ->whereHas('instrument', fn ($query) => $query->where('verification_status', 'verified'))
             ->get()
             ->sortBy(fn (InstrumentVersion $version): int => $version->release_slot === 'spkp' ? 0 : 1)

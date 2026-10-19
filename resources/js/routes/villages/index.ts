@@ -1,6 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
- * @see routes/public.php:23
+ * @see routes/public.php:55
  * @route '/desa/{code}'
  */
 export const show = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -14,7 +14,7 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see routes/public.php:23
+ * @see routes/public.php:55
  * @route '/desa/{code}'
  */
 show.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -41,7 +41,7 @@ show.url = (args: { code: string | number } | [code: string | number ] | string 
 }
 
 /**
- * @see routes/public.php:23
+ * @see routes/public.php:55
  * @route '/desa/{code}'
  */
 show.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -49,7 +49,7 @@ show.get = (args: { code: string | number } | [code: string | number ] | string 
     method: 'get',
 })
 /**
- * @see routes/public.php:23
+ * @see routes/public.php:55
  * @route '/desa/{code}'
  */
 show.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -58,7 +58,7 @@ show.head = (args: { code: string | number } | [code: string | number ] | string
 })
 
     /**
- * @see routes/public.php:23
+ * @see routes/public.php:55
  * @route '/desa/{code}'
  */
     const showForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -67,7 +67,7 @@ show.head = (args: { code: string | number } | [code: string | number ] | string
     })
 
             /**
- * @see routes/public.php:23
+ * @see routes/public.php:55
  * @route '/desa/{code}'
  */
         showForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -75,7 +75,7 @@ show.head = (args: { code: string | number } | [code: string | number ] | string
             method: 'get',
         })
             /**
- * @see routes/public.php:23
+ * @see routes/public.php:55
  * @route '/desa/{code}'
  */
         showForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -90,7 +90,7 @@ show.head = (args: { code: string | number } | [code: string | number ] | string
     
     show.form = showForm
 /**
- * @see routes/public.php:31
+ * @see routes/public.php:63
  * @route '/desa/{code}/layanan'
  */
 export const services = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -104,7 +104,7 @@ services.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see routes/public.php:31
+ * @see routes/public.php:63
  * @route '/desa/{code}/layanan'
  */
 services.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -131,7 +131,7 @@ services.url = (args: { code: string | number } | [code: string | number ] | str
 }
 
 /**
- * @see routes/public.php:31
+ * @see routes/public.php:63
  * @route '/desa/{code}/layanan'
  */
 services.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -139,7 +139,7 @@ services.get = (args: { code: string | number } | [code: string | number ] | str
     method: 'get',
 })
 /**
- * @see routes/public.php:31
+ * @see routes/public.php:63
  * @route '/desa/{code}/layanan'
  */
 services.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -148,7 +148,7 @@ services.head = (args: { code: string | number } | [code: string | number ] | st
 })
 
     /**
- * @see routes/public.php:31
+ * @see routes/public.php:63
  * @route '/desa/{code}/layanan'
  */
     const servicesForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ services.head = (args: { code: string | number } | [code: string | number ] | st
     })
 
             /**
- * @see routes/public.php:31
+ * @see routes/public.php:63
  * @route '/desa/{code}/layanan'
  */
         servicesForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +165,7 @@ services.head = (args: { code: string | number } | [code: string | number ] | st
             method: 'get',
         })
             /**
- * @see routes/public.php:31
+ * @see routes/public.php:63
  * @route '/desa/{code}/layanan'
  */
         servicesForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

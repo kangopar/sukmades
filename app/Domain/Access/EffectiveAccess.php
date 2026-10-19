@@ -44,6 +44,25 @@ final class EffectiveAccess
         return false;
     }
 
+    public function superAdminCovers(User $user, ?Territory $territory): bool
+    {
+        if ($user->isDisabled()) {
+            return false;
+        }
+
+        foreach ($this->activeAssignments($user) as $assignment) {
+            if ($assignment->role->name !== 'super_admin') {
+                continue;
+            }
+
+            if ($territory === null || $assignment->territory->covers($territory)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * @return list<int>
      */
@@ -140,7 +159,7 @@ final class EffectiveAccess
      */
     private function activeAssignments(User $user): Collection
     {
-        $revision = $this->assignmentRevision($user);
+        $revision = $this->assignmentRevision($user).'|'.$this->permissionRevision();
 
         if (($this->revisions[$user->id] ?? null) !== $revision || ! isset($this->assignments[$user->id])) {
             $this->revisions[$user->id] = $revision;

@@ -32,6 +32,7 @@ class PublicSurveyController extends Controller
             'token' => $configuration->public_token,
             'title' => $configuration->name,
             'unit' => $place->name,
+            'unitCode' => str_starts_with(strtoupper($place->code), 'DEMO') ? null : $place->code,
             'unitKind' => $place->kind,
             'district' => $district?->name ?? '',
             'regency' => $regency?->name ?? '',

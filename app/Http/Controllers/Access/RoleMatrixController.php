@@ -69,21 +69,12 @@ class RoleMatrixController extends Controller
 
         $held = array_values(array_intersect($names, PermissionCatalog::HELD));
 
-        if ($held !== []) {
+        if ($role->name !== 'super_admin' && $held !== []) {
             $auditor->record($actor, 'role_permissions.rejected', null, $held[0], null, [
                 'role' => $role->name,
             ]);
 
-            PanelToast::reject('permissions', 'Izin jeda, publikasi hasil, atau pembatalan jawaban belum ditetapkan dan tidak dipasang.');
-        }
-
-        $identity = array_intersect($names, [
-            'respondents.identity.view',
-            'respondents.identity.export',
-        ]);
-
-        if ($role->name === 'super_admin' && $identity !== []) {
-            PanelToast::reject('permissions', 'Izin identitas tidak dipasang pada template Super Admin.');
+            PanelToast::reject('permissions', 'Izin jeda, publikasi hasil, atau pembatalan jawaban belum ditetapkan untuk role ini.');
         }
 
         $role->syncPermissions($names);

@@ -56,7 +56,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Master\DocumentController::download
- * @see app/Http/Controllers/Master/DocumentController.php:64
+ * @see app/Http/Controllers/Master/DocumentController.php:66
  * @route '/admin/dokumen/{document}'
  */
 export const download = (args: { document: number | { id: number } } | [document: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -71,7 +71,7 @@ download.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\DocumentController::download
- * @see app/Http/Controllers/Master/DocumentController.php:64
+ * @see app/Http/Controllers/Master/DocumentController.php:66
  * @route '/admin/dokumen/{document}'
  */
 download.url = (args: { document: number | { id: number } } | [document: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ download.url = (args: { document: number | { id: number } } | [document: number 
 
 /**
 * @see \App\Http\Controllers\Master\DocumentController::download
- * @see app/Http/Controllers/Master/DocumentController.php:64
+ * @see app/Http/Controllers/Master/DocumentController.php:66
  * @route '/admin/dokumen/{document}'
  */
 download.get = (args: { document: number | { id: number } } | [document: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ download.get = (args: { document: number | { id: number } } | [document: number 
 })
 /**
 * @see \App\Http\Controllers\Master\DocumentController::download
- * @see app/Http/Controllers/Master/DocumentController.php:64
+ * @see app/Http/Controllers/Master/DocumentController.php:66
  * @route '/admin/dokumen/{document}'
  */
 download.head = (args: { document: number | { id: number } } | [document: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +123,7 @@ download.head = (args: { document: number | { id: number } } | [document: number
 
     /**
 * @see \App\Http\Controllers\Master\DocumentController::download
- * @see app/Http/Controllers/Master/DocumentController.php:64
+ * @see app/Http/Controllers/Master/DocumentController.php:66
  * @route '/admin/dokumen/{document}'
  */
     const downloadForm = (args: { document: number | { id: number } } | [document: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -133,7 +133,7 @@ download.head = (args: { document: number | { id: number } } | [document: number
 
             /**
 * @see \App\Http\Controllers\Master\DocumentController::download
- * @see app/Http/Controllers/Master/DocumentController.php:64
+ * @see app/Http/Controllers/Master/DocumentController.php:66
  * @route '/admin/dokumen/{document}'
  */
         downloadForm.get = (args: { document: number | { id: number } } | [document: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -142,7 +142,7 @@ download.head = (args: { document: number | { id: number } } | [document: number
         })
             /**
 * @see \App\Http\Controllers\Master\DocumentController::download
- * @see app/Http/Controllers/Master/DocumentController.php:64
+ * @see app/Http/Controllers/Master/DocumentController.php:66
  * @route '/admin/dokumen/{document}'
  */
         downloadForm.head = (args: { document: number | { id: number } } | [document: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -289,7 +289,7 @@ class SurveyIntegrityTest extends TestCase
         $this->assertSame(1, $report['valid_submissions']);
         $this->actingAs($viewer)->get('/admin/laporan?keluarga=spkp&konfigurasi='.$world['configuration']->id)
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->where('report.valid_submissions', 1));
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page->where('papan.payload.report.valid_submissions', 1)));
 
         $this->assertSame(1, app(AggregationRebuilder::class)->rebuild());
         $this->assertSame(1, (int) SurveyElementDailySummary::query()->max('valid_submission_count'));
@@ -825,6 +825,9 @@ class SurveyIntegrityTest extends TestCase
     {
         $submissionIds = SurveySubmission::query()->where('survey_configuration_id', $configurationId)->pluck('id');
         $respondentIds = SurveySubmission::query()->where('survey_configuration_id', $configurationId)->pluck('respondent_id');
+        $eventIds = SurveyOutboxEvent::query()->whereIn('survey_submission_id', $submissionIds)->pluck('id');
+        DB::table('feedback_cases')->whereIn('survey_submission_id', $submissionIds)->delete();
+        DB::table('feedback_ingest_receipts')->whereIn('survey_outbox_event_id', $eventIds)->delete();
         SurveyAnswer::query()->whereIn('survey_submission_id', $submissionIds)->delete();
         SurveyProjectionReceipt::query()->whereIn('survey_outbox_event_id', SurveyOutboxEvent::query()->whereIn('survey_submission_id', $submissionIds)->pluck('id'))->delete();
         SurveyOutboxEvent::query()->whereIn('survey_submission_id', $submissionIds)->delete();

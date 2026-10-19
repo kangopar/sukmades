@@ -65,7 +65,11 @@ class MasterDataTest extends TestCase
 
     public function test_publish_permissions_stay_off_default_roles_and_held_permissions_stay_unattached(): void
     {
-        foreach (RoleCatalog::definitions() as $definition) {
+        foreach (RoleCatalog::definitions() as $role => $definition) {
+            if ($role === 'super_admin') {
+                continue;
+            }
+
             $this->assertNotContains('standards.publish', $definition['permissions']);
             $this->assertNotContains('survey_configs.publish', $definition['permissions']);
 

@@ -69,53 +69,60 @@ class SurveyReportTest extends TestCase
         $this->actingAs($reviewer)
             ->get('/admin')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('access/Dashboard')->where('families', []));
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('access/Dashboard')
+                ->missing('papan')
+                ->reloadOnly('papan', fn (Assert $page) => $page->where('papan.payload.families', [])));
 
-        $this->actingAs($desaAdmin)->get('/admin/laporan')->assertForbidden();
+        $this->actingAs($desaAdmin)->get('/admin/laporan')->assertOk();
 
         $this->actingAs($kecamatan)
             ->get('/admin')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('families.0.family', 'skm')
-                ->where('families.0.valid_submissions', 3)
-                ->where('families.0.unique_respondents', 2)
-                ->where('families.1.family', 'spkp')
-                ->where('families.1.valid_submissions', 1)
-                ->where('families.2.valid_submissions', 0)
+                ->missing('papan')
                 ->where('cutoff_event_id', 11)
-                ->where('projection', AggregateProjection::NAME));
+                ->where('projection', AggregateProjection::NAME)
+                ->reloadOnly('papan', fn (Assert $page) => $page
+                    ->where('papan.payload.families.0.family', 'skm')
+                    ->where('papan.payload.families.0.valid_submissions', 3)
+                    ->where('papan.payload.families.0.unique_respondents', 2)
+                    ->where('papan.payload.families.1.family', 'spkp')
+                    ->where('papan.payload.families.1.valid_submissions', 1)
+                    ->where('papan.payload.families.2.valid_submissions', 0)));
 
         $combined = $this->actingAs($kecamatan)->get('/admin/laporan?keluarga=skm');
         $combined->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('access/Report')
-            ->where('report.official_status', 'tertunda')
-            ->where('report.unit_of_analysis', 'pengiriman valid')
-            ->where('report.sampling_note', 'kuota purposif')
-            ->where('report.freshness', 'mutakhir')
-            ->where('report.lag', 0)
-            ->where('report.cutoff_event_id', 11)
-            ->where('report.scoring_version', ScoreMath::COUNTS_VERSION)
-            ->where('report.projection_version', AggregateProjection::NAME)
-            ->where('report.valid_submissions', 3)
-            ->where('report.unique_respondents', 2)
-            ->where('report.cancelled_submissions', 1)
-            ->where('report.excluded_drafts', 1)
-            ->where('report.elements.0.score_sum', '6.0000')
-            ->where('report.elements.0.valid_answer_count', 3)
-            ->where('report.elements.0.nrr', '2.0000')
-            ->where('report.elements.0.count_score_1', 2)
-            ->where('report.elements.0.count_score_4', 1)
-            ->where('report.elements.0.not_applicable_count', 1)
-            ->where('report.elements.1.nrr', '3.0000')
-            ->where('report.elements.2.nrr', null)
-            ->where('report.elements.2.valid_answer_count', 0)
-            ->where('report.trend.0.date', '2026-10-07')
-            ->where('report.trend.0.valid_submissions', 2)
-            ->where('report.trend.1.date', '2026-10-08')
-            ->where('report.trend.1.valid_submissions', 1)
-            ->where('report.simulation.available', false)
-            ->where('report.simulation.quality', 'tidak_tersedia'));
+            ->missing('papan')
+            ->reloadOnly('papan', fn (Assert $page) => $page
+                ->where('papan.payload.report.official_status', 'tertunda')
+                ->where('papan.payload.report.unit_of_analysis', 'pengiriman valid')
+                ->where('papan.payload.report.sampling_note', 'kuota purposif')
+                ->where('papan.payload.report.freshness', 'mutakhir')
+                ->where('papan.payload.report.lag', 0)
+                ->where('papan.payload.report.cutoff_event_id', 11)
+                ->where('papan.payload.report.scoring_version', ScoreMath::COUNTS_VERSION)
+                ->where('papan.payload.report.projection_version', AggregateProjection::NAME)
+                ->where('papan.payload.report.valid_submissions', 3)
+                ->where('papan.payload.report.unique_respondents', 2)
+                ->where('papan.payload.report.cancelled_submissions', 1)
+                ->where('papan.payload.report.excluded_drafts', 1)
+                ->where('papan.payload.report.elements.0.score_sum', '6.0000')
+                ->where('papan.payload.report.elements.0.valid_answer_count', 3)
+                ->where('papan.payload.report.elements.0.nrr', '2.0000')
+                ->where('papan.payload.report.elements.0.count_score_1', 2)
+                ->where('papan.payload.report.elements.0.count_score_4', 1)
+                ->where('papan.payload.report.elements.0.not_applicable_count', 1)
+                ->where('papan.payload.report.elements.1.nrr', '3.0000')
+                ->where('papan.payload.report.elements.2.nrr', null)
+                ->where('papan.payload.report.elements.2.valid_answer_count', 0)
+                ->where('papan.payload.report.trend.0.date', '2026-10-07')
+                ->where('papan.payload.report.trend.0.valid_submissions', 2)
+                ->where('papan.payload.report.trend.1.date', '2026-10-08')
+                ->where('papan.payload.report.trend.1.valid_submissions', 1)
+                ->where('papan.payload.report.simulation.available', false)
+                ->where('papan.payload.report.simulation.quality', 'tidak_tersedia')));
 
         $this->assertSame(4, (int) SurveyElementDailySummary::query()
             ->whereIn('survey_configuration_id', [$world['configA']->id, $world['configB']->id])
@@ -133,12 +140,12 @@ class SurveyReportTest extends TestCase
         $this->actingAs($desa)
             ->get('/admin/laporan')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('report.valid_submissions', 2)
-                ->where('report.unique_respondents', 1)
-                ->where('report.cancelled_submissions', 1)
-                ->where('report.elements.0.nrr', '1.0000')
-                ->where('report.elements.0.score_sum', '2.0000'));
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page
+                ->where('papan.payload.report.valid_submissions', 2)
+                ->where('papan.payload.report.unique_respondents', 1)
+                ->where('papan.payload.report.cancelled_submissions', 1)
+                ->where('papan.payload.report.elements.0.nrr', '1.0000')
+                ->where('papan.payload.report.elements.0.score_sum', '2.0000')));
 
         $this->actingAs($desa)
             ->get('/admin/laporan?wilayah='.$world['desaB']->id)
@@ -147,21 +154,21 @@ class SurveyReportTest extends TestCase
         $this->actingAs($kecamatan)
             ->get('/admin/laporan?dari=2026-10-08&sampai=2026-10-08')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('report.valid_submissions', 1)
-                ->where('report.unique_respondents', 1)
-                ->where('report.cancelled_submissions', 1)
-                ->where('report.elements.0.nrr', '4.0000')
-                ->where('report.elements.0.valid_answer_count', 1));
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page
+                ->where('papan.payload.report.valid_submissions', 1)
+                ->where('papan.payload.report.unique_respondents', 1)
+                ->where('papan.payload.report.cancelled_submissions', 1)
+                ->where('papan.payload.report.elements.0.nrr', '4.0000')
+                ->where('papan.payload.report.elements.0.valid_answer_count', 1)));
 
         $this->actingAs($kecamatan)
             ->get('/admin/laporan?keluarga=spkp')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('report.family', 'spkp')
-                ->where('report.index_name', 'IPKP')
-                ->where('report.valid_submissions', 1)
-                ->where('report.elements.0.nrr', '9.0000'));
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page
+                ->where('papan.payload.report.family', 'spkp')
+                ->where('papan.payload.report.index_name', 'IPKP')
+                ->where('papan.payload.report.valid_submissions', 1)
+                ->where('papan.payload.report.elements.0.nrr', '9.0000')));
 
         $this->actingAs($auditor)
             ->getJson('/admin/laporan/alasan?konfigurasi='.$world['configA']->id)
@@ -298,14 +305,14 @@ class SurveyReportTest extends TestCase
         $this->actingAs($viewer)
             ->get('/admin/laporan')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('report.scoring_version', ScoreMath::SIMULATION_VERSION)
-                ->where('report.official_status', 'tertunda')
-                ->where('report.simulation.label', 'Simulasi')
-                ->where('report.simulation.available', true)
-                ->where('report.simulation.index', '2.8000')
-                ->where('report.simulation.conversion', '70.00')
-                ->where('report.simulation.quality', 'tidak_tersedia'));
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page
+                ->where('papan.payload.report.scoring_version', ScoreMath::SIMULATION_VERSION)
+                ->where('papan.payload.report.official_status', 'tertunda')
+                ->where('papan.payload.report.simulation.label', 'Simulasi')
+                ->where('papan.payload.report.simulation.available', true)
+                ->where('papan.payload.report.simulation.index', '2.8000')
+                ->where('papan.payload.report.simulation.conversion', '70.00')
+                ->where('papan.payload.report.simulation.quality', 'tidak_tersedia')));
         $page = (string) $this->actingAs($viewer)->get('/admin/laporan')->getContent();
         $this->assertStringNotContainsString('0.11', $page);
     }

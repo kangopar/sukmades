@@ -6,7 +6,7 @@ use App\Domain\Access\BoardAudience;
 use App\Domain\Access\EffectiveAccess;
 use App\Domain\Reporting\AggregateProjection;
 use App\Domain\Reporting\ChartSeries;
-use App\Domain\Reporting\ReportComposer;
+use App\Domain\Reporting\ReportFlight;
 use App\Domain\Reporting\ReportQuery;
 use App\Http\Controllers\Controller;
 use App\Models\SurveyConfiguration;
@@ -19,7 +19,7 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, EffectiveAccess $access, ReportComposer $reports): Response
+    public function __invoke(Request $request, EffectiveAccess $access, ReportFlight $flight): Response
     {
         $user = $request->user();
         abort_unless($user instanceof User && $access->allows($user, 'dashboard.view'), 403);
@@ -27,35 +27,7 @@ class DashboardController extends Controller
         $territoryIds = $access->territoryIds($user, 'dashboard.view');
         $reportIds = $access->territoryIds($user, 'reports.view');
         $boardIds = BoardAudience::boardTerritoryIds($user, $access);
-        $families = [];
-        $charts = null;
-        $deduped = null;
-        $recent = null;
-
-        if ($boardIds !== []) {
-            $scope = ReportQuery::scope($request, $boardIds, ReportQuery::family($request, $boardIds));
-            $many = $reports->composeMany($scope, ['skm', 'spkp', 'spak']);
-            $series = app(ChartSeries::class);
-            $charts = $series->build($scope, $many);
-            $recent = $series->recent($scope, BoardAudience::revealIdentity($user));
-            $deduped = $many['skm']['deduped_submissions'];
-
-            foreach (['skm', 'spkp', 'spak'] as $family) {
-                $report = $many[$family];
-                $families[] = [
-                    'family' => $report['family'],
-                    'index_name' => $report['index_name'],
-                    'valid_submissions' => $report['valid_submissions'],
-                    'unique_respondents' => $report['unique_respondents'],
-                    'cancelled_submissions' => $report['cancelled_submissions'],
-                    'pending_submissions' => $report['pending_submissions'],
-                    'freshness' => $report['freshness'],
-                    'freshness_label' => $report['freshness_label'],
-                    'official_status' => $report['official_status'],
-                    'conversion' => $report['simulation']['conversion'] ?? null,
-                ];
-            }
-        }
+        $scope = $boardIds === [] ? null : ReportQuery::scope($request, $boardIds, ReportQuery::family($request, $boardIds));
 
         return Inertia::render('access/Dashboard', [
             'counts' => [
@@ -69,16 +41,42 @@ class DashboardController extends Controller
                     ->whereIn('territory_id', $territoryIds === [] ? [0] : $territoryIds)
                     ->count(),
             ],
-            'families' => $families,
-            'deduped_submissions' => $deduped,
-            'charts' => $charts,
-            'recent' => $recent,
+            'papan' => Inertia::optional(function () use ($boardIds, $scope, $user, $access, $flight, $request): array {
+                if ($boardIds === [] || $scope === null) {
+                    return [
+                        'state' => 'siap',
+                        'label' => 'Angka laporan tidak dimuat untuk izin ini.',
+                        'payload' => [
+                            'families' => [],
+                            'deduped_submissions' => null,
+                            'charts' => null,
+                            'recent' => null,
+                        ],
+                    ];
+                }
+
+                $board = $flight->recall($scope, 'dasbor', $user->id, 'reports.view', $request->headers->get('X-Board-Retry') === '1');
+
+                if (
+                    in_array($board['state'] ?? '', ['siap', 'usang', 'berjalan', 'gagal'], true)
+                    && is_array($board['payload'] ?? null)
+                    && is_array($board['payload']['recent'] ?? null)
+                ) {
+                    $board['payload']['recent'] = app(ChartSeries::class)->presentRecent(
+                        $board['payload']['recent'],
+                        $scope,
+                        BoardAudience::revealIdentity($user, $access, $boardIds),
+                    );
+                }
+
+                return $board;
+            }),
             'scope_level' => BoardAudience::home($user),
-            'choices' => $boardIds === [] ? null : ReportQuery::choices($request, $boardIds),
             'years' => $boardIds === [] ? [] : ReportQuery::years($boardIds),
             'can_view_reports' => $reportIds !== [],
             'projection' => AggregateProjection::NAME,
             'cutoff_event_id' => SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->value('high_water_event_id'),
+            'filter_token' => ReportQuery::filterToken($request),
         ]);
     }
 }

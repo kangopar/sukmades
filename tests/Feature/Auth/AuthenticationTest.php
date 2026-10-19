@@ -16,6 +16,8 @@ class AuthenticationTest extends TestCase
         $response = $this->get(route('login'));
 
         $response->assertOk();
+        $response->assertSee('id="sukmades-boot"', false);
+        $response->assertSee('Menyiapkan halaman', false);
         $response->assertInertia(fn ($page) => $page
             ->component('auth/Login')
             ->where('canResetPassword', false));

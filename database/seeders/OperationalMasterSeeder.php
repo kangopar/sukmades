@@ -32,6 +32,8 @@ class OperationalMasterSeeder extends Seeder
 
     private function clearSurveyResponses(): void
     {
+        DB::table('feedback_cases')->delete();
+        DB::table('feedback_ingest_receipts')->delete();
         DB::table('survey_projection_receipts')->delete();
         DB::table('survey_element_daily_summaries')->delete();
         DB::table('survey_report_respondents')->delete();

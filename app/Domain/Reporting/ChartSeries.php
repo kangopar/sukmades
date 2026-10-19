@@ -107,8 +107,17 @@ final class ChartSeries
     }
 
     /**
-     * @param  array<string, array<string, mixed>>  $reports
+     * @param  list<int>  $configIds
+     * @return array{context_token: string, demographics: array<string, mixed>}
      */
+    public function demographicPayload(ReportScope $scope, array $configIds, ?int $cutoff): array
+    {
+        return [
+            'context_token' => $this->token($scope, [['cutoff_event_id' => $cutoff]]),
+            'demographics' => $this->demographics($scope, $configIds),
+        ];
+    }
+
     public function token(ReportScope $scope, array $reports): string
     {
         $first = reset($reports);
@@ -649,7 +658,7 @@ final class ChartSeries
      */
     private function demographics(ReportScope $scope, array $configIds): array
     {
-        $note = 'Komposisi pengiriman berdasarkan snapshot pada saat kirim. Orang yang sama dapat muncul lebih dari sekali. Bukan profil terkini dan bukan orang unik.';
+        $note = 'Penyebut kartu ini adalah jumlah pengiriman, bukan responden unik dan bukan indeks IPKP atau IPAK. Orang yang sama dapat muncul lebih dari sekali.';
 
         if ($configIds === []) {
             return [
@@ -723,14 +732,14 @@ final class ChartSeries
             ->when($scope->startUtc !== null, fn ($query) => $query->where('survey_submissions.submitted_at', '>=', $scope->startUtc))
             ->when($scope->endUtc !== null, fn ($query) => $query->where('survey_submissions.submitted_at', '<', $scope->endUtc))
             ->groupByRaw('survey_submissions.sex_snapshot, '.$age.', '.$education.', '.$occupation)
-            ->selectRaw('survey_submissions.sex_snapshot as sex, '.$age.' as age_name, '.$education.' as education, '.$occupation.' as occupation, COUNT(*) as submissions, SUM(survey_submissions.answer_score_sum) as score_sum, SUM(survey_submissions.scored_answer_count) as answers')
+            ->selectRaw('survey_submissions.sex_snapshot as sex, '.$age.' as age_name, '.$education.' as education, '.$occupation.' as occupation, COUNT(*) as submissions')
             ->get();
     }
 
     /**
      * @param  iterable<object>  $rows
      * @param  callable(object): string  $key
-     * @return list<array{name: string, value: int, score_sum: float, answers: int}>
+     * @return list<array{name: string, value: int}>
      */
     private function rollup(iterable $rows, callable $key): array
     {
@@ -740,12 +749,10 @@ final class ChartSeries
             $name = $key($row);
 
             if (! isset($buckets[$name])) {
-                $buckets[$name] = ['name' => $name, 'value' => 0, 'score_sum' => 0.0, 'answers' => 0];
+                $buckets[$name] = ['name' => $name, 'value' => 0];
             }
 
             $buckets[$name]['value'] += (int) $row->submissions;
-            $buckets[$name]['score_sum'] += (float) $row->score_sum;
-            $buckets[$name]['answers'] += (int) $row->answers;
         }
 
         return array_values($buckets);
@@ -901,8 +908,6 @@ final class ChartSeries
             $head[] = [
                 'name' => 'Lainnya',
                 'value' => $rest,
-                'score_sum' => array_sum(array_column($tail, 'score_sum')),
-                'answers' => array_sum(array_column($tail, 'answers')),
             ];
         }
 
@@ -916,13 +921,10 @@ final class ChartSeries
     private function namedSlices(array $rows, int $total): array
     {
         return array_map(function (array $row) use ($total): array {
-            $answers = (int) ($row['answers'] ?? 0);
-
             return [
                 'name' => $row['name'],
                 'value' => $row['value'],
                 'percent' => $total > 0 ? round(($row['value'] / $total) * 100, 2) : 0.0,
-                'index' => $answers > 0 ? round(((float) $row['score_sum'] / $answers) * 25, 2) : null,
             ];
         }, $rows);
     }
@@ -993,7 +995,9 @@ final class ChartSeries
             ->get([
                 'survey_answers.survey_submission_id',
                 'instruments.family',
+                'instrument_elements.id as element_id',
                 'instrument_elements.position',
+                'instrument_elements.weight',
                 'survey_answers.normalized_score',
             ])
             ->groupBy(fn ($row): string => $row->survey_submission_id.'|'.$row->family);
@@ -1018,18 +1022,97 @@ final class ChartSeries
         foreach ($picked as $row) {
             $at = Carbon::parse($row->submitted_at)->timezone($scope->timezone);
             $rows[] = [
+                'submission_id' => (int) $row->id,
                 'date' => $at->day.' '.($months[(int) $at->month] ?? $at->format('M')).' '.$at->year,
                 'time' => $at->format('H:i'),
                 'name' => $reveal ? ($names[(int) $row->respondent_id] ?? null) : null,
                 'phone' => $reveal ? ($phones[(int) $row->respondent_id] ?? null) : null,
                 'unit' => (string) $row->unit_name,
                 'service' => (string) ($serviceNames[$row->service_id] ?? 'tidak tersedia'),
-                'spkp' => $this->familyScores($answers->get($row->id.'|spkp') ?? collect(), 9),
-                'spak' => $this->familyScores($answers->get($row->id.'|spak') ?? collect(), 5),
+                'spkp' => $this->familyScores($answers->get($row->id.'|spkp') ?? collect()),
+                'spak' => $this->familyScores($answers->get($row->id.'|spak') ?? collect()),
             ];
         }
 
         return ['reveal' => $reveal, 'rows' => $rows];
+    }
+
+    /**
+     * Mengisi nama hanya untuk baris yang sudah ada di paket. Tidak menambah
+     * atau mengubah skor. Identitas tidak ditulis kembali ke cache bersama.
+     *
+     * @param  array<string, mixed>  $recent
+     * @return array<string, mixed>
+     */
+    public function presentRecent(array $recent, ReportScope $scope, bool $reveal): array
+    {
+        $rows = [];
+
+        foreach (is_array($recent['rows'] ?? null) ? $recent['rows'] : [] as $row) {
+            if (is_array($row)) {
+                $rows[] = $row;
+            }
+        }
+
+        $names = [];
+        $phones = [];
+
+        if ($reveal) {
+            $ids = [];
+
+            foreach ($rows as $row) {
+                $id = (int) ($row['submission_id'] ?? 0);
+
+                if ($id > 0) {
+                    $ids[] = $id;
+                }
+            }
+
+            $territoryIds = $scope->territoryIds === [] ? [0] : $scope->territoryIds;
+            $found = $ids === []
+                ? collect()
+                : DB::table('survey_submissions')
+                    ->join('survey_configurations', 'survey_configurations.id', '=', 'survey_submissions.survey_configuration_id')
+                    ->whereIn('survey_submissions.id', $ids)
+                    ->whereIn('survey_configurations.territory_id', $territoryIds)
+                    ->get(['survey_submissions.id', 'survey_submissions.respondent_id']);
+            $respondents = [];
+
+            foreach ($found as $submission) {
+                $respondents[(int) $submission->id] = (int) $submission->respondent_id;
+            }
+
+            $vault = $this->vault();
+            $profiles = $respondents === []
+                ? collect()
+                : DB::table('respondent_profiles')
+                    ->whereIn('respondent_id', array_values($respondents))
+                    ->get(['respondent_id', 'full_name_ciphertext', 'phone_ciphertext']);
+            $byRespondent = [];
+
+            foreach ($profiles as $profile) {
+                $byRespondent[(int) $profile->respondent_id] = $profile;
+            }
+
+            foreach ($respondents as $submissionId => $respondentId) {
+                $profile = $byRespondent[$respondentId] ?? null;
+                $names[$submissionId] = $profile === null ? null : $this->openText($vault, $profile->full_name_ciphertext);
+                $phones[$submissionId] = $profile === null ? null : $this->openText($vault, $profile->phone_ciphertext);
+            }
+        }
+
+        $copy = $recent;
+        $copy['reveal'] = $reveal;
+        $copy['rows'] = array_map(function (array $row) use ($reveal, $names, $phones): array {
+            $submissionId = (int) ($row['submission_id'] ?? 0);
+            $row['name'] = $reveal ? ($names[$submissionId] ?? null) : null;
+            $row['phone'] = $reveal ? ($phones[$submissionId] ?? null) : null;
+            unset($row['submission_id']);
+
+            return $row;
+        }, $rows);
+
+        return $copy;
     }
 
     /**
@@ -1232,33 +1315,69 @@ final class ChartSeries
 
     /**
      * @param  Collection<int, object>  $answers
-     * @return array{scores: list<string|null>, total: string|null, nrr: string|null, indeks: string|null}
+     * @return array{scores: list<string|null>, by_position: array<int, string|null>, total: string|null, nrr: string|null, indeks: string|null}
      */
-    private function familyScores(Collection $answers, int $width): array
+    private function familyScores(Collection $answers): array
     {
+        $grouped = [];
+
+        foreach ($answers as $answer) {
+            $id = (int) $answer->element_id;
+            $grouped[$id]['position'] = (int) $answer->position;
+            $grouped[$id]['weight'] = $answer->weight === null || $answer->weight === '' ? null : (string) $answer->weight;
+            $grouped[$id]['scores'][] = $answer->normalized_score;
+        }
+
+        uasort($grouped, fn (array $left, array $right): int => $left['position'] <=> $right['position']);
         $scores = [];
+        $byPosition = [];
+        $parts = [];
         $sum = '0';
         $count = 0;
 
-        foreach ($answers->sortBy('position') as $answer) {
-            if ($answer->normalized_score === null) {
+        foreach ($grouped as $element) {
+            $valid = [];
+
+            foreach ($element['scores'] as $score) {
+                if ($score === null || $score === '') {
+                    continue;
+                }
+
+                $valid[] = (string) $score;
+            }
+
+            if ($valid === []) {
                 $scores[] = null;
+                $byPosition[$element['position']] = null;
+                $parts[] = [$element['weight'], null];
 
                 continue;
             }
 
-            $scores[] = $this->plainScore((string) $answer->normalized_score);
-            $sum = bcadd($sum, (string) $answer->normalized_score, 4);
-            $count++;
+            $elementSum = '0';
+
+            foreach ($valid as $score) {
+                $elementSum = bcadd($elementSum, $score, 4);
+                $sum = bcadd($sum, $score, 4);
+                $count++;
+            }
+
+            $nrr = ScoreMath::nrr($elementSum, count($valid));
+            $shown = $this->plainScore($nrr ?? '0');
+            $scores[] = $shown;
+            $byPosition[$element['position']] = $shown;
+            $parts[] = [$element['weight'], $nrr];
         }
 
-        $scores = array_pad(array_slice($scores, 0, $width), $width, null);
+        $index = ScoreMath::index($parts);
+        $conversion = ScoreMath::conversion($index);
 
         return [
             'scores' => $scores,
+            'by_position' => $byPosition,
             'total' => $count > 0 ? $this->plainScore($sum) : null,
-            'nrr' => $count > 0 ? number_format(((float) $sum / $count), 4, ',', '.') : null,
-            'indeks' => $count > 0 ? number_format(((float) $sum / $count) * 25, 2, ',', '.') : null,
+            'nrr' => $this->comma(ScoreMath::display($index, 4)),
+            'indeks' => $this->comma(ScoreMath::display($conversion, 2)),
         ];
     }
 

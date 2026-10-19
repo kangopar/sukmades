@@ -28,6 +28,52 @@
             html.dark {
                 background-color: oklch(0.145 0 0);
             }
+
+            #sukmades-boot {
+                position: fixed;
+                inset: 0;
+                z-index: 40;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                background: #f3f3f9;
+                color: #212529;
+                font-family: sans-serif;
+            }
+
+            #sukmades-boot p {
+                margin: 0;
+            }
+
+            #sukmades-boot-mark {
+                color: #405189;
+                font-size: 13px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+            }
+
+            #sukmades-boot button {
+                min-height: 40px;
+                border: 0;
+                border-radius: 4px;
+                background: #405189;
+                padding: 8px 14px;
+                color: #fff;
+                font-weight: 600;
+            }
+
+            html.dark #sukmades-boot {
+                background: #212529;
+                color: #f3f3f9;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                #sukmades-boot {
+                    scroll-behavior: auto;
+                }
+            }
         </style>
 
         <link rel="icon" href="/favicon.ico" sizes="any">
@@ -42,6 +88,44 @@
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">
+        {{-- Tampil setelah HTML diterima, sampai Vue siap. Tidak menutup waktu tunggu server sebelum HTML terkirim. --}}
+        <div id="sukmades-boot" role="status" aria-live="polite" aria-busy="true">
+            <p id="sukmades-boot-mark">SUKMADES</p>
+            <p>Menyiapkan halaman…</p>
+            <div id="sukmades-boot-error" hidden>
+                <p>Halaman tidak selesai dimuat.</p>
+                <button type="button" onclick="location.reload()">Coba lagi</button>
+            </div>
+        </div>
+        <script>
+            (function () {
+                function showBootError() {
+                    var boot = document.getElementById('sukmades-boot');
+
+                    if (!boot) {
+                        return;
+                    }
+
+                    var error = document.getElementById('sukmades-boot-error');
+
+                    if (error) {
+                        error.hidden = false;
+                    }
+
+                    boot.setAttribute('aria-busy', 'false');
+                }
+
+                window.setTimeout(showBootError, 45000);
+                window.addEventListener('error', function (event) {
+                    if (event.target && event.target !== window) {
+                        return;
+                    }
+
+                    showBootError();
+                });
+                window.addEventListener('unhandledrejection', showBootError);
+            })();
+        </script>
         <x-inertia::app />
     </body>
 </html>

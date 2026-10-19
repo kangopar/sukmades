@@ -30,9 +30,18 @@ final class BoardAudience
             ->all();
     }
 
-    public static function revealIdentity(User $user): bool
+    /**
+     * @param  list<int>  $territoryIds
+     */
+    public static function revealIdentity(User $user, EffectiveAccess $access, array $territoryIds): bool
     {
-        return in_array('super_admin', self::roles($user), true);
+        if ($user->isDisabled() || $territoryIds === []) {
+            return false;
+        }
+
+        $allowed = $access->territoryIds($user, 'respondents.identity.view');
+
+        return array_diff($territoryIds, $allowed) === [];
     }
 
     /**
@@ -60,29 +69,17 @@ final class BoardAudience
     }
 
     /**
-     * Admin desa tidak punya reports.view, tetapi dasbor desanya tetap memakai cakupan dashboard.view.
+     * Angka laporan hanya mengikuti penugasan yang memegang reports.view.
      *
      * @return list<int>
      */
     public static function boardTerritoryIds(User $user, EffectiveAccess $access): array
     {
-        $reportIds = $access->territoryIds($user, 'reports.view');
-
-        if ($reportIds !== []) {
-            return $reportIds;
-        }
-
-        if (! in_array('admin_desa', self::roles($user), true)) {
-            return [];
-        }
-
-        return $access->territoryIds($user, 'dashboard.view');
+        return $access->territoryIds($user, 'reports.view');
     }
 
     public static function permission(User $user, EffectiveAccess $access): string
     {
-        return $access->territoryIds($user, 'reports.view') !== []
-            ? 'reports.view'
-            : 'dashboard.view';
+        return 'reports.view';
     }
 }

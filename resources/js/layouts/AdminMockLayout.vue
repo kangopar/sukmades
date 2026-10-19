@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
-import PageLoading from '@/components/PageLoading.vue';
 import { Toaster } from '@/components/ui/sonner';
 import PublicLogo from '@/components/public/PublicLogo.vue';
 import { useAppearance } from '@/composables/useAppearance';
@@ -305,7 +304,6 @@ function current(href: string): boolean {
                 Bukan pemeriksaan izin produksi.
             </p>
             <main id="isi" class="admin-page page-loading-host" :aria-busy="pageLoading.visible || pageLoading.partial">
-                <PageLoading />
                 <div :class="{ 'is-data-pending': pageLoading.partial }">
                     <slot />
                 </div>

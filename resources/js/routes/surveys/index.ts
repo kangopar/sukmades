@@ -78,7 +78,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     index.form = indexForm
 /**
- * @see routes/public.php:43
+ * @see routes/public.php:75
  * @route '/survei/{fixture}'
  */
 export const show = (args: { fixture: string | number } | [fixture: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -92,7 +92,7 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see routes/public.php:43
+ * @see routes/public.php:75
  * @route '/survei/{fixture}'
  */
 show.url = (args: { fixture: string | number } | [fixture: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -119,7 +119,7 @@ show.url = (args: { fixture: string | number } | [fixture: string | number ] | s
 }
 
 /**
- * @see routes/public.php:43
+ * @see routes/public.php:75
  * @route '/survei/{fixture}'
  */
 show.get = (args: { fixture: string | number } | [fixture: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -127,7 +127,7 @@ show.get = (args: { fixture: string | number } | [fixture: string | number ] | s
     method: 'get',
 })
 /**
- * @see routes/public.php:43
+ * @see routes/public.php:75
  * @route '/survei/{fixture}'
  */
 show.head = (args: { fixture: string | number } | [fixture: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -136,7 +136,7 @@ show.head = (args: { fixture: string | number } | [fixture: string | number ] | 
 })
 
     /**
- * @see routes/public.php:43
+ * @see routes/public.php:75
  * @route '/survei/{fixture}'
  */
     const showForm = (args: { fixture: string | number } | [fixture: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -145,7 +145,7 @@ show.head = (args: { fixture: string | number } | [fixture: string | number ] | 
     })
 
             /**
- * @see routes/public.php:43
+ * @see routes/public.php:75
  * @route '/survei/{fixture}'
  */
         showForm.get = (args: { fixture: string | number } | [fixture: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ show.head = (args: { fixture: string | number } | [fixture: string | number ] | 
             method: 'get',
         })
             /**
- * @see routes/public.php:43
+ * @see routes/public.php:75
  * @route '/survei/{fixture}'
  */
         showForm.head = (args: { fixture: string | number } | [fixture: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -266,7 +266,7 @@ live.head = (args: { token: string | number } | [token: string | number ] | stri
     live.form = liveForm
 /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::lookup
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:57
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:58
  * @route '/survei/{token}/profil'
  */
 export const lookup = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -281,7 +281,7 @@ lookup.definition = {
 
 /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::lookup
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:57
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:58
  * @route '/survei/{token}/profil'
  */
 lookup.url = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -309,7 +309,7 @@ lookup.url = (args: { token: string | number } | [token: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::lookup
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:57
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:58
  * @route '/survei/{token}/profil'
  */
 lookup.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -319,7 +319,7 @@ lookup.post = (args: { token: string | number } | [token: string | number ] | st
 
     /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::lookup
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:57
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:58
  * @route '/survei/{token}/profil'
  */
     const lookupForm = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -329,7 +329,7 @@ lookup.post = (args: { token: string | number } | [token: string | number ] | st
 
             /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::lookup
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:57
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:58
  * @route '/survei/{token}/profil'
  */
         lookupForm.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -340,7 +340,7 @@ lookup.post = (args: { token: string | number } | [token: string | number ] | st
     lookup.form = lookupForm
 /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::submit
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:65
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:66
  * @route '/survei/{token}/kirim'
  */
 export const submit = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -355,7 +355,7 @@ submit.definition = {
 
 /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::submit
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:65
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:66
  * @route '/survei/{token}/kirim'
  */
 submit.url = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -383,7 +383,7 @@ submit.url = (args: { token: string | number } | [token: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::submit
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:65
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:66
  * @route '/survei/{token}/kirim'
  */
 submit.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -393,7 +393,7 @@ submit.post = (args: { token: string | number } | [token: string | number ] | st
 
     /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::submit
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:65
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:66
  * @route '/survei/{token}/kirim'
  */
     const submitForm = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -403,7 +403,7 @@ submit.post = (args: { token: string | number } | [token: string | number ] | st
 
             /**
 * @see \App\Http\Controllers\Survey\PublicSurveyController::submit
- * @see app/Http/Controllers/Survey/PublicSurveyController.php:65
+ * @see app/Http/Controllers/Survey/PublicSurveyController.php:66
  * @route '/survei/{token}/kirim'
  */
         submitForm.post = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

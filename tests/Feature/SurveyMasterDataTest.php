@@ -144,8 +144,8 @@ SQL);
         $this->assertTrue($this->hasRole($kelurahanAdmin, 'admin_desa', $kelurahan->id));
         $this->assertTrue($this->hasRole($super, 'super_admin', $regency->id));
 
-        $this->actingAs($villageAdmin)->get('/admin/laporan')->assertForbidden();
-        $this->actingAs($districtAdmin)->get('/admin/layanan')->assertForbidden();
+        $this->actingAs($villageAdmin)->get('/admin/laporan')->assertOk();
+        $this->actingAs($districtAdmin)->get('/admin/layanan')->assertOk();
         $this->actingAs($villageAdmin)->get('/admin/layanan')->assertOk();
     }
 

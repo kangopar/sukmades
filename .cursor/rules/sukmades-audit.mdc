@@ -7,7 +7,7 @@ alwaysApply: false
 
 Jalankan audit ini setelah perubahan kode, konfigurasi, migrasi, perilaku aplikasi, atau audit dokumen. Perubahan dokumentasi pada tahap yang sama ikut diaudit.
 
-Setiap pelaksanaan perubahan dan setiap audit mendapat entri `CHANGELOG.md` yang terpisah dari `docs/progress.md`. Audit tanpa perubahan aplikasi memakai bagian Documentation/Audit dan menyatakan tidak ada perubahan aplikasi. Jangan menulis klaim rilis atau perubahan aplikasi bila hanya dokumen yang diperbarui.
+Kontrak selesai: implementasi, pemeriksaan, audit diff beserta alur dan regresi, perbaikan, pengujian ulang, dokumen audit, entri changelog, lalu progress. Setiap implementasi dan setiap audit mendapat entri `CHANGELOG.md` sendiri. Changelog bukan progress dan progress bukan changelog. Entri memuat jam WIB aktual, dampak, migrasi atau dependensi, hasil tes yang benar-benar dijalankan, tes yang tidak dijalankan, dan tautan audit. Audit tanpa perubahan aplikasi memakai bagian Documentation/Audit dan menyatakan tidak ada perubahan aplikasi. Jangan menulis klaim rilis atau perubahan aplikasi bila hanya dokumen yang diperbarui.
 
 Entri changelog memuat tanggal dan jam WIB aktual, ringkasan, bagian Added, Changed, Fixed, Security, atau Documentation yang relevan, dampak, migrasi atau dependensi bila ada, hasil verifikasi, dan tautan audit. Tes yang tidak dijalankan ditulis tidak dijalankan.
 

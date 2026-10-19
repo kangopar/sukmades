@@ -175,7 +175,8 @@ class SurveyAggregationTest extends TestCase
         $third = $this->survey();
         $this->submit($third, '0000000000000106', 'kunci-antrean-1');
         $queued = SurveyOutboxEvent::query()->whereNull('processed_at')->firstOrFail();
-        $this->assertSame(1, DB::table('jobs')->count());
+        $this->assertSame(1, DB::table('jobs')->where('payload', 'like', '%ApplySurveyOutboxEvent%')->count());
+        $this->assertSame(1, DB::table('jobs')->where('payload', 'like', '%IngestFeedbackCase%')->count());
         $this->assertStringNotContainsString('0000000000000106', (string) DB::table('jobs')->value('payload'));
         app(AggregationWorker::class)->apply($queued->id);
         $score = SurveyElementDailySummary::query()->where('survey_configuration_id', $third['configuration']->id)->firstOrFail()->score_sum;
@@ -289,7 +290,8 @@ class SurveyAggregationTest extends TestCase
         $this->submit($world, '0000000000000114', 'kunci-antrean-2');
         $event = SurveyOutboxEvent::query()->firstOrFail();
         $this->assertNull($event->processed_at);
-        $this->assertSame(1, DB::table('jobs')->count());
+        $this->assertSame(1, DB::table('jobs')->where('payload', 'like', '%ApplySurveyOutboxEvent%')->count());
+        $this->assertSame(1, DB::table('jobs')->where('payload', 'like', '%IngestFeedbackCase%')->count());
 
         DB::table('jobs')->delete();
         $this->artisan('survey:aggregate-pending')->assertOk();
@@ -349,15 +351,9 @@ class SurveyAggregationTest extends TestCase
             'territory_id' => $other->id,
             'is_active' => true,
         ]);
-        $super = User::factory()->create();
-        AccessAssignment::query()->create([
-            'user_id' => $super->id,
-            'role_id' => Role::findByName('super_admin', 'web')->id,
-            'territory_id' => $territory->id,
-            'is_active' => true,
-        ]);
+        $unassigned = User::factory()->create();
 
-        $this->actingAs($super)
+        $this->actingAs($unassigned)
             ->postJson('/admin/pengiriman/'.$submission->id.'/batal', ['reason' => 'Ada duplikasi layanan.'])
             ->assertForbidden();
         $this->actingAs($outsider)

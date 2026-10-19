@@ -32,17 +32,17 @@ baca aturan → periksa kondisi → implementasi → verifikasi → audit → pe
 
 Kerjakan hanya tahap yang diminta. Jangan otomatis masuk tahap berikutnya. Jangan mengulang instalasi atau tahap 0–6.
 
-## Paket 15 Oktober 2026
+## Paket 17 Oktober 2026
 
-Referensi ada di `docs/reviews/2026-10-15/`. Paket itu menggantikan prompt lanjutan 12 Oktober yang belum dijalankan. Jangan menjalankan keduanya. Audit lama tetap riwayat.
+Acuan pekerjaan lanjutan ada di `docs/reviews/2026-10-17/`. Sebelum setiap perintah, termasuk audit, perbaikan singkat, pertanyaan, revisi UI, dan percakapan baru, baca ulang aturan inti, aturan terkait, `docs/progress.md`, keputusan aktif, dan dokumen yang relevan. Ingatan percakapan tidak menggantikan pembacaan itu. Sebutkan berkas yang berhasil dibaca dan tahap yang dikerjakan. Bila berkas tidak ada, nyatakan; jangan mengaku sudah membaca.
 
-Sebelum setiap perintah, termasuk audit, perbaikan singkat, pertanyaan, dan revisi UI, baca ulang aturan serta dokumen yang relevan, lalu periksa kode dan perubahan lokal. Sebutkan berkas yang berhasil dibaca dan tahap yang dikerjakan. Bila berkas tidak ada, nyatakan; jangan mengaku sudah membaca.
+Paket 15 Oktober di `docs/reviews/2026-10-15/` dan prompt 12 Oktober tetap riwayat. Jangan menjalankannya lagi sebagai instruksi aktif. Audit lama tetap riwayat.
 
-Bedakan instruksi pengguna, keputusan aktif, riwayat yang sudah diganti, dan usulan yang belum diterima. D-023, D-025, D-027, D-028, D-030, D-032, D-033, dan D-034 berlaku. Temuan analisis diperiksa pada kode sebelum diubah. Jangan membatalkan perubahan pengguna terbaru untuk mengikuti prompt lama.
+Bedakan instruksi pengguna, keputusan aktif, riwayat yang sudah diganti, dan usulan yang belum diterima. D-023, D-025, D-027, D-028, D-030, D-032, D-033, D-034, D-035, D-036, dan D-037 berlaku. D-012, D-013, dan D-014 tetap terbuka. Temuan analisis diperiksa pada kode sebelum diubah. Jangan membatalkan perubahan pengguna terbaru untuk mengikuti prompt lama.
 
 ## Urutan setelah tahap 6
 
-7A aturan dan pengamanan tes, 7B integritas survei, 7C laporan, snapshot, dan ekspor, 7D SPA dan loading, 7E kontrak grafik, 7F dashboard dan laporan, 8A performa, 8B UAT, 9 kesiapan rilis.
+7A aturan dan pengamanan tes, 7B integritas survei, 7C laporan, snapshot, dan ekspor, 7D SPA dan loading, 7E kontrak grafik, 7F dashboard dan laporan, 8A performa, 8B UAT. Tahap 9A sampai 9H dan 10A–11 mengikuti `docs/reviews/2026-10-17/02-prompt-lanjutan-cursor.md`. Kesiapan rilis yang dulu disebut tahap 9 berada di tahap 11.
 
 ## Keselamatan
 

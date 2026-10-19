@@ -30,19 +30,23 @@ final class PosterBundle
             $family,
             $breakdown,
             $breakdown === 'responden' ? 'semua-responden' : '',
-            $breakdown === 'responden' && $reveal,
             $cursor?->high_water_event_id,
             $this->projection->id(),
+            ScoreMath::SIMULATION_VERSION,
+            app(ReportCacheStamp::class)->token($scope->territoryIds),
         ], JSON_THROW_ON_ERROR));
 
         $cached = Cache::get($key);
+        $bundle = is_array($cached) ? $cached : $this->build($scope, $family, $breakdown, false);
 
-        if (is_array($cached)) {
-            return $cached;
+        if (! is_array($cached)) {
+            Cache::put($key, $bundle, 86400);
         }
 
-        $bundle = $this->build($scope, $family, $breakdown, $reveal);
-        Cache::put($key, $bundle, 86400);
+        if ($reveal && $breakdown === 'responden') {
+            $configIds = $this->verifiedIds($this->achieved->ids($scope), $family);
+            $bundle['respondents'] = $this->respondents($scope, $family, true, $this->elements($scope, $family, $configIds));
+        }
 
         return $bundle;
     }
@@ -392,12 +396,23 @@ final class PosterBundle
      */
     private function respondents(ReportScope $scope, string $family, bool $reveal, array $elements): array
     {
-        $width = $family === 'spak' ? 5 : 9;
+        $versions = array_values(array_unique(array_map(fn (object $element): int => (int) $element->version_id, $elements)));
+        $width = $elements === [] ? ($family === 'spak' ? 5 : 9) : count($elements);
         $recent = $this->charts->recent($scope, $reveal, null);
         $rows = [];
 
         foreach ($recent['rows'] as $row) {
-            $score = $row[$family] ?? ['scores' => [], 'total' => null];
+            $score = $row[$family] ?? ['scores' => [], 'by_position' => [], 'total' => null];
+            $cells = [];
+
+            if ($elements === []) {
+                $cells = array_pad(array_slice($score['scores'] ?? [], 0, $width), $width, null);
+            } else {
+                foreach ($elements as $element) {
+                    $cells[] = $score['by_position'][(int) $element->position] ?? null;
+                }
+            }
+
             $rows[] = [
                 'name' => $reveal ? ($row['name'] ?? 'tidak tersedia') : 'nama responden',
                 'date' => $row['date'],
@@ -405,7 +420,7 @@ final class PosterBundle
                 'phone' => $reveal ? ($row['phone'] ?? 'tidak tersedia') : '0000000000',
                 'unit' => $row['unit'],
                 'service' => $row['service'],
-                'scores' => $score['scores'],
+                'scores' => $cells,
                 'total' => $score['total'] ?? '—',
             ];
         }
@@ -413,7 +428,7 @@ final class PosterBundle
         return [
             'headers' => array_map(fn (int $number): string => 'U'.$number, range(1, $width)),
             'rows' => $rows,
-            'footer' => $this->respondentFooter($rows, $elements, $width),
+            'footer' => $this->respondentFooter($rows, $elements, $width, count($versions) > 1),
         ];
     }
 
@@ -422,7 +437,7 @@ final class PosterBundle
      * @param  list<object>  $elements
      * @return list<array{label: string, values: list<string>, total: string}>
      */
-    private function respondentFooter(array $rows, array $elements, int $width): array
+    private function respondentFooter(array $rows, array $elements, int $width, bool $mixedVersions = false): array
     {
         $weights = [];
 
@@ -468,8 +483,8 @@ final class PosterBundle
         return [
             ['label' => 'Σ (Jumlah)', 'values' => $jumlah, 'total' => array_sum($counts) > 0 ? number_format(array_sum($sums), 0, ',', '.') : '—'],
             ['label' => 'NRR (Rata-rata)', 'values' => $nrr, 'total' => $nrrTotal === null ? '—' : $this->footerNumber($nrrTotal)],
-            ['label' => 'NRR Terbilang', 'values' => $terbilang, 'total' => $weightedTotal === null ? '—' : $this->footerNumber($weightedTotal)],
-            ['label' => 'INDEKS', 'values' => $indeks, 'total' => $weightedTotal === null ? '—' : $this->footerNumber($weightedTotal * 25)],
+            ['label' => 'NRR Terbilang', 'values' => $terbilang, 'total' => $mixedVersions ? 'tidak digabung' : ($weightedTotal === null ? '—' : $this->footerNumber($weightedTotal))],
+            ['label' => 'INDEKS', 'values' => $indeks, 'total' => $mixedVersions ? 'tidak digabung' : ($weightedTotal === null ? '—' : $this->footerNumber($weightedTotal * 25))],
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Access;
 
+use App\Domain\Access\AuditScope;
 use App\Domain\Access\EffectiveAccess;
 use App\Http\Controllers\Controller;
 use App\Models\AccessAuditLog;
@@ -17,7 +18,6 @@ class AccessAuditController extends Controller
         $user = $request->user();
         abort_unless($user instanceof User && $access->allows($user, 'audits.view'), 403);
 
-        $ids = $access->territoryIds($user, 'audits.view');
         $size = (int) $request->query('ukuran', 15);
         $size = in_array($size, [15, 50, 100], true) ? $size : 15;
         $term = trim($request->string('q')->toString());
@@ -27,9 +27,7 @@ class AccessAuditController extends Controller
         }
 
         $logs = AccessAuditLog::query()
-            ->where(function ($query) use ($ids) {
-                $query->whereIn('territory_id', $ids)->orWhereNull('territory_id');
-            })
+            ->tap(fn ($query) => AuditScope::constrain($query, $access, $user))
             ->when($term !== '', function ($query) use ($term) {
                 $like = '%'.$term.'%';
                 $query->where(function ($inner) use ($like) {

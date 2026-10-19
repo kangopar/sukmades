@@ -3,6 +3,7 @@
 namespace App\Domain\ServiceStandard;
 
 use App\Domain\Access\EffectiveAccess;
+use App\Domain\Access\ReviewGate;
 use App\Domain\Content\RichTextSanitizer;
 use App\Domain\Master\OperationalAuditor;
 use App\Models\ReviewSubmission;
@@ -19,6 +20,7 @@ final class StandardWorkflow
         private readonly EffectiveAccess $access,
         private readonly RichTextSanitizer $sanitizer,
         private readonly OperationalAuditor $auditor,
+        private readonly ReviewGate $reviews,
     ) {}
 
     /**
@@ -128,7 +130,7 @@ final class StandardWorkflow
             ->latest('id')
             ->firstOrFail();
 
-        abort_unless($actor->can('review', $submission), 403);
+        $this->reviews->authorize($actor, $submission, $note);
 
         if ($decision === 'revision' && trim((string) $note) === '') {
             throw ValidationException::withMessages([

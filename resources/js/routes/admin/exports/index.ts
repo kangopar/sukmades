@@ -56,7 +56,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Access\ExportController::status
- * @see app/Http/Controllers/Access/ExportController.php:93
+ * @see app/Http/Controllers/Access/ExportController.php:97
  * @route '/admin/ekspor/{export}/status'
  */
 export const status = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -71,7 +71,7 @@ status.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ExportController::status
- * @see app/Http/Controllers/Access/ExportController.php:93
+ * @see app/Http/Controllers/Access/ExportController.php:97
  * @route '/admin/ekspor/{export}/status'
  */
 status.url = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ status.url = (args: { export: number | { id: number } } | [exportParam: number |
 
 /**
 * @see \App\Http\Controllers\Access\ExportController::status
- * @see app/Http/Controllers/Access/ExportController.php:93
+ * @see app/Http/Controllers/Access/ExportController.php:97
  * @route '/admin/ekspor/{export}/status'
  */
 status.get = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ status.get = (args: { export: number | { id: number } } | [exportParam: number |
 })
 /**
 * @see \App\Http\Controllers\Access\ExportController::status
- * @see app/Http/Controllers/Access/ExportController.php:93
+ * @see app/Http/Controllers/Access/ExportController.php:97
  * @route '/admin/ekspor/{export}/status'
  */
 status.head = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +123,7 @@ status.head = (args: { export: number | { id: number } } | [exportParam: number 
 
     /**
 * @see \App\Http\Controllers\Access\ExportController::status
- * @see app/Http/Controllers/Access/ExportController.php:93
+ * @see app/Http/Controllers/Access/ExportController.php:97
  * @route '/admin/ekspor/{export}/status'
  */
     const statusForm = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -133,7 +133,7 @@ status.head = (args: { export: number | { id: number } } | [exportParam: number 
 
             /**
 * @see \App\Http\Controllers\Access\ExportController::status
- * @see app/Http/Controllers/Access/ExportController.php:93
+ * @see app/Http/Controllers/Access/ExportController.php:97
  * @route '/admin/ekspor/{export}/status'
  */
         statusForm.get = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -142,7 +142,7 @@ status.head = (args: { export: number | { id: number } } | [exportParam: number 
         })
             /**
 * @see \App\Http\Controllers\Access\ExportController::status
- * @see app/Http/Controllers/Access/ExportController.php:93
+ * @see app/Http/Controllers/Access/ExportController.php:97
  * @route '/admin/ekspor/{export}/status'
  */
         statusForm.head = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -158,7 +158,7 @@ status.head = (args: { export: number | { id: number } } | [exportParam: number 
     status.form = statusForm
 /**
 * @see \App\Http\Controllers\Access\ExportController::download
- * @see app/Http/Controllers/Access/ExportController.php:106
+ * @see app/Http/Controllers/Access/ExportController.php:110
  * @route '/admin/ekspor/{export}'
  */
 export const download = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -173,7 +173,7 @@ download.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ExportController::download
- * @see app/Http/Controllers/Access/ExportController.php:106
+ * @see app/Http/Controllers/Access/ExportController.php:110
  * @route '/admin/ekspor/{export}'
  */
 download.url = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -206,7 +206,7 @@ download.url = (args: { export: number | { id: number } } | [exportParam: number
 
 /**
 * @see \App\Http\Controllers\Access\ExportController::download
- * @see app/Http/Controllers/Access/ExportController.php:106
+ * @see app/Http/Controllers/Access/ExportController.php:110
  * @route '/admin/ekspor/{export}'
  */
 download.get = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -215,7 +215,7 @@ download.get = (args: { export: number | { id: number } } | [exportParam: number
 })
 /**
 * @see \App\Http\Controllers\Access\ExportController::download
- * @see app/Http/Controllers/Access/ExportController.php:106
+ * @see app/Http/Controllers/Access/ExportController.php:110
  * @route '/admin/ekspor/{export}'
  */
 download.head = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -225,7 +225,7 @@ download.head = (args: { export: number | { id: number } } | [exportParam: numbe
 
     /**
 * @see \App\Http\Controllers\Access\ExportController::download
- * @see app/Http/Controllers/Access/ExportController.php:106
+ * @see app/Http/Controllers/Access/ExportController.php:110
  * @route '/admin/ekspor/{export}'
  */
     const downloadForm = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -235,7 +235,7 @@ download.head = (args: { export: number | { id: number } } | [exportParam: numbe
 
             /**
 * @see \App\Http\Controllers\Access\ExportController::download
- * @see app/Http/Controllers/Access/ExportController.php:106
+ * @see app/Http/Controllers/Access/ExportController.php:110
  * @route '/admin/ekspor/{export}'
  */
         downloadForm.get = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -244,7 +244,7 @@ download.head = (args: { export: number | { id: number } } | [exportParam: numbe
         })
             /**
 * @see \App\Http\Controllers\Access\ExportController::download
- * @see app/Http/Controllers/Access/ExportController.php:106
+ * @see app/Http/Controllers/Access/ExportController.php:110
  * @route '/admin/ekspor/{export}'
  */
         downloadForm.head = (args: { export: number | { id: number } } | [exportParam: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

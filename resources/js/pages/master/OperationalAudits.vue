@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import DataTable from '@/components/table/DataTable.vue';
-import TablePager from '@/components/table/TablePager.vue';
-import TableToolbar from '@/components/table/TableToolbar.vue';
-import type { TableColumn } from '@/components/table/types';
-import { useListQuery } from '@/composables/useListQuery';
+import AuditBoard from '@/components/audit/AuditBoard.vue';
+import type { FormOption } from '@/components/form/types';
 
-type Row = { id: string; action: string; created_at: string };
+type Row = {
+    id: string;
+    action: string;
+    permission: string;
+    module: string;
+    result: string;
+    actor: string;
+    territory: string;
+    correlation: string;
+    created_at: string;
+};
 type Pager = {
     data: Row[];
     current_page: number;
@@ -18,35 +24,31 @@ type Pager = {
     next_page_url: string | null;
 };
 
-defineProps<{ audits: Pager }>();
-const { search, pageSize, visit, queue } = useListQuery('/admin/audit-operasional');
-
-const columns: TableColumn[] = [
-    { id: 'created_at', header: 'Waktu' },
-    { id: 'action', header: 'Peristiwa' },
-];
+defineProps<{
+    audits: Pager;
+    filters: { q: string; actor: string; module: string; action: string; result: string; territory: string; from: string; until: string };
+    modules: FormOption[];
+    results: FormOption[];
+    actors: FormOption[];
+    units: FormOption[];
+    canExport: boolean;
+    loadError: string | null;
+}>();
 </script>
 
 <template>
-    <Head title="Audit operasional" />
-    <h1>Audit operasional</h1>
-    <TableToolbar
-        v-model:search="search"
-        v-model:page-size="pageSize"
-        search-label="Cari peristiwa"
-        @update:search="queue({ halaman: 1 })"
-        @update:page-size="visit({ halaman: 1 })"
-    />
-    <DataTable :columns="columns" :rows="audits.data" empty-label="Belum ada peristiwa operasional." />
-    <TablePager
-        mode="page"
-        :page="audits.current_page"
-        :page-count="audits.last_page"
-        :from="audits.from ?? 0"
-        :to="audits.to ?? 0"
-        :total="audits.total"
-        :has-prev="audits.prev_page_url !== null"
-        :has-next="audits.next_page_url !== null"
-        :links="audits"
+    <AuditBoard
+        title="Audit operasional"
+        endpoint="/admin/audit-operasional"
+        export-url="/admin/audit-operasional/ekspor"
+        detail-base="/admin/audit-operasional"
+        :rows="audits"
+        :filters="filters"
+        :modules="modules"
+        :results="results"
+        :actors="actors"
+        :units="units"
+        :can-export="canExport"
+        :load-error="loadError"
     />
 </template>

@@ -9,7 +9,7 @@ import { demoMayViewScores } from '@/data/analyticAccess';
 const AnalyticDashboard = defineAsyncComponent({
     loader: () => import('@/components/analytics/AnalyticDashboard.vue'),
     loadingComponent: AnalyticLoading,
-    delay: 200,
+    delay: 0,
     timeout: 30000,
 });
 

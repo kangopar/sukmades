@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Access\ReviewController::store
- * @see app/Http/Controllers/Access/ReviewController.php:16
+ * @see app/Http/Controllers/Access/ReviewController.php:17
  * @route '/admin/tinjauan'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReviewController::store
- * @see app/Http/Controllers/Access/ReviewController.php:16
+ * @see app/Http/Controllers/Access/ReviewController.php:17
  * @route '/admin/tinjauan'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Access\ReviewController::store
- * @see app/Http/Controllers/Access/ReviewController.php:16
+ * @see app/Http/Controllers/Access/ReviewController.php:17
  * @route '/admin/tinjauan'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Access\ReviewController::store
- * @see app/Http/Controllers/Access/ReviewController.php:16
+ * @see app/Http/Controllers/Access/ReviewController.php:17
  * @route '/admin/tinjauan'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Access\ReviewController::store
- * @see app/Http/Controllers/Access/ReviewController.php:16
+ * @see app/Http/Controllers/Access/ReviewController.php:17
  * @route '/admin/tinjauan'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Access\ReviewController::approve
- * @see app/Http/Controllers/Access/ReviewController.php:38
+ * @see app/Http/Controllers/Access/ReviewController.php:39
  * @route '/admin/tinjauan/{submission}/setujui'
  */
 export const approve = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -71,7 +71,7 @@ approve.definition = {
 
 /**
 * @see \App\Http\Controllers\Access\ReviewController::approve
- * @see app/Http/Controllers/Access/ReviewController.php:38
+ * @see app/Http/Controllers/Access/ReviewController.php:39
  * @route '/admin/tinjauan/{submission}/setujui'
  */
 approve.url = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ approve.url = (args: { submission: number | { id: number } } | [submission: numb
 
 /**
 * @see \App\Http\Controllers\Access\ReviewController::approve
- * @see app/Http/Controllers/Access/ReviewController.php:38
+ * @see app/Http/Controllers/Access/ReviewController.php:39
  * @route '/admin/tinjauan/{submission}/setujui'
  */
 approve.post = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -114,7 +114,7 @@ approve.post = (args: { submission: number | { id: number } } | [submission: num
 
     /**
 * @see \App\Http\Controllers\Access\ReviewController::approve
- * @see app/Http/Controllers/Access/ReviewController.php:38
+ * @see app/Http/Controllers/Access/ReviewController.php:39
  * @route '/admin/tinjauan/{submission}/setujui'
  */
     const approveForm = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -124,7 +124,7 @@ approve.post = (args: { submission: number | { id: number } } | [submission: num
 
             /**
 * @see \App\Http\Controllers\Access\ReviewController::approve
- * @see app/Http/Controllers/Access/ReviewController.php:38
+ * @see app/Http/Controllers/Access/ReviewController.php:39
  * @route '/admin/tinjauan/{submission}/setujui'
  */
         approveForm.post = (args: { submission: number | { id: number } } | [submission: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -289,8 +289,8 @@ about.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     about.form = aboutForm
 /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Public\PublicFaqController::__invoke
+ * @see app/Http/Controllers/Public/PublicFaqController.php:12
  * @route '/faq'
  */
 export const faq = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -304,8 +304,8 @@ faq.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Public\PublicFaqController::__invoke
+ * @see app/Http/Controllers/Public/PublicFaqController.php:12
  * @route '/faq'
  */
 faq.url = (options?: RouteQueryOptions) => {
@@ -313,8 +313,8 @@ faq.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Public\PublicFaqController::__invoke
+ * @see app/Http/Controllers/Public/PublicFaqController.php:12
  * @route '/faq'
  */
 faq.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -322,8 +322,8 @@ faq.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     method: 'get',
 })
 /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Public\PublicFaqController::__invoke
+ * @see app/Http/Controllers/Public/PublicFaqController.php:12
  * @route '/faq'
  */
 faq.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -332,8 +332,8 @@ faq.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
     /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Public\PublicFaqController::__invoke
+ * @see app/Http/Controllers/Public/PublicFaqController.php:12
  * @route '/faq'
  */
     const faqForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -342,8 +342,8 @@ faq.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     })
 
             /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Public\PublicFaqController::__invoke
+ * @see app/Http/Controllers/Public/PublicFaqController.php:12
  * @route '/faq'
  */
         faqForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -351,8 +351,8 @@ faq.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
             method: 'get',
         })
             /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
+* @see \App\Http\Controllers\Public\PublicFaqController::__invoke
+ * @see app/Http/Controllers/Public/PublicFaqController.php:12
  * @route '/faq'
  */
         faqForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

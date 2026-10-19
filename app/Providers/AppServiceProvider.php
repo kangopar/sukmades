@@ -13,12 +13,17 @@ use App\Domain\Identity\UnconfirmedPopulationProvider;
 use App\Domain\Reporting\ActiveProjection;
 use App\Domain\Reporting\OutboxDispatcher;
 use App\Domain\Reporting\QueueOutboxDispatcher;
+use App\Listeners\RecordAuthentication;
 use App\Models\AccessAssignment;
 use App\Models\ExportFile;
 use App\Models\InternalRespondent;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -56,6 +61,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(Login::class, [RecordAuthentication::class, 'login']);
+        Event::listen(Failed::class, [RecordAuthentication::class, 'failed']);
+        Event::listen(Logout::class, [RecordAuthentication::class, 'logout']);
+
         $this->configureDefaults();
         $this->configureRouteBindings();
     }

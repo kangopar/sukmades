@@ -3,6 +3,7 @@
 namespace App\Domain\Survey;
 
 use App\Domain\Access\EffectiveAccess;
+use App\Domain\Access\ReviewGate;
 use App\Domain\Instrument\InstrumentPackageCatalog;
 use App\Domain\Master\OperationalAuditor;
 use App\Models\InstrumentVersion;
@@ -23,6 +24,7 @@ final class ConfigurationWorkflow
         private readonly EffectiveAccess $access,
         private readonly SurveyPeriod $period,
         private readonly OperationalAuditor $auditor,
+        private readonly ReviewGate $reviews,
     ) {}
 
     public function save(User $actor, ?SurveyConfiguration $configuration, Territory $territory, array $fields, int $serviceId): SurveyConfiguration
@@ -134,7 +136,7 @@ final class ConfigurationWorkflow
             ->latest('id')
             ->firstOrFail();
 
-        abort_unless($actor->can('review', $submission), 403);
+        $this->reviews->authorize($actor, $submission, $note);
 
         if ($decision === 'revision' && trim((string) $note) === '') {
             throw ValidationException::withMessages([

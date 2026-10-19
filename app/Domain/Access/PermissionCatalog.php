@@ -5,8 +5,8 @@ namespace App\Domain\Access;
 final class PermissionCatalog
 {
     /**
-     * Izin yang ada di katalog tetapi tidak dipasang pada role produksi.
-     * D-014 dan pembatalan jawaban masih terbuka.
+     * Izin yang tidak dipasang pada role selain Super Admin.
+     * D-037 memasangnya pada Super Admin. D-014 tetap terbuka untuk role lain.
      *
      * @var list<string>
      */
@@ -62,6 +62,12 @@ final class PermissionCatalog
             'standards.submit' => 'Mengajukan review standar',
             'standards.review' => 'Meninjau standar',
             'standards.publish' => 'Menerbitkan standar',
+            'instruments.view' => 'Melihat instrumen',
+            'instruments.create' => 'Membuat draf instrumen',
+            'instruments.update' => 'Mengubah draf instrumen',
+            'instruments.review' => 'Meninjau instrumen',
+            'instruments.activate' => 'Mengaktifkan rilis instrumen',
+            'instruments.archive' => 'Mengarsipkan instrumen',
             'survey_configs.view' => 'Melihat konfigurasi survei',
             'survey_configs.create' => 'Membuat konfigurasi survei',
             'survey_configs.update' => 'Mengubah konfigurasi survei',
@@ -83,8 +89,21 @@ final class PermissionCatalog
             'report_publications.approve' => 'Menyetujui publikasi hasil',
             'report_publications.publish' => 'Menerbitkan hasil agregat',
             'followups.view' => 'Melihat tindak lanjut',
+            'followups.create' => 'Membuat tindak lanjut',
+            'followups.update' => 'Memperbarui tindak lanjut',
+            'followups.verify' => 'Memverifikasi tindak lanjut',
+            'followups.reopen' => 'Membuka kembali tindak lanjut',
             'followups.manage' => 'Mengelola tindak lanjut',
+            'feedback.view' => 'Melihat kritik, saran, dan alasan nilai rendah',
+            'feedback.triage' => 'Mentriase kritik, saran, dan alasan nilai rendah',
+            'feedback.assign' => 'Menugaskan petugas pada case masukan',
             'audits.view' => 'Melihat jejak audit',
+            'audits.export' => 'Mengekspor jejak audit',
+            'audits.global.view' => 'Melihat jejak audit tanpa wilayah',
+            'faqs.view' => 'Melihat FAQ',
+            'faqs.manage' => 'Mengelola draf FAQ',
+            'faqs.publish' => 'Menerbitkan dan mengarsipkan FAQ',
+            'analytics.view' => 'Melihat statistik kunjungan',
             'components.view' => 'Melihat katalog komponen operasional',
             'integrations.manage' => 'Mengelola integrasi sistem',
         ];

@@ -1,7 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import AnalyticChart from '@/components/analytics/AnalyticChart.vue';
+import AnalyticLoading from '@/components/analytics/AnalyticLoading.vue';
+
+const AnalyticChart = defineAsyncComponent({
+    loader: () => import('@/components/analytics/AnalyticChart.vue'),
+    loadingComponent: AnalyticLoading,
+    delay: 0,
+});
 import ChartCard from '@/components/analytics/ChartCard.vue';
 import {
     demographicOption,
@@ -124,7 +130,6 @@ function sliceRows(slices: SliceMetric[]) {
         nama: item.name,
         jumlah: formatCount(item.value),
         persen: formatDecimal(item.percent, 2),
-        indeks: formatDecimal(item.index ?? null, 2),
     }));
 }
 
@@ -133,16 +138,32 @@ const femaleSlice = computed(() => demographics.value?.sex.find((item) => item.n
 const maleGauge = computed(() => genderGaugeOption('Laki-laki', maleSlice.value?.percent ?? 0, maleSlice.value?.value ?? 0, theme.value.male, theme.value, animation.value));
 const femaleGauge = computed(() => genderGaugeOption('Perempuan', femaleSlice.value?.percent ?? 0, femaleSlice.value?.value ?? 0, theme.value.female, theme.value, animation.value));
 
+function cardVisible(id: string): boolean {
+    if (props.presentation !== 'tabs') {
+        return true;
+    }
+
+    if (id === 'distribusi') {
+        return lower.value === 'distribusi';
+    }
+
+    if (id === 'kelamin' || id === 'usia' || id === 'pendidikan' || id === 'pekerjaan') {
+        return lower.value === 'demografi';
+    }
+
+    return true;
+}
+
 function cardClass(id: string, span: string): string {
     if (props.presentation !== 'tabs') {
         return span;
     }
 
     const shown: Record<string, string> = {
-        volume: 'analytic-span-6 analytic-order-1',
-        tren: 'analytic-span-6 analytic-order-2',
-        target: 'analytic-span-8 analytic-order-3',
-        layanan: 'analytic-span-4 analytic-order-4',
+        volume: 'analytic-span-8 analytic-order-1',
+        layanan: 'analytic-span-4 analytic-order-2',
+        tren: 'analytic-span-8 analytic-order-3',
+        target: 'analytic-span-4 analytic-order-4',
         catatan: 'analytic-span-12 analytic-order-5',
         'nrr-spkp': 'analytic-span-6 analytic-order-6',
         'nrr-spak': 'analytic-span-6 analytic-order-7',
@@ -290,6 +311,7 @@ onUnmounted(() => {
 <template>
     <div class="analytic-grid">
         <ChartCard
+            v-if="cardVisible('volume')"
             :class="cardClass('volume', 'analytic-span-8')"
             title="Volume pengiriman"
             definition="Pengiriman valid per bulan atau pekan. Tiap pengiriman dihitung sekali. Tanggal kosong di dalam jendela yang sudah lewat bernilai nol."
@@ -307,6 +329,7 @@ onUnmounted(() => {
             <AnalyticChart :option="volumeOption(volumePoints, theme, animation)" />
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('layanan')"
             :class="cardClass('layanan', 'analytic-span-4')"
             title="Komposisi layanan"
             definition="Pengiriman valid per layanan. Lima terbesar, sisanya Lainnya. Bukan tingkat partisipasi."
@@ -318,6 +341,7 @@ onUnmounted(() => {
             <AnalyticChart :option="donutOption(charts.services, theme, animation)" />
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('tren')"
             :class="cardClass('tren', 'analytic-span-8')"
             title="Tren IPKP dan IPAK"
             definition="Dua seri konversi pada skala 25–100. Indeks tidak digabung. Celah tanpa jawaban tidak disambung."
@@ -335,6 +359,7 @@ onUnmounted(() => {
             <AnalyticChart :option="trendOption(trendPoints, theme, animation)" />
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('target')"
             :class="cardClass('target', 'analytic-span-4')"
             title="Target konfigurasi"
             :definition="targetDefinition"
@@ -352,6 +377,7 @@ onUnmounted(() => {
             <template v-if="charts.comparison.index_points !== null"> Selisih poin IPKP {{ formatDecimal(charts.comparison.index_points, 2) }}.</template>
         </p>
         <ChartCard
+            v-if="cardVisible('nrr-spkp')"
             :class="cardClass('nrr-spkp', 'analytic-span-6')"
             title="NRR unsur SPKP"
             definition="Sembilan unsur pada skala 1–4 bila datanya ada. Tidak Berlaku bukan nol. Indeks kosong bila ada unsur tanpa jawaban valid."
@@ -363,6 +389,7 @@ onUnmounted(() => {
             <AnalyticChart :option="elementOption(charts.elements.spkp, theme, animation, theme.ipkp)" />
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('nrr-spak')"
             :class="cardClass('nrr-spak', 'analytic-span-6')"
             title="NRR unsur SPAK"
             definition="Lima unsur SPAK terpisah dari IPKP."
@@ -377,6 +404,7 @@ onUnmounted(() => {
             <button v-for="tab in lowerTabs" :key="tab.id" type="button" :aria-pressed="lower === tab.id" @click="lower = tab.id">{{ tab.label }}</button>
         </div>
         <ChartCard
+            v-if="cardVisible('distribusi')"
             :class="cardClass('distribusi', 'analytic-span-6')"
             :title="distributionFamily === 'spkp' ? 'Distribusi jawaban SPKP' : 'Distribusi jawaban SPAK'"
             definition="Skor 1–4 per unsur. Tabel mengikuti NRR: unsur, NRR, dan indeks NRR kali 25."
@@ -394,7 +422,8 @@ onUnmounted(() => {
             <AnalyticChart :option="distributionOption(distributionElements, theme, animation)" />
         </ChartCard>
         <ChartCard
-            :class="presentation === 'tabs' ? 'analytic-collapsed' : 'analytic-span-6'"
+            v-if="presentation !== 'tabs'"
+            class="analytic-span-6"
             title="Desa/Kelurahan Terbaik"
             definition="Lima belas desa atau kelurahan dengan IPKP tertinggi pada filter. Bukan peringkat resmi. Basis kecil berarti kurang dari 5 pengiriman."
             :loading="lowerLoading"
@@ -408,6 +437,7 @@ onUnmounted(() => {
             <AnalyticChart v-if="units" :option="unitOption(units, theme, animation)" />
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('kelamin')"
             :class="cardClass('kelamin', 'analytic-span-6')"
             title="Komposisi jenis kelamin"
             :definition="demographics?.note ?? 'Memuat komposisi pengiriman.'"
@@ -415,7 +445,7 @@ onUnmounted(() => {
             :error="lowerError"
             :empty="!lowerLoading && (demographics?.sex.length ?? 0) === 0"
             caption="Tabel jenis kelamin"
-            :columns="[{ key: 'nama', label: 'Kategori' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }, { key: 'indeks', label: 'Indeks' }]"
+            :columns="[{ key: 'nama', label: 'Kategori' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }]"
             :rows="sliceRows(demographics?.sex ?? [])"
             @retry="loadLower"
         >
@@ -425,6 +455,7 @@ onUnmounted(() => {
             </div>
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('usia')"
             :class="cardClass('usia', 'analytic-span-6')"
             title="Komposisi usia"
             :definition="demographics?.note ?? 'Memuat komposisi pengiriman.'"
@@ -432,13 +463,14 @@ onUnmounted(() => {
             :error="lowerError"
             :empty="!lowerLoading && (demographics?.age.length ?? 0) === 0"
             caption="Tabel usia"
-            :columns="[{ key: 'nama', label: 'Kelompok' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }, { key: 'indeks', label: 'Indeks' }]"
+            :columns="[{ key: 'nama', label: 'Kelompok' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }]"
             :rows="sliceRows(demographics?.age ?? [])"
             @retry="loadLower"
         >
             <AnalyticChart v-if="demographics" :option="pieOption(demographics.age, theme, animation, 'Usia')" />
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('pendidikan')"
             :class="cardClass('pendidikan', 'analytic-span-6')"
             title="Komposisi pendidikan"
             definition="Snapshot pendidikan pada pengiriman. Sel kecil tidak dipublikasikan."
@@ -446,13 +478,14 @@ onUnmounted(() => {
             :error="lowerError"
             :empty="!lowerLoading && (demographics?.education.length ?? 0) === 0"
             caption="Tabel pendidikan"
-            :columns="[{ key: 'nama', label: 'Pendidikan' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }, { key: 'indeks', label: 'Indeks' }]"
+            :columns="[{ key: 'nama', label: 'Pendidikan' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }]"
             :rows="sliceRows(demographics?.education ?? [])"
             @retry="loadLower"
         >
             <AnalyticChart v-if="demographics" :option="demographicOption(demographics.education, theme, animation, 'Pengiriman')" />
         </ChartCard>
         <ChartCard
+            v-if="cardVisible('pekerjaan')"
             :class="cardClass('pekerjaan', 'analytic-span-6')"
             title="Komposisi pekerjaan"
             definition="Snapshot pekerjaan pada pengiriman. Bukan profil terkini."
@@ -460,7 +493,7 @@ onUnmounted(() => {
             :error="lowerError"
             :empty="!lowerLoading && (demographics?.occupation.length ?? 0) === 0"
             caption="Tabel pekerjaan"
-            :columns="[{ key: 'nama', label: 'Pekerjaan' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }, { key: 'indeks', label: 'Indeks' }]"
+            :columns="[{ key: 'nama', label: 'Pekerjaan' }, { key: 'jumlah', label: 'Pengiriman' }, { key: 'persen', label: 'Persen' }]"
             :rows="sliceRows(demographics?.occupation ?? [])"
             @retry="loadLower"
         >
@@ -484,7 +517,7 @@ onUnmounted(() => {
             <p v-else-if="placesError" class="analytic-state">Penelusuran gagal dimuat. <button type="button" class="analytic-btn-soft" @click="loadLower">Coba lagi</button></p>
             <p v-else-if="(places?.rows.length ?? 0) === 0" class="analytic-state">Belum ada data pada tingkat ini.</p>
             <template v-else>
-                <div v-show="!showPlaceTable" class="analytic-plot analytic-place-plot" :style="{ height: placeHeight }">
+                <div v-if="!showPlaceTable" class="analytic-plot analytic-place-plot" :style="{ height: placeHeight }">
                     <AnalyticChart :option="placeOption" />
                 </div>
                 <div v-show="showPlaceTable" class="analytic-table-wrap" tabindex="0">

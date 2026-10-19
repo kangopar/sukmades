@@ -61,7 +61,7 @@ final class IndicatorMatrixWorkbook
             'S' => 'Penerimaan Di Luar Ketentuan',
             'T' => 'Pungutan Liar',
             'U' => 'Percaloan',
-            'V' => 'IKM',
+            'V' => 'IPKP',
             'W' => 'Jumlah Responden',
         ];
 
@@ -190,6 +190,7 @@ final class IndicatorMatrixWorkbook
     {
         $sheet->setTitle('Penyamaan Indikator Survei');
         $sheet->setCellValue('A1', 'Kuesioner Offline');
+        $sheet->setCellValue('A2', 'Pemetaan 16 kolom template ke unsur SPKP dan SPAK. Bukan 16 pertanyaan baru. Kolom IPKP pada lembar Matriks mengisi slot yang template namai IKM, dan bukan gabungan dengan IPAK.');
         $sheet->setCellValue('B1', '16 Variabel');
         $sheet->setCellValue('A3', '#');
         $sheet->setCellValue('B3', 'Unsur');

@@ -1,6 +1,6 @@
 # Panduan UAT web SUKMADES — paket 17 Oktober 2026
 
-Ini daftar uji yang harus dijalankan setelah implementasi, bukan laporan bahwa pengujian sudah dilakukan. Status awal seluruh kasus: NOT RUN. Isi route aktual dari aplikasi; nama menu berikut adalah kontrak UI yang diminta. Gunakan DB UAT terisolasi, akun fiktif tiap role, serta profil peramban berbeda. Jangan menaruh sandi/NIK nyata pada dokumen atau screenshot.
+Ini daftar uji yang harus dijalankan setelah implementasi, bukan laporan bahwa pengujian sudah dilakukan. Hasil tahap 10A ada di `docs/pengujian-website.md`. Kasus yang belum dijalankan di sana tetap NOT RUN. Tahap 9F tidak menjalankan SA13. Tahap 9G tidak menjalankan SA11. Tahap 9H tidak menjalankan VIS01 sampai VIS04. Isi route aktual dari aplikasi; nama menu berikut adalah kontrak UI yang diminta. Gunakan DB UAT terisolasi, akun fiktif tiap role, serta profil peramban berbeda. Jangan menaruh sandi/NIK nyata pada dokumen atau screenshot.
 
 ## Persiapan
 
@@ -33,10 +33,21 @@ Ini daftar uji yang harus dijalankan setelah implementasi, bukan laporan bahwa p
 | SA04 | Masterdata/Kategori/Layanan/Standar: tambah/edit/arsip data UAT, review dan terbit | Semua operasi tersedia; histori yang sudah direferensikan tetap utuh |
 | SA05 | Survey > Instrumen: buat draft, unsur, pertanyaan, opsi, bobot, emote, preview | Data utuh; validasi skor/bobot/urutan bekerja; N/A bukan nol |
 | SA06 | Review/aktifkan instrumen; clone versi terpakai | Versi baru dapat dipakai konfigurasi baru; jawaban lama tidak berubah |
+| SA05A | Draf: simpan pertanyaan, gagalkan opsi di tengah, ulangi | Gagal di tengah tidak menyisakan opsi atau teks baru |
+| SA05B | Dua petugas mengubah atau mengaktifkan versi yang sama | Satu slot rilis; tidak ada dua rilis aktif |
+| SA05C | Pratinjau skor terendah dan pilihan tidak relevan | Alasan rendah muncul; tidak relevan tidak menjadi skor nol |
+| SA05D | Reviewer meninjau; Admin Desa hanya membaca | Reviewer tidak menyimpan pertanyaan; Admin Desa tidak meninjau |
+| SA05E | Arsip versi yang sudah dipakai, lalu buat konfigurasi baru | Jawaban lama tetap; konfigurasi baru memakai rilis aktif |
+| SA05F | Bandingkan skor laporan sebelum dan sesudah versi baru | Angka konfigurasi lama sama |
 | SA07 | Survey > Konfigurasi: buat, ubah yang sah, jeda/lanjut, arsip | Status halaman survei mengikuti; arsip tidak menghapus kontribusi lama |
 | SA08 | Lakukan self-approval melalui override | Berhasil dengan alasan, identitas aktor dan audit override |
 | SA09 | Kritik/Saran dan Alasan Rendah: filter, lihat sumber, kategori, tugaskan | Teks asli tidak berubah, semua scope termasuk konfigurasi belum tercapai terlihat |
 | SA10 | Tindak Lanjut: buat/tugaskan, progres, upload bukti, ajukan verifikasi, selesai/buka kembali | Seluruh alur tersimpan; bukti privat dan histori jelas |
+| SA10A | Buat tugas, tautkan case, lalu tugaskan PIC pada scope yang sama | PIC di luar scope ditolak; tugas tetap terbuka |
+| SA10B | Isi catatan progres dan unggah bukti pdf, jpg, png, atau webp | Berkas lain, nama berisi `..`, dan unduhan tanpa izin ditolak |
+| SA10C | Reviewer yang ditunjuk menyelesaikan tugas | Case terkait selesai; komentar, alasan, dan skor pengiriman tetap |
+| SA10D | Pelaksana menyelesaikan tugasnya sendiri; Super Admin mengulang dengan alasan | Non-Super Admin ditolak; override tercatat |
+| SA10E | Buka kembali dengan alasan, lalu ulangi perubahan status dengan versi lama | Case kembali ditautkan; permintaan versi lama ditolak dan status tidak tertimpa |
 | SA11 | FAQ: buat draft, preview, publish, urutkan, arsip | Publik hanya melihat published; homepage dan FAQ segera konsisten |
 | SA12 | Statistik Pengunjung: filter waktu/halaman/wilayah | Pageview dan sesi terpisah dari jumlah responden |
 | SA13 | Riwayat Akses/Audit: filter/detail/ekspor | Log global dan semua wilayah dapat ditelusuri, tidak memuat rahasia, tidak ada edit isi log |

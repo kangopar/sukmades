@@ -56,7 +56,7 @@ final class SubmissionDelta
      */
     private function addAnswer(array $totals, SurveyAnswer $answer): array
     {
-        if ($answer->option->is_not_applicable) {
+        if ($answer->option->is_not_applicable || $answer->normalized_score === null || $answer->normalized_score === '') {
             $totals['not_applicable_count'] = (int) $totals['not_applicable_count'] + 1;
 
             return $totals;

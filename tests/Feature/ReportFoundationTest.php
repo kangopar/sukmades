@@ -2,13 +2,24 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Access\AccessAuditor;
 use App\Domain\Access\EffectiveAccess;
+use App\Domain\Reporting\ActiveProjection;
 use App\Domain\Reporting\AggregateProjection;
 use App\Domain\Reporting\AggregationWorker;
+use App\Domain\Reporting\ChartSeries;
 use App\Domain\Reporting\ExportCleaner;
+use App\Domain\Reporting\IndicatorMatrixWorkbook;
 use App\Domain\Reporting\PosterBundle;
 use App\Domain\Reporting\ReportComposer;
+use App\Domain\Reporting\ReportFlight;
 use App\Domain\Reporting\ReportScope;
+use App\Domain\Reporting\ScoredAnswerRecount;
+use App\Domain\Reporting\ScoreMath;
+use App\Domain\Reporting\SubmissionDelta;
+use App\Domain\Reporting\SurveyReportPdf;
+use App\Jobs\BuildReportFile;
+use App\Jobs\WarmReportBoard;
 use App\Models\AccessAssignment;
 use App\Models\ExportFile;
 use App\Models\Instrument;
@@ -33,6 +44,8 @@ use App\Models\Territory;
 use App\Models\User;
 use Database\Seeders\AccessCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -102,10 +115,10 @@ class ReportFoundationTest extends TestCase
         $viewer = $this->assign($desa, 'pimpinan');
         $this->actingAs($viewer)->get('/admin/laporan?keluarga=spkp')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('report.elements.0.nrr', '2.6667')
-                ->where('report.simulation.conversion', '66.67')
-                ->where('report.valid_submissions', 1));
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page
+                ->where('papan.payload.report.elements.0.nrr', '2.6667')
+                ->where('papan.payload.report.simulation.conversion', '66.67')
+                ->where('papan.payload.report.valid_submissions', 1)));
 
         $this->actingAs($viewer)->postJson('/admin/laporan/cuplikan', [
             'territory_id' => $desa->id,
@@ -344,17 +357,24 @@ class ReportFoundationTest extends TestCase
         $this->cursor();
         $leader = $this->assign($kecamatan, 'pimpinan');
         $page = $this->actingAs($leader)->get('/admin/laporan?keluarga=spkp&dari=2026-10-01&sampai=2026-10-14');
-        $page->assertOk()->assertInertia(fn (Assert $inertia) => $inertia
-            ->where('report.deduped_submissions', 2)
-            ->where('report.valid_submissions', 2)
-            ->where('report.unique_respondents', 2)
-            ->where('charts.deduped_submissions', 2)
-            ->where('charts.target_aggregate.unique', 2)
-            ->where('charts.target_aggregate.target', 1)
-            ->where('charts.elements.spkp.0.na', 1)
-            ->where('can_snapshot', false)
-            ->where('can_export', true));
-        $encoded = (string) json_encode($page->original->getData()['page']['props']['charts']);
+        $charts = null;
+        $page->assertOk()->assertInertia(function (Assert $inertia) use (&$charts) {
+            $inertia
+                ->where('can_snapshot', false)
+                ->where('can_export', true)
+                ->reloadOnly('papan', function (Assert $inertia) use (&$charts): void {
+                    $inertia
+                        ->where('papan.payload.report.deduped_submissions', 2)
+                        ->where('papan.payload.report.valid_submissions', 2)
+                        ->where('papan.payload.report.unique_respondents', 2)
+                        ->where('papan.payload.charts.deduped_submissions', 2)
+                        ->where('papan.payload.charts.target_aggregate.unique', 2)
+                        ->where('papan.payload.charts.target_aggregate.target', 1)
+                        ->where('papan.payload.charts.elements.spkp.0.na', 1);
+                    $charts = $inertia->toArray()['props']['papan']['payload']['charts'];
+                });
+        });
+        $encoded = (string) json_encode($charts);
         $this->assertStringNotContainsString('respondent_id', $encoded);
         $this->assertStringNotContainsString('lookup_key', $encoded);
 
@@ -364,11 +384,17 @@ class ReportFoundationTest extends TestCase
 
         $people = $this->actingAs($leader)->getJson('/admin/laporan/bagian?bagian=demografi&keluarga=spkp&dari=2026-10-01&sampai=2026-10-14');
         $people->assertOk();
-        $this->assertStringContainsString('snapshot', (string) $people->json('demographics.note'));
+        $this->assertStringContainsString('pengiriman', (string) $people->json('demographics.note'));
+        $this->assertArrayNotHasKey('index', $people->json('demographics.sex.0') ?? []);
 
         $dashboard = $this->actingAs($leader)->get('/admin');
         $dashboard->assertOk();
-        $token = $dashboard->original->getData()['page']['props']['charts']['context_token'] ?? null;
+        $token = null;
+        $dashboard->assertInertia(function (Assert $inertia) use (&$token): void {
+            $inertia->reloadOnly('papan', function (Assert $inertia) use (&$token): void {
+                $token = $inertia->toArray()['props']['papan']['payload']['charts']['context_token'] ?? null;
+            });
+        });
         $this->actingAs($leader)->getJson('/admin/laporan/bagian?bagian=unit')
             ->assertOk()
             ->assertJsonPath('context_token', $token);
@@ -378,22 +404,24 @@ class ReportFoundationTest extends TestCase
         $this->assertArrayNotHasKey('respondent_id', $rows->json('rows.data.0'));
         $this->assertSame(2, $rows->json('rows.total'));
 
-        $this->actingAs($leader)->getJson('/admin/laporan?keluarga=spkp&arsip=arsip&dari=2026-10-01&sampai=2026-10-14')
+        $this->actingAs($leader)->get('/admin/laporan?keluarga=spkp&arsip=arsip&dari=2026-10-01&sampai=2026-10-14')
             ->assertOk()
-            ->assertInertia(fn (Assert $inertia) => $inertia->where('report.valid_submissions', 0));
+            ->assertInertia(fn (Assert $inertia) => $inertia->reloadOnly('papan', fn (Assert $inertia) => $inertia->where('papan.payload.report.valid_submissions', 0)));
 
         $villageAdmin = $this->assign($desaA, 'admin_desa');
         $this->actingAs($villageAdmin)->get('/admin')->assertOk()->assertInertia(fn (Assert $inertia) => $inertia
-            ->where('can_view_reports', false)
-            ->where('families.0.family', 'skm')
-            ->where('deduped_submissions', 2));
-        $this->actingAs($villageAdmin)->get('/admin/laporan')->assertForbidden();
-        $this->actingAs($villageAdmin)->getJson('/admin/laporan/baris')->assertForbidden();
+            ->where('can_view_reports', true)
+            ->missing('papan')
+            ->reloadOnly('papan', fn (Assert $inertia) => $inertia
+                ->where('papan.payload.families.0.family', 'skm')
+                ->where('papan.payload.deduped_submissions', 2)));
+        $this->actingAs($villageAdmin)->get('/admin/laporan')->assertOk();
+        $this->actingAs($villageAdmin)->getJson('/admin/laporan/baris')->assertOk();
         $this->actingAs($villageAdmin)->postJson('/admin/ekspor', [
             'territory_id' => $desaA->id,
             'kind' => 'aggregate',
             'keluarga' => 'spkp',
-        ])->assertForbidden();
+        ])->assertStatus(202);
 
         $otherDistrict = $this->territory('kecamatan', 'KEC-LUAR', 'Kecamatan Luar');
         $outsider = $this->assign($otherDistrict, 'pimpinan');
@@ -404,7 +432,7 @@ class ReportFoundationTest extends TestCase
             'territory_id' => $kecamatan->id,
             'kind' => 'aggregate',
             'keluarga' => 'spkp',
-        ])->assertForbidden();
+        ])->assertStatus(202);
     }
 
     public function test_pdf_and_indicator_matrix_keep_unmet_configurations_out(): void
@@ -427,6 +455,16 @@ class ReportFoundationTest extends TestCase
 
         $this->actingAs($reviewer)->get('/admin/laporan/pdf')->assertForbidden();
         $this->actingAs($reviewer)->get('/admin/laporan/excel')->assertForbidden();
+        Role::findByName('admin_desa', 'web')->revokePermissionTo('reports.export');
+        $viewOnly = $this->assign($desa, 'admin_desa');
+        $this->actingAs($viewOnly)->get('/admin/laporan')->assertOk()->assertInertia(fn ($page) => $page->where('can_export', false));
+        $this->actingAs($viewOnly)->get('/admin/laporan/pdf')->assertForbidden();
+        $this->actingAs($viewOnly)->get('/admin/laporan/excel')->assertForbidden();
+        $this->actingAs($viewOnly)->postJson('/admin/ekspor', [
+            'territory_id' => $desa->id,
+            'kind' => 'aggregate',
+            'keluarga' => 'spkp',
+        ])->assertForbidden();
 
         $pdf = $this->actingAs($leader)->get('/admin/laporan/pdf?keluarga=spkp');
         $pdf->assertOk();
@@ -506,7 +544,7 @@ class ReportFoundationTest extends TestCase
         $people = $poster->forPdf(ReportScope::make($ids, 'spkp', districtId: $kecamatan->id, unitId: $desa->id, serviceId: $service->id, configurationId: $config->id), 'spkp', 'responden', false);
         $this->assertSame([], $people['places']);
         $this->assertSame('Responden', $people['title']);
-        $this->assertSame(['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9'], $people['respondents']['headers']);
+        $this->assertSame(['U1'], $people['respondents']['headers']);
         $this->assertSame(
             ['Σ (Jumlah)', 'NRR (Rata-rata)', 'NRR Terbilang', 'INDEKS'],
             array_column($people['respondents']['footer'], 'label'),
@@ -514,8 +552,427 @@ class ReportFoundationTest extends TestCase
         $this->assertCount(1, $people['respondents']['rows']);
         $this->assertSame('nama responden', $people['respondents']['rows'][0]['name']);
         $this->assertSame('0000000000', $people['respondents']['rows'][0]['phone']);
+        $scope = ReportScope::make($ids, 'spkp', districtId: $kecamatan->id, unitId: $desa->id, serviceId: $service->id, configurationId: $config->id);
+        $opened = $poster->forPdf($scope, 'spkp', 'responden', true);
+        $this->assertNotSame('nama responden', $opened['respondents']['rows'][0]['name']);
+        $cached = $poster->forPdf($scope, 'spkp', 'responden', false);
+        $this->assertSame('nama responden', $cached['respondents']['rows'][0]['name']);
+        $this->assertSame('0000000000', $cached['respondents']['rows'][0]['phone']);
         $this->assertSame('Desa Uji', $people['respondents']['rows'][0]['unit']);
         $this->assertSame('Layanan Uji', $people['respondents']['rows'][0]['service']);
+    }
+
+    public function test_family_indexes_stay_separate_from_distribution_and_target_cache(): void
+    {
+        $desa = $this->territory('desa', 'DESA-KELUARGA', 'Desa Keluarga');
+        $service = $this->service($desa, 'Layanan Keluarga');
+        $spkp = $this->version('spkp', '1.0000', 'Unsur SPKP');
+        $spak = $this->version('spak', '1.0000', 'Unsur SPAK');
+        $heavy = InstrumentElement::query()->create([
+            'instrument_version_id' => $spkp->id,
+            'position' => 2,
+            'label' => 'Unsur berat',
+            'weight' => '0.7500',
+        ]);
+        $spkp->elements()->where('position', 1)->update(['weight' => '0.2500']);
+        $package = $this->package($spkp, $spak);
+        $config = $this->configuration($desa, $spkp, 'CFG-KELUARGA', $package);
+        $person = $this->respondent();
+        $submission = $this->submission($config, $service, $person, '2026-10-07 02:00:00', 'counted');
+        $submission->update(['answer_score_sum' => '29.0000', 'scored_answer_count' => 14]);
+        $light = $spkp->elements()->where('position', 1)->firstOrFail();
+        $this->summary($config, $service, $light, '2026-10-07', '1.0000', 1, 1, 0, 0, 1, 0);
+        $this->summary($config, $service, $heavy, '2026-10-07', '4.0000', 1, 0, 0, 1, 1, 0);
+        $this->summary($config, $service, $spak->elements()->firstOrFail(), '2026-10-07', '4.0000', 1, 0, 0, 1, 1, 0);
+        $this->cursor();
+        config(['survey.aggregate_cache' => true]);
+
+        $spkpReport = app(ReportComposer::class)->compose(ReportScope::make([$desa->id], 'spkp'));
+        $spakReport = app(ReportComposer::class)->compose(ReportScope::make([$desa->id], 'spak'));
+        $this->assertSame('81.25', $spkpReport['simulation']['conversion']);
+        $this->assertSame('100.00', $spakReport['simulation']['conversion']);
+        $this->assertNotSame('51.79', $spkpReport['simulation']['conversion']);
+        $this->assertSame('tidak_tersedia', $spkpReport['simulation']['quality']);
+        $this->assertSame(ScoreMath::COPIED_PREDICATE, 'salinan-interval-belum-diverifikasi');
+
+        $charts = app(ChartSeries::class)->composition(ReportScope::make([$desa->id], 'spkp'), [$config->id]);
+        $this->assertSame('pengiriman', $charts['denominator']);
+        $this->assertArrayNotHasKey('index', $charts['sex'][0]);
+
+        $config->update(['target_unique' => 10]);
+        $after = app(ReportComposer::class)->compose(ReportScope::make([$desa->id], 'spkp'));
+        $this->assertSame(0, $after['valid_submissions']);
+
+        $option = InstrumentOption::query()->create([
+            'instrument_question_id' => $this->question($light, 9, 1)->id,
+            'position' => 2,
+            'label' => 'Tidak berlaku',
+            'icon_key' => 'ri-emotion-normal-line',
+            'normalized_score' => 0,
+            'is_not_applicable' => true,
+        ]);
+        $blank = SurveyAnswer::query()->create([
+            'survey_submission_id' => $submission->id,
+            'instrument_question_id' => $option->instrument_question_id,
+            'instrument_option_id' => $option->id,
+            'normalized_score' => 0,
+        ]);
+        $blank->setRelation('option', $option);
+        $blank->setRelation('question', $option->question()->with('options')->first());
+        $delta = app(SubmissionDelta::class);
+        $totals = (new \ReflectionClass($delta))->getMethod('addAnswer');
+        $totals->setAccessible(true);
+        $counted = $totals->invoke($delta, AggregateProjection::zero(), $blank);
+        $this->assertSame(0, $counted['valid_answer_count']);
+        $this->assertSame(1, $counted['not_applicable_count']);
+
+        $submission->update(['answer_score_sum' => '5.0000', 'scored_answer_count' => 2]);
+        $result = app(ScoredAnswerRecount::class)->apply(0, 10);
+        $this->assertGreaterThan(0, $result['updated']);
+        $fresh = $submission->fresh();
+        $this->assertSame(0, (int) $fresh->scored_answer_count);
+    }
+
+    public function test_board_shell_stays_separate_from_the_heavy_payload(): void
+    {
+        $kabupaten = $this->territory('kabupaten', 'KAB-9B2', 'Kabupaten Uji');
+        $kecamatan = $this->territory('kecamatan', 'KEC-9B2', 'Kecamatan Uji', $kabupaten);
+        $desa = $this->territory('desa', 'DESA-9B2', 'Desa Uji', $kecamatan);
+        $lain = $this->territory('desa', 'DESA-9B2-LAIN', 'Desa Lain', $kecamatan);
+        $service = $this->service($desa, 'Layanan Uji');
+        $version = $this->version('spkp', '1.0000', 'Unsur Uji');
+        $config = $this->configuration($desa, $version, 'CFG-9B2');
+        $config->update(['target_unique' => 1]);
+        $submission = $this->submission($config, $service, $this->respondent(), '2026-10-07 02:00:00', 'counted');
+        $submission->update(['answer_coverage' => 'complete']);
+        $this->cursor();
+        $leader = $this->assign($kecamatan, 'pimpinan');
+
+        $started = microtime(true);
+        $shell = $this->actingAs($leader)->get('/admin');
+        $elapsed = microtime(true) - $started;
+        $shell->assertOk()->assertInertia(fn (Assert $page) => $page->missing('papan')->has('counts'));
+        $this->assertLessThan(1.5, $elapsed);
+
+        $direct = app(ReportComposer::class)->compose(ReportScope::make([$kecamatan->id, $desa->id, $lain->id], 'spkp'));
+        $shell->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page
+            ->where('papan.state', 'siap')
+            ->where('papan.payload.families.1.valid_submissions', $direct['valid_submissions'])));
+
+        Storage::fake('exports');
+        $before = memory_get_usage(true);
+        $queued = $this->actingAs($leader)->postJson('/admin/laporan/berkas?jenis=pdf&keluarga=spkp');
+        $queued->assertStatus(202);
+        $export = ExportFile::query()->findOrFail($queued->json('id'));
+        $this->assertSame('completed', $export->status);
+        $this->assertLessThan(32 * 1024 * 1024, memory_get_peak_usage(true) - $before);
+        $hash = sha1((string) Storage::disk('exports')->get($export->storage_path));
+        (new BuildReportFile($export->id))->handle(
+            app(EffectiveAccess::class),
+            app(AccessAuditor::class),
+            app(PosterBundle::class),
+            app(SurveyReportPdf::class),
+            app(IndicatorMatrixWorkbook::class),
+        );
+        $this->assertSame($hash, sha1((string) Storage::disk('exports')->get($export->fresh()->storage_path)));
+        $this->assertSame(1, collect(Storage::disk('exports')->files())->filter(fn (string $path): bool => str_contains($path, (string) $export->id))->count());
+
+        config(['survey.aggregate_cache' => true]);
+        Bus::fake();
+        $this->actingAs($leader)->get('/admin/laporan?keluarga=spkp')
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page->where('papan.state', 'menunggu')));
+        $this->actingAs($leader)->get('/admin/laporan?keluarga=spkp')
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page->where('papan.state', 'menunggu')));
+        Bus::assertDispatchedTimes(WarmReportBoard::class, 1);
+
+        $plan = DB::select('EXPLAIN SELECT COUNT(*) AS aggregate FROM survey_submissions FORCE INDEX (submissions_configuration_state_time_respondent_index) WHERE survey_configuration_id = ?', [$config->id]);
+        $this->assertNotEmpty($plan);
+        $this->assertSame('submissions_configuration_state_time_respondent_index', $plan[0]->key ?? null);
+
+        $hidden = $this->actingAs($leader)->getJson('/admin/laporan/saringan?tingkat=unit&q='.urlencode('Desa Lain'));
+        $hidden->assertOk();
+        $names = collect($hidden->json('baris'))->pluck('name');
+        $this->assertTrue($names->contains('Desa Lain'));
+        $outsider = $this->assign($desa, 'admin_desa');
+        $narrow = $this->actingAs($outsider)->getJson('/admin/laporan/saringan?tingkat=unit&q='.urlencode('Desa Lain'));
+        $narrow->assertOk();
+        $this->assertFalse(collect($narrow->json('baris'))->pluck('name')->contains('Desa Lain'));
+
+        AccessAssignment::query()->where('user_id', $leader->id)->update(['is_active' => false]);
+        app(EffectiveAccess::class)->forgetCache();
+        $this->actingAs($leader)->get('/admin/laporan/berkas/'.$export->id.'/unduh')->assertForbidden();
+    }
+
+    public function test_board_flight_keeps_finished_numbers_and_an_owned_lease(): void
+    {
+        config(['survey.aggregate_cache' => true]);
+        Cache::flush();
+        Bus::fake();
+        $scope = ReportScope::make([], 'spkp');
+        $flight = app(ReportFlight::class);
+        $key = (new \ReflectionMethod(ReportFlight::class, 'key'))->invoke($flight, $scope, 'dasbor');
+        $this->assertIsString($key);
+
+        $first = $flight->recall($scope, 'dasbor', 1, 'reports.view');
+        $this->assertSame('menunggu', $first['state']);
+        $this->assertNull($first['payload']);
+        $second = $flight->recall($scope, 'dasbor', 1, 'reports.view');
+        $this->assertSame('menunggu', $second['state']);
+        Bus::assertDispatchedTimes(WarmReportBoard::class, 1);
+        Bus::assertDispatched(WarmReportBoard::class, fn (WarmReportBoard $job): bool => $job->queue === 'reports' && $job->owner !== '' && $job->generationKnown);
+
+        $owner = Cache::get($key.'.lease');
+        $this->assertIsString($owner);
+        $flight->fail($key, 'pemilik-lama', 'Penyusunan angka belum selesai. Coba lagi.');
+        $this->assertSame($owner, Cache::get($key.'.lease'));
+        $this->assertSame('menunggu', Cache::get($key)['state'] ?? null);
+
+        Cache::put($key, [
+            'state' => 'siap',
+            'label' => 'Angka untuk filter ini.',
+            'payload' => [
+                'families' => [],
+                'deduped_submissions' => 0,
+                'charts' => ['volume' => []],
+                'recent' => [],
+            ],
+            'stamp' => 'stempel',
+            'cutoff_event_id' => 5,
+            'disusun_pada' => '19-10-2026 09:00',
+            'message' => null,
+        ], 300);
+        Cache::forget($key.'.lease');
+        Bus::fake();
+        $aged = $flight->recall($scope, 'dasbor', 1, 'reports.view');
+        $this->assertSame('usang', $aged['state']);
+        $this->assertSame(0, $aged['payload']['deduped_submissions']);
+        $this->assertStringContainsString('19-10-2026 09:00', $aged['label']);
+        $again = $flight->recall($scope, 'dasbor', 1, 'reports.view');
+        $this->assertSame('usang', $again['state']);
+        $this->assertSame(0, $again['payload']['deduped_submissions']);
+        Bus::assertDispatchedTimes(WarmReportBoard::class, 1);
+
+        $held = Cache::get($key.'.lease');
+        $this->assertIsString($held);
+        $flight->fail($key, $held, 'Penyusunan angka belum selesai. Coba lagi.');
+        $this->assertNull(Cache::get($key.'.lease'));
+        $this->assertSame('gagal', Cache::get($key)['state'] ?? null);
+        Bus::fake();
+        $retried = $flight->recall($scope, 'dasbor', 1, 'reports.view', true);
+        $this->assertContains($retried['state'], ['menunggu', 'usang']);
+        $flight->recall($scope, 'dasbor', 1, 'reports.view', true);
+        Bus::assertDispatchedTimes(WarmReportBoard::class, 1);
+
+        $current = Cache::get($key.'.lease');
+        $this->assertIsString($current);
+        $flight->warm($key, $scope, 'dasbor', 'bukan-pemilik');
+        $this->assertSame($current, Cache::get($key.'.lease'));
+    }
+
+    public function test_board_warm_publishes_one_snapshot_and_keeps_it_after_later_events(): void
+    {
+        config(['survey.aggregate_cache' => true]);
+        Cache::flush();
+        $kabupaten = $this->territory('kabupaten', 'KAB-R11', 'Kabupaten Uji');
+        $kecamatan = $this->territory('kecamatan', 'KEC-R11', 'Kecamatan Uji', $kabupaten);
+        $desa = $this->territory('desa', 'DESA-R11', 'Desa Uji', $kecamatan);
+        $service = $this->service($desa, 'Layanan Uji');
+        $version = $this->version('spkp', '1.0000', 'Unsur Uji');
+        $config = $this->configuration($desa, $version, 'CFG-R11');
+        $config->update(['target_unique' => 1]);
+        $submission = $this->submission($config, $service, $this->respondent(), '2026-10-07 02:00:00', 'counted');
+        $submission->update(['answer_coverage' => 'complete']);
+        $this->cursor();
+        $scope = ReportScope::make([$kecamatan->id, $desa->id], 'spkp');
+        $flight = app(ReportFlight::class);
+        $key = (new \ReflectionMethod(ReportFlight::class, 'key'))->invoke($flight, $scope, 'dasbor');
+        $owner = 'pemilik-uji';
+        Cache::put($key.'.lease', $owner, 210);
+        $seen = ['valid' => null, 'cutoff' => null, 'level' => 0];
+        config(['survey.board_after_compose' => function (array $reports, int $cutoff) use (&$seen): void {
+            $seen = [
+                'valid' => $reports['spkp']['valid_submissions'],
+                'cutoff' => $cutoff,
+                'level' => DB::transactionLevel(),
+            ];
+            SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->update(['high_water_event_id' => 50]);
+        }]);
+
+        try {
+            $flight->warm($key, $scope, 'dasbor', $owner, true, app(ActiveProjection::class)->id());
+        } finally {
+            config(['survey.board_after_compose' => null]);
+        }
+
+        $stored = Cache::get($key);
+        $this->assertIsArray($stored);
+        $this->assertSame('siap', $stored['state']);
+        $this->assertSame('repeatable-read', $stored['strategy']);
+        $this->assertSame(1, $seen['valid']);
+        $this->assertSame(1, $stored['cutoff_event_id']);
+        $this->assertSame($seen['cutoff'], $stored['cutoff_event_id']);
+        $this->assertGreaterThan(0, $seen['level']);
+        $this->assertSame(1, $stored['payload']['families'][1]['valid_submissions']);
+        $this->assertSame(1, $stored['payload']['charts']['deduped_submissions']);
+        $this->assertCount(1, $stored['payload']['recent']['rows']);
+        $this->assertSame($submission->id, $stored['payload']['recent']['rows'][0]['submission_id']);
+        $this->assertNull($stored['payload']['recent']['rows'][0]['name']);
+        $this->assertNull(Cache::get($key.'.lease'));
+        $this->assertSame(50, (int) SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->value('high_water_event_id'));
+
+        $extra = $this->submission($config, $service, $this->respondent(), '2026-10-08 02:00:00', 'counted');
+        $extra->update(['answer_coverage' => 'complete']);
+        $shown = app(ChartSeries::class)->presentRecent($stored['payload']['recent'], $scope, true);
+        $this->assertCount(1, $shown['rows']);
+        $this->assertArrayNotHasKey('submission_id', $shown['rows'][0]);
+        $this->assertSame($stored['payload']['recent']['rows'][0]['spkp'], $shown['rows'][0]['spkp']);
+        $later = app(ReportComposer::class)->composeFrozen($scope, ['spkp']);
+        $this->assertSame(2, $later['spkp']['valid_submissions']);
+        $this->assertSame(1, Cache::get($key)['payload']['families'][1]['valid_submissions']);
+    }
+
+    public function test_board_warm_does_not_publish_a_different_generation(): void
+    {
+        config(['survey.aggregate_cache' => true]);
+        Cache::flush();
+        $scope = ReportScope::make([], 'spkp');
+        $flight = app(ReportFlight::class);
+        $key = (new \ReflectionMethod(ReportFlight::class, 'key'))->invoke($flight, $scope, 'dasbor');
+        $owner = 'pemilik-generasi';
+        Cache::put($key.'.lease', $owner, 210);
+        Cache::put($key, ['state' => 'menunggu', 'payload' => null], 210);
+
+        $flight->warm($key, $scope, 'dasbor', $owner, true, 999999);
+
+        $this->assertSame('menunggu', Cache::get($key)['state'] ?? null);
+        $this->assertNull(Cache::get($key.'.lease'));
+    }
+
+    public function test_board_warm_keeps_a_real_zero_when_the_target_is_not_met(): void
+    {
+        config(['survey.aggregate_cache' => true]);
+        Cache::flush();
+        $kabupaten = $this->territory('kabupaten', 'KAB-R11B', 'Kabupaten Kosong');
+        $kecamatan = $this->territory('kecamatan', 'KEC-R11B', 'Kecamatan Kosong', $kabupaten);
+        $desa = $this->territory('desa', 'DESA-R11B', 'Desa Kosong', $kecamatan);
+        $service = $this->service($desa, 'Layanan Kosong');
+        $version = $this->version('spkp', '1.0000', 'Unsur Kosong');
+        $config = $this->configuration($desa, $version, 'CFG-R11B');
+        $config->update(['target_unique' => 5]);
+        $submission = $this->submission($config, $service, $this->respondent(), '2026-10-07 02:00:00', 'counted');
+        $submission->update(['answer_coverage' => 'complete']);
+        $this->cursor();
+        $scope = ReportScope::make([$desa->id], 'spkp');
+        $flight = app(ReportFlight::class);
+        $key = (new \ReflectionMethod(ReportFlight::class, 'key'))->invoke($flight, $scope, 'dasbor');
+        Cache::put($key.'.lease', 'pemilik-kosong', 210);
+
+        $flight->warm($key, $scope, 'dasbor', 'pemilik-kosong', true, null);
+
+        $stored = Cache::get($key);
+        $this->assertSame('siap', $stored['state']);
+        $this->assertSame(0, $stored['payload']['families'][1]['valid_submissions']);
+        $this->assertSame(0, $stored['payload']['deduped_submissions']);
+    }
+
+    public function test_village_filter_job_keeps_its_district_when_the_saved_scope_is_narrow(): void
+    {
+        config(['survey.aggregate_cache' => true]);
+        Cache::flush();
+        $kabupaten = $this->territory('kabupaten', 'KAB-R11D', 'Kabupaten Filter');
+        $kecamatan = $this->territory('kecamatan', 'KEC-R11D', 'Kecamatan Filter', $kabupaten);
+        $desa = $this->territory('desa', 'DESA-R11D', 'Desa Filter', $kecamatan);
+        $service = $this->service($desa, 'Layanan Filter');
+        $version = $this->version('spkp', '1.0000', 'Unsur Filter');
+        $config = $this->configuration($desa, $version, 'CFG-R11D');
+        $config->update(['target_unique' => 1]);
+        $submission = $this->submission($config, $service, $this->respondent(), '2026-10-07 02:00:00', 'counted');
+        $submission->update(['answer_coverage' => 'complete']);
+        $this->cursor();
+        $user = $this->assign($kabupaten, 'pimpinan');
+        $scope = ReportScope::make([$kecamatan->id, $desa->id], 'spkp', districtId: $kecamatan->id, unitId: $desa->id);
+        $flight = app(ReportFlight::class);
+        $key = (new \ReflectionMethod(ReportFlight::class, 'key'))->invoke($flight, $scope, 'laporan');
+        $owner = 'pemilik-filter-desa';
+        Cache::put($key.'.lease', $owner, 210);
+        Cache::put($key, ['state' => 'menunggu', 'payload' => null], 210);
+        $this->assertSame([$desa->id], $scope->territoryIds);
+
+        $job = new WarmReportBoard($key, $scope->territoryIds, $scope->filters(), 'laporan', $user->id, 'reports.view', $owner, true, app(ActiveProjection::class)->id());
+        $job->handle($flight, app(EffectiveAccess::class));
+
+        $stored = Cache::get($key);
+        $this->assertSame('siap', $stored['state'] ?? null);
+        $this->assertSame(1, $stored['payload']['report']['valid_submissions'] ?? null);
+    }
+
+    public function test_revoked_access_and_a_failed_job_do_not_publish_numbers(): void
+    {
+        config(['survey.aggregate_cache' => true]);
+        Cache::flush();
+        $this->seed(AccessCatalogSeeder::class);
+        $kabupaten = $this->territory('kabupaten', 'KAB-R11C', 'Kabupaten Izin');
+        $desa = $this->territory('desa', 'DESA-R11C', 'Desa Izin', $kabupaten);
+        $user = $this->assign($desa, 'admin_desa');
+        $scope = ReportScope::make([$desa->id], 'spkp');
+        $flight = app(ReportFlight::class);
+        $key = (new \ReflectionMethod(ReportFlight::class, 'key'))->invoke($flight, $scope, 'dasbor');
+        $owner = 'pemilik-izin';
+        Cache::put($key.'.lease', $owner, 210);
+        AccessAssignment::query()->where('user_id', $user->id)->update(['is_active' => false]);
+        app(EffectiveAccess::class)->forgetCache();
+        $job = new WarmReportBoard($key, [$desa->id], $scope->filters(), 'dasbor', $user->id, 'reports.view', $owner, true, null);
+
+        $job->handle($flight, app(EffectiveAccess::class));
+
+        $this->assertSame('gagal', Cache::get($key)['state'] ?? null);
+        $this->assertSame('Izin wilayah untuk angka ini sudah berubah.', Cache::get($key)['message'] ?? null);
+
+        Cache::put($key.'.lease', $owner, 210);
+        $job->failed(new \RuntimeException('uji'));
+        $this->assertSame('gagal', Cache::get($key)['state'] ?? null);
+        $this->assertSame('Penyusunan angka belum selesai. Coba lagi.', Cache::get($key)['message'] ?? null);
+        $this->assertNull(Cache::get($key.'.lease'));
+    }
+
+    public function test_filter_search_resolves_a_selected_id_without_leaking_scope(): void
+    {
+        $this->seed(AccessCatalogSeeder::class);
+        $kabupaten = $this->territory('kabupaten', 'KAB-R11D', 'Kabupaten Saring');
+        $kecamatan = $this->territory('kecamatan', 'KEC-R11D', 'Kecamatan Saring', $kabupaten);
+        $other = $this->territory('kecamatan', 'KEC-R11E', 'Kecamatan Lain', $kabupaten);
+        $leader = $this->assign($kecamatan, 'pimpinan');
+        $villages = [];
+
+        for ($index = 1; $index <= 21; $index++) {
+            $villages[] = $this->territory('desa', 'DESA-R11-'.str_pad((string) $index, 2, '0', STR_PAD_LEFT), 'Desa '.str_pad((string) $index, 2, '0', STR_PAD_LEFT), $kecamatan);
+        }
+
+        $last = $villages[20];
+        $first = $villages[0];
+        $this->service($first, 'Posyandu');
+        $this->service($last, 'Posyandu');
+        $selected = $this->actingAs($leader)->getJson('/admin/laporan/saringan?tingkat=unit&q=tidak-ada&id='.$last->id);
+        $selected->assertOk();
+        $ids = collect($selected->json('baris'))->pluck('id')->map(fn ($id): int => (int) $id);
+        $this->assertTrue($ids->contains($last->id));
+        $this->assertCount(1, $ids);
+
+        $outsider = $this->assign($first, 'admin_desa');
+        $hidden = $this->actingAs($outsider)->getJson('/admin/laporan/saringan?tingkat=unit&id='.$last->id);
+        $hidden->assertOk();
+        $this->assertFalse(collect($hidden->json('baris'))->pluck('id')->map(fn ($id): int => (int) $id)->contains($last->id));
+
+        $mismatch = $this->actingAs($leader)->getJson('/admin/laporan/saringan?tingkat=unit&kecamatan='.$other->id.'&id='.$last->id);
+        $mismatch->assertOk();
+        $this->assertSame([], $mismatch->json('baris'));
+
+        $services = $this->actingAs($leader)->getJson('/admin/laporan/saringan?tingkat=layanan&q=Posyandu');
+        $services->assertOk();
+        $labels = collect($services->json('baris'))->pluck('label')->sort()->values();
+        $this->assertCount(2, $labels);
+        $this->assertNotSame($labels[0], $labels[1]);
+        $this->assertTrue(str_contains((string) $labels[0], 'Desa'));
     }
 
     private function territory(string $kind, string $code, string $name, ?Territory $parent = null): Territory

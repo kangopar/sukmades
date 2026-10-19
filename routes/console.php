@@ -15,4 +15,6 @@ Artisan::command('exports:purge', function (ExportCleaner $cleaner): void {
 })->purpose('Menghapus berkas ekspor yang melewati masa berlaku tujuh hari');
 
 Schedule::command('survey:aggregate-pending')->everyMinute()->withoutOverlapping();
+Schedule::command('analytics:aggregate')->everyMinute()->withoutOverlapping();
+Schedule::command('analytics:prune')->daily();
 Schedule::command('exports:purge')->daily();

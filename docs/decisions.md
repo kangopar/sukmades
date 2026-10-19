@@ -144,6 +144,8 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Catatan 11 Oktober 2026: Tahap 4B menyediakan endpoint jeda dan publikasi hasil. Keduanya menolak tanpa permission yang dipegang, dan tidak mengubah status konfigurasi. Status keputusan ini tetap terbuka.
 - Catatan 11 Oktober 2026: Tahap 6 menyimpan cuplikan laporan beserta cutoff dan versi skor. Penerbitan cuplikan menolak tanpa `report_publications.publish`. Publikasi konfigurasi tidak menerbitkan cuplikan atau mengubah `result_publication_status`. Status keputusan ini tetap terbuka.
 - Catatan 15 Oktober 2026: Tahap 7F menambah izin `reports.snapshot` pada katalog, tetapi tidak memasangnya pada role. Menyimpan cuplikan tidak lagi mengikuti `reports.view`. Siapa yang memegang izin itu belum diputuskan. Penerbitan tetap `report_publications.publish`. Status keputusan ini tetap terbuka.
+- Catatan 17 Oktober 2026: D-037 memberi Super Admin aktif wewenang jeda, lanjut, cuplikan, dan publikasi hasil. Role lain tetap tanpa izin itu. Status D-014 tetap terbuka untuk role selain Super Admin.
+- Catatan 19 Oktober 2026: pemilik meminta halaman hasil publik menampilkan skor IPKP dan IPAK langsung dari pengiriman terhitung pada konfigurasi yang sudah mencapai target. Cuplikan ber-`published_at` tidak menjadi syarat angka itu. Izin jeda, cuplikan, dan penerbitan di panel tidak berubah. Status keputusan ini tetap terbuka untuk role selain Super Admin.
 
 ## D-018 Katalog biodata dan kategori layanan
 
@@ -305,3 +307,27 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Keputusan: angka pada dasbor operasional dan laporan hanya memakai konfigurasi yang jumlah responden unik terhitungnya sudah mencapai `target_unique`. Target 0 atau kosong tidak pernah tercapai. Pencapaian dihitung seumur hidup konfigurasi, bukan di dalam jendela tanggal. Konfigurasi yang belum tercapai tidak masuk agregat, grafik, responden terakhir, maupun tabel konfigurasi.
 - Alasan: pemilik meminta konfigurasi dengan target 40 dan pengisi di bawah target tidak dihitung dan tidak muncul di tabel konfigurasi.
 - Konsekuensi: D-011 tetap berlaku untuk penyimpanan dan arti pengiriman valid. Riwayat D-011 tidak diubah. Pengecualian ini hanya pada pembacaan laporan operasional. Kartu target juga hanya memuat konfigurasi tercapai. Daftar filter konfigurasi tetap menampilkan konfigurasi yang ada, termasuk yang belum tercapai.
+- Catatan 19 Oktober 2026: halaman hasil publik memakai gerbang target yang sama. Daftar survei tetap menampilkan konfigurasi yang belum tercapai dan menandainya belum masuk skor.
+- Catatan 19 Oktober 2026, 14:21 WIB: halaman hasil tidak lagi menampilkan daftar survei. Kartu, batang unsur, serta tabel kecamatan dan desa hanya memuat konfigurasi yang sudah mencapai target. Jumlah yang belum mencapai target tampil terpisah dan tidak masuk skor. D-012 tetap terbuka; predikat mutu tidak ditampilkan.
+
+## D-037 Super Admin memegang seluruh izin terdaftar
+
+- Status: diterima untuk akun Super Admin yang aktif.
+- Tanggal: 17 Oktober 2026.
+- Keputusan: satu penugasan Super Admin yang aktif memegang setiap izin katalog pada wilayah yang dicakup penugasan itu. Penugasan kabupaten mencakup seluruh wilayah di bawahnya. Izin itu meliputi CRUD yang sah, review, penerbitan, jeda dan lanjut, cuplikan, ekspor semua format, identitas, instrumen, masukan, FAQ, statistik, dan audit, begitu permission domain itu terdaftar. Modul FAQ, statistik pengunjung, dan pengelolaan instrumen utuh belum dibangun pada tahap ini. Izin baru mengikuti mekanisme yang sama. Cakupan tidak diambil dari role lain.
+- Yang diganti: batas lama yang menahan izin D-014, identitas, dan ekspor dari template Super Admin. D-014 tetap terbuka untuk role selain Super Admin. Role lain tidak menerima jeda, publikasi hasil, atau identitas secara otomatis.
+- Yang tetap: D-011, D-033, D-034, D-035, dan D-036. D-012 tetap terbuka karena sumber kategori mutu belum dikunci.
+- Batas: akun nonaktif, sesi tidak sah, dan masukan tidak sah tetap ditolak. Jawaban historis dan isi jejak audit tidak diubah. Versi instrumen yang sudah dibekukan tidak diubah maknanya. Super Admin dapat membuat revisi, bukan mengubah jawaban lama. Menyetujui pengajuan milik sendiri hanya lewat override beralasan yang diaudit. Sekurang-kurangnya satu Super Admin aktif tetap dilindungi.
+- Konsekuensi: Admin Desa membaca dan mengekspor agregat unitnya dari izin laporan, bukan dari pintasan dasbor. Reviewer tidak memegang `reports.view`. Jejak tanpa wilayah hanya terlihat bagi pemegang `audits.global.view`. Unduhan PDF dan Excel memakai `reports.export`. Identitas tidak masuk cache poster umum.
+
+## D-038 Statistik kunjungan situs
+
+- Status: diterima untuk pencatatan kunjungan situs.
+- Tanggal: 17 Oktober 2026.
+- Keputusan: tayangan halaman, sesi kunjungan, tren harian atau bulanan, dan halaman populer dihitung terpisah dari responden survei. Estimasi peramban hanya disebut estimasi, dan hanya bila penanda acak first-party dikembalikan peramban. Penanda itu bukan orang unik dan bukan NIK. Sesi memakai penanda acak yang kedaluwarsa setelah 30 menit tidak dipakai. Jika cookie ditolak, tayangan tetap dapat dihitung, tetapi sesi dan estimasi peramban tidak diklaim akurat.
+- Definisi tayangan: satu identitas kejadian untuk satu kunjungan yang selesai. Muatan awal dokumen, navigasi Inertia ke halaman lain, dan back/forward yang menampilkan halaman dihitung. Muatan sebagian pada URL yang sama, prefetch, aset, API, panel admin, healthcheck, bot yang dikenali, dan halaman demo tidak dihitung. Permintaan GET halaman tidak menulis baris, sehingga hydration tidak menambah hit kedua.
+- Data yang disimpan: kategori rute yang diizinkan, waktu, dan id wilayah pemilik halaman bila ada. Halaman global memakai wilayah nol. Beranda tidak disalin ke tiap desa. Token survei, query, NIK, biodata, isi formulir, URL lengkap, IP mentah, dan sidik perangkat tidak disimpan. Pembatasan laju boleh memakai hash IP di cache sementara, bukan di tabel kunjungan.
+- Retensi: jejak rinci 30 hari dan agregat 13 bulan. Keduanya dapat diubah lewat konfigurasi. Ini keputusan produk, bukan ketentuan hukum. Tidak ada layanan analitik pihak ketiga.
+- Pemberitahuan: halaman privasi menjelaskan penanda, retensi, dan batas klaim. Tidak ada gerbang yang menahan halaman atau survei. Penolakan cookie dilakukan lewat peramban.
+- Izin: Super Admin melihat seluruh statistik, termasuk halaman global. Admin Kecamatan dan Admin Desa melihat halaman milik wilayah penugasan. Pimpinan dan Auditor melihat agregat pada scope yang sama. Reviewer tidak melihat statistik. D-037 tetap memakai katalog izin. Bagian D-037 yang menyebut modul statistik belum dibangun tidak diubah sebagai riwayat.
+- Konsekuensi: kegagalan pencatatan tidak menahan navigasi atau pengiriman survei. Agregat dihitung ulang secara idempotent. Ringkasan beranda hanya menampilkan angka yang sudah tercatat. Kosong tetap kosong.

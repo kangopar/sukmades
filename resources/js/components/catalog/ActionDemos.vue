@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import CatalogSection from '@/components/catalog/CatalogSection.vue';
 import {
@@ -316,7 +317,7 @@ function keepOpen(event: Event): void {
         </PopoverRoot>
         <nav aria-label="Jejak">
             <ol class="suk-list is-row">
-                <li><a class="suk-link" href="/demo/admin">Dasbor</a></li>
+                <li><Link class="suk-link" href="/demo/admin">Dasbor</Link></li>
                 <li>Komponen</li>
                 <li aria-current="page">UI dasar</li>
             </ol>

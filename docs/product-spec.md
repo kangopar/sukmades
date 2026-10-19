@@ -20,7 +20,7 @@ Antarmuka publik dan panel memakai bahasa Indonesia. Waktu yang dilihat pengguna
 - Formulir survei lewat URL bertoken.
 - Status survei pada URL yang sama ketika pengiriman tidak diterima.
 - Tentang, FAQ, Kontak, dan Kebijakan Privasi.
-- Hasil agregat yang sudah mendapat persetujuan publikasi tersendiri.
+- Hasil agregat IPKP dan IPAK dari pengiriman terhitung pada konfigurasi yang sudah mencapai target responden. Cuplikan panel tetap jalur terbit terpisah. Lihat D-014 dan D-036.
 
 URL survei tetap ada di luar periode. Halaman menampilkan status, bukan formulir kosong yang seolah masih menerima jawaban.
 
@@ -101,7 +101,7 @@ Mencapai target pada mode pemantauan tidak menutup survei. Target dan kuota kera
 
 Pengiriman diterima hanya jika konfigurasi tidak dihapus, tidak dijeda, waktu sekarang berada dalam rentang aktif, cooldown 168 jam sudah lewat, dan kuota keras masih mengizinkan responden itu. Menyimpan konfigurasi langsung membuat halaman survei dapat diakses. Lihat D-023. Retry dengan kunci idempotency yang sama mengembalikan pengiriman yang sudah ada.
 
-Membuka survei agar menerima jawaban tidak sama dengan menerbitkan hasil agregat. Hasil agregat membutuhkan persetujuan publikasi sendiri. Peran yang boleh menjeda survei dan peran yang menyetujui terbitnya hasil belum ditetapkan. Lihat D-014.
+Membuka survei agar menerima jawaban tidak sama dengan menerbitkan cuplikan di panel. Halaman hasil publik menampilkan skor dari pengiriman terhitung pada konfigurasi yang sudah mencapai target, tanpa menunggu cuplikan. Susunannya kartu indeks, batang nilai rata-rata unsur, tabel kecamatan, dan tabel desa atau kelurahan, dengan tab IPKP dan IPAK. Peran yang boleh menjeda survei dan peran yang menyetujui cuplikan panel belum ditetapkan untuk role selain Super Admin. Lihat D-014 dan D-036.
 
 Tanggal selesai mencakup seluruh hari terakhir menurut WIB. Batas atas bersifat eksklusif pada pukul 00.00 WIB hari berikutnya. Contoh: selesai 8 Oktober 2026 berarti masih aktif sampai sebelum 9 Oktober 2026 pukul 00.00 WIB, yaitu sebelum 8 Oktober 2026 pukul 17.00 UTC.
 
@@ -198,4 +198,4 @@ Denominator tiap unsur adalah jumlah jawaban valid unsur tersebut dari seluruh p
 
 ## Di luar tahap ini
 
-Aplikasi Laravel dengan starter kit Vue sudah dipasang pada Tahap 1. Halaman publik Tahap 2 dan panel admin Tahap 3 memakai fixture demo di peramban. Master wilayah, layanan, standar, instrumen, dan konfigurasi disimpan di MySQL pada Tahap 4B. Pengiriman survei produksi disimpan sejak Tahap 5A. Agregasi pengiriman valid disimpan sejak Tahap 5B. Laporan hitungan, distribusi, dan simulasi bobot eksplisit ada sejak Tahap 6. SPKP dan SPAK resmi sejak D-033 dengan bobot unsur yang sama. Kategori mutu tetap terbuka pada D-012. Halaman demo tetap fixture dan tidak menulis pengiriman. Provider produksi mengirim GET penduduk sesuai D-027. Pada 13 Oktober 2026 server menolak aplikasi. Status ada di `docs/integrations.md`. Tahap berikutnya hanya dimulai jika diminta.
+Aplikasi Laravel dengan starter kit Vue sudah dipasang pada Tahap 1. Halaman publik Tahap 2 dan panel admin Tahap 3 memakai fixture demo di peramban. Master wilayah, layanan, standar, instrumen, dan konfigurasi disimpan di MySQL pada Tahap 4B. Pengiriman survei produksi disimpan sejak Tahap 5A. Agregasi pengiriman valid disimpan sejak Tahap 5B. Laporan hitungan, distribusi, dan simulasi bobot eksplisit ada sejak Tahap 6. SPKP dan SPAK resmi sejak D-033 dengan bobot unsur yang sama. Kategori mutu tetap terbuka pada D-012. Halaman demo tetap fixture dan tidak menulis pengiriman. Sejak tahap 9G, beranda dan FAQ publik membaca catatan terbit, bukan fixture pertanyaan. Sejak tahap 9H, ringkasan kunjungan beranda membaca agregat tayangan situs. Angka itu bukan responden survei. Sesi dan estimasi peramban hanya tampil bila penanda first-party tersedia. Provider produksi mengirim GET penduduk sesuai D-027. Pada 13 Oktober 2026 server menolak aplikasi. Status ada di `docs/integrations.md`. Tahap 11 menilai paket belum siap di-deploy. Catatan ada di `docs/release-readiness.md`. Tahap berikutnya hanya dimulai jika diminta.

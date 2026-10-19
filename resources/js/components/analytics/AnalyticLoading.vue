@@ -1,6 +1,8 @@
 <template>
-    <section class="analytic-page" aria-busy="true">
-        <p class="analytic-demo-flag">Demo. Bukan data operasional.</p>
-        <p role="status">Memuat grafik demo…</p>
-    </section>
+    <div class="chart-skeleton" role="status" aria-live="polite" aria-busy="true">
+        <p>Memuat grafik…</p>
+        <span class="chart-skeleton__bar" />
+        <span class="chart-skeleton__bar" />
+        <span class="chart-skeleton__bar is-short" />
+    </div>
 </template>

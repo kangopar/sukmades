@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AdminCard from '@/components/admin/AdminCard.vue';
 import AdminState from '@/components/admin/AdminState.vue';
@@ -38,11 +38,11 @@ function checkSample(): void {
     >
         <p class="adm-card">
             Katalog UI dasar ada di
-            <a class="adm-link" href="/demo/admin/komponen/ui">/demo/admin/komponen/ui</a>.
+            <Link class="adm-link" href="/demo/admin/komponen/ui">/demo/admin/komponen/ui</Link>.
             Katalog form ada di
-            <a class="adm-link" href="/demo/admin/komponen/form">/demo/admin/komponen/form</a>.
+            <Link class="adm-link" href="/demo/admin/komponen/form">/demo/admin/komponen/form</Link>.
             Katalog tabel ada di
-            <a class="adm-link" href="/demo/admin/komponen/tabel">/demo/admin/komponen/tabel</a>.
+            <Link class="adm-link" href="/demo/admin/komponen/tabel">/demo/admin/komponen/tabel</Link>.
         </p>
         <section id="base" class="adm-showcase">
             <AdminCard title="Tombol">
@@ -152,9 +152,7 @@ function checkSample(): void {
             <AdminCard title="Tabel indeks" wide>
                 <p>
                     Daftar indeks memakai komponen di
-                    <a class="adm-link" href="/demo/admin/komponen/tabel"
-                        >/admin/komponen/tabel</a
-                    >. Halaman wilayah, pengguna, audit, ekspor, respons,
+                    <Link class="adm-link" href="/demo/admin/komponen/tabel">/demo/admin/komponen/tabel</Link>. Halaman wilayah, pengguna, audit, ekspor, respons,
                     konfigurasi, dan tindak lanjut memakai komponen yang sama.
                 </p>
             </AdminCard>

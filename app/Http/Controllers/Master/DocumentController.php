@@ -31,7 +31,9 @@ class DocumentController extends Controller
         ]);
 
         $territory = Territory::query()->findOrFail($data['territory_id']);
-        $permission = $data['subject_type'] === 'follow_up' ? 'followups.manage' : ($data['subject_type'] === 'survey_configuration' ? 'survey_configs.update' : 'standards.update');
+        $permission = $data['subject_type'] === 'follow_up'
+            ? 'followups.update'
+            : ($data['subject_type'] === 'survey_configuration' ? 'survey_configs.update' : 'standards.update');
         abort_unless($access->allows($actor, $permission, $territory), 403);
         abort_unless($this->subjectBelongsTo($data['subject_type'], (int) $data['subject_id'], $territory->id), 422);
 

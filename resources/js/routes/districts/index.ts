@@ -78,7 +78,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     index.form = indexForm
 /**
- * @see routes/public.php:19
+ * @see routes/public.php:51
  * @route '/kecamatan/{code}'
  */
 export const show = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -92,7 +92,7 @@ show.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see routes/public.php:19
+ * @see routes/public.php:51
  * @route '/kecamatan/{code}'
  */
 show.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -119,7 +119,7 @@ show.url = (args: { code: string | number } | [code: string | number ] | string 
 }
 
 /**
- * @see routes/public.php:19
+ * @see routes/public.php:51
  * @route '/kecamatan/{code}'
  */
 show.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -127,7 +127,7 @@ show.get = (args: { code: string | number } | [code: string | number ] | string 
     method: 'get',
 })
 /**
- * @see routes/public.php:19
+ * @see routes/public.php:51
  * @route '/kecamatan/{code}'
  */
 show.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -136,7 +136,7 @@ show.head = (args: { code: string | number } | [code: string | number ] | string
 })
 
     /**
- * @see routes/public.php:19
+ * @see routes/public.php:51
  * @route '/kecamatan/{code}'
  */
     const showForm = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -145,7 +145,7 @@ show.head = (args: { code: string | number } | [code: string | number ] | string
     })
 
             /**
- * @see routes/public.php:19
+ * @see routes/public.php:51
  * @route '/kecamatan/{code}'
  */
         showForm.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -153,7 +153,7 @@ show.head = (args: { code: string | number } | [code: string | number ] | string
             method: 'get',
         })
             /**
- * @see routes/public.php:19
+ * @see routes/public.php:51
  * @route '/kecamatan/{code}'
  */
         showForm.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

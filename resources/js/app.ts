@@ -1,4 +1,6 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import { createApp, h } from 'vue';
+import PageLoading from '@/components/PageLoading.vue';
 import { initializeTheme } from '@/composables/useAppearance';
 import AccessLayout from '@/layouts/AccessLayout.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -9,8 +11,11 @@ import SurveySheetLayout from '@/layouts/SurveySheetLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { ensurePageLoading } from '@/lib/pageLoading';
+import { watchVisits } from '@/lib/recordVisit';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+ensurePageLoading();
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -35,22 +40,31 @@ void createInertiaApp({
                 return AdminLayout;
         }
     },
-    withApp: (app) => {
-        app.directive('focus', {
-            mounted: (el: HTMLElement, shouldFocus) => {
+    progress: false,
+    setup({ el, App, props, plugin }) {
+        const vueApp = createApp({
+            name: 'SukmadesRoot',
+            render: () => h('div', { class: 'contents' }, [
+                h(PageLoading),
+                h(App, props),
+            ]),
+        });
+
+        vueApp.use(plugin);
+        vueApp.directive('focus', {
+            mounted: (node: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {
-                    el.focus();
+                    node.focus();
                 }
             },
         });
-    },
-    progress: {
-        color: '#4B5563',
+        if (el) {
+            vueApp.mount(el);
+            document.getElementById('sukmades-boot')?.remove();
+        }
     },
 });
 
-// This will set light / dark mode on page load...
 initializeTheme();
-
-// This will listen for flash toast data from the server...
 initializeFlashToast();
+watchVisits();

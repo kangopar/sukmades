@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import PublicLogo from '@/components/public/PublicLogo.vue';
 import { Toaster } from '@/components/ui/sonner';
+import { pageLoading } from '@/lib/pageLoading';
 import { home } from '@/routes';
 
 defineProps<{
@@ -11,7 +12,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex min-h-svh flex-col bg-[#f3f3f9] px-4 py-8 text-[#495057] dark:bg-background dark:text-foreground">
+    <div class="page-loading-host flex min-h-svh flex-col bg-[#f3f3f9] px-4 py-8 text-[#495057] dark:bg-background dark:text-foreground" :aria-busy="pageLoading.visible || pageLoading.partial">
         <div class="mx-auto flex w-full max-w-[460px] flex-1 flex-col items-center justify-center">
             <Link :href="home()" class="mb-6" aria-label="SUKMADES">
                 <PublicLogo />

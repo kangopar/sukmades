@@ -158,84 +158,6 @@ Controllereb280aef698615160ebeaf29ed352832.head = (options?: RouteQueryOptions):
     /**
 * @see \Inertia\Controller::__invoke
  * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
- * @route '/faq'
- */
-const Controller92f1f176050b935721bc0098427f55ed = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: Controller92f1f176050b935721bc0098427f55ed.url(options),
-    method: 'get',
-})
-
-Controller92f1f176050b935721bc0098427f55ed.definition = {
-    methods: ["get","head"],
-    url: '/faq',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
- * @route '/faq'
- */
-Controller92f1f176050b935721bc0098427f55ed.url = (options?: RouteQueryOptions) => {
-    return Controller92f1f176050b935721bc0098427f55ed.definition.url + queryParams(options)
-}
-
-/**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
- * @route '/faq'
- */
-Controller92f1f176050b935721bc0098427f55ed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: Controller92f1f176050b935721bc0098427f55ed.url(options),
-    method: 'get',
-})
-/**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
- * @route '/faq'
- */
-Controller92f1f176050b935721bc0098427f55ed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: Controller92f1f176050b935721bc0098427f55ed.url(options),
-    method: 'head',
-})
-
-    /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
- * @route '/faq'
- */
-    const Controller92f1f176050b935721bc0098427f55edForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: Controller92f1f176050b935721bc0098427f55ed.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
- * @route '/faq'
- */
-        Controller92f1f176050b935721bc0098427f55edForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: Controller92f1f176050b935721bc0098427f55ed.url(options),
-            method: 'get',
-        })
-            /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
- * @route '/faq'
- */
-        Controller92f1f176050b935721bc0098427f55edForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: Controller92f1f176050b935721bc0098427f55ed.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    Controller92f1f176050b935721bc0098427f55ed.form = Controller92f1f176050b935721bc0098427f55edForm
-    /**
-* @see \Inertia\Controller::__invoke
- * @see vendor/inertiajs/inertia-laravel/src/Controller.php:13
  * @route '/kontak'
  */
 const Controller76dad08af968b2df31f85edec95da8a9 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1802,7 +1724,6 @@ Controllere19ee86e9cf603ce1a59a1ec5d21dec5.head = (options?: RouteQueryOptions):
 const Controller = {
     '/kecamatan': Controller5c95180c4a707f83899cc5259b3a99ef,
     '/tentang': Controllereb280aef698615160ebeaf29ed352832,
-    '/faq': Controller92f1f176050b935721bc0098427f55ed,
     '/kontak': Controller76dad08af968b2df31f85edec95da8a9,
     '/privasi': Controllerf01bce1b013aed09ba8fb0e6a0926e37,
     '/survei': Controllera1ee839dba813eb83ff33b17134aa16d,

@@ -43,7 +43,7 @@ final class SurveyReportPdf
             'family' => strtoupper($family),
             'index_name' => $indexName,
             'index_value' => $this->comma($report['simulation']['conversion'] ?? null),
-            'predikat' => $this->predikat($report['simulation']['conversion'] ?? null),
+            'predikat' => ScoreMath::copiedPredicate($report['simulation']['conversion'] ?? null),
             'logo' => $this->logo(),
             'pengiriman' => number_format((int) ($reports['skm']['deduped_submissions'] ?? 0), 0, ',', '.'),
             'unik' => number_format((int) ($report['unique_respondents'] ?? 0), 0, ',', '.'),
@@ -274,7 +274,7 @@ final class SurveyReportPdf
         $unique = number_format((int) ($report['unique_respondents'] ?? 0), 0, ',', '.');
         $index = $this->comma($report['simulation']['conversion'] ?? null);
 
-        return 'Pada '.$banner['year_line'].', responden unik terhitung '.$unique.' orang. '.$indexName.' '.$index.' dengan predikat '.$this->predikat($report['simulation']['conversion'] ?? null).'. Indeks adalah NRR kali 25. Predikat memakai interval salinan lampiran. Dokumen ini bukan persetujuan publikasi.';
+        return 'Pada '.$banner['year_line'].', responden unik terhitung '.$unique.' orang. '.$indexName.' '.$index.' dengan predikat '.ScoreMath::copiedPredicate($report['simulation']['conversion'] ?? null).'. Indeks adalah NRR kali 25. Predikat memakai interval salinan lampiran, belum kategori mutu. Dokumen ini bukan persetujuan publikasi.';
     }
 
     /**
@@ -451,23 +451,6 @@ final class SurveyReportPdf
         $hex = ltrim($hex, '#');
 
         return [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
-    }
-
-    private function predikat(mixed $conversion): string
-    {
-        if (! is_numeric($conversion)) {
-            return 'tidak tersedia';
-        }
-
-        $value = round((float) $conversion, 2);
-
-        return match (true) {
-            $value >= 88.31 => 'A (Sangat Baik)',
-            $value >= 76.61 => 'B (Baik)',
-            $value >= 65.00 => 'C (Kurang Baik)',
-            $value >= 25.00 => 'D (Tidak Baik)',
-            default => 'tidak tersedia',
-        };
     }
 
     private function logo(): string

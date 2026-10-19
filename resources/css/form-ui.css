@@ -158,8 +158,9 @@
 }
 
 .admin-ui .suk-combo-anchor .suk-input {
-    flex: 1;
-    min-width: 8rem;
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
     border: 0;
     background: transparent;
 }

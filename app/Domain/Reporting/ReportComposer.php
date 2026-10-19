@@ -10,7 +10,6 @@ use App\Models\SurveyConfiguration;
 use App\Models\SurveyElementDailySummary;
 use App\Models\SurveyOutboxEvent;
 use App\Models\SurveyProjectionCursor;
-use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -53,6 +52,7 @@ final class ReportComposer
             $cursor?->high_water_event_id,
             app(ActiveProjection::class)->id(),
             ScoreMath::SIMULATION_VERSION,
+            app(ReportCacheStamp::class)->token($scope->territoryIds),
         ], JSON_THROW_ON_ERROR));
 
         $cached = Cache::get($key);
@@ -61,11 +61,19 @@ final class ReportComposer
             return $cached;
         }
 
-        $lock = null;
+        $lock = Cache::lock($key.'.lease', (int) config('survey.board_lease_seconds', 120));
+
+        if (! $lock->get()) {
+            $cached = Cache::get($key);
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            throw new ReportBusy('Laporan yang sama sedang disusun.');
+        }
 
         try {
-            $lock = Cache::lock($key.'.lock', 10);
-            $lock->block(3);
             $cached = Cache::get($key);
 
             if (is_array($cached)) {
@@ -76,11 +84,41 @@ final class ReportComposer
             Cache::put($key, $reports, (int) config('survey.aggregate_cache_seconds', 30));
 
             return $reports;
-        } catch (LockTimeoutException) {
-            return $this->composeUncached($scope, $families);
         } finally {
-            $lock?->release();
+            $lock->release();
         }
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function configurationIds(ReportScope $scope): array
+    {
+        return $this->familyConfigurations(
+            $this->configurations($scope, false)->filter(
+                fn (SurveyConfiguration $configuration): bool => $this->verified($configuration),
+            ),
+            $scope,
+        )->pluck('id')->map(fn ($id): int => (int) $id)->all();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function boardConfigurationIds(ReportScope $scope): array
+    {
+        $configurations = $this->configurations($scope, false)->filter(
+            fn (SurveyConfiguration $configuration): bool => $this->verified($configuration),
+        );
+        $ids = [];
+
+        foreach (['skm', 'spkp', 'spak'] as $family) {
+            foreach ($this->familyConfigurations($configurations, $scope->withFamily($family)) as $configuration) {
+                $ids[] = (int) $configuration->id;
+            }
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /**
@@ -89,39 +127,48 @@ final class ReportComposer
      */
     private function composeUncached(ReportScope $scope, array $families): array
     {
+        return DB::transaction(fn (): array => $this->composeFrozen($scope, $families));
+    }
+
+    /**
+     * Susunan tanpa cache dan tanpa transaksi sendiri. Pemanggil papan sudah
+     * membuka satu transaksi baca agar grafik memakai potongan yang sama.
+     *
+     * @param  list<string>  $families
+     * @return array<string, array<string, mixed>>
+     */
+    public function composeFrozen(ReportScope $scope, array $families): array
+    {
         $this->partialCoverage = null;
         $this->countMemory = [];
         $this->trendMemory = [];
+        $cursor = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->first();
+        $lag = (int) SurveyOutboxEvent::query()->whereNull('processed_at')->count();
+        $configurations = $this->configurations($scope, false);
+        $verifiedIds = $configurations
+            ->filter(fn (SurveyConfiguration $configuration): bool => $this->verified($configuration))
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+        $deduped = $verifiedIds === []
+            ? 0
+            : (int) $this->submissionQuery($scope, $verifiedIds)->where('contribution_state', 'counted')->count();
+        $sharedSums = $this->sharedElementSums($scope, $verifiedIds);
+        $reports = [];
 
-        return DB::transaction(function () use ($scope, $families): array {
-            $cursor = SurveyProjectionCursor::query()->where('projection', AggregateProjection::NAME)->first();
-            $lag = (int) SurveyOutboxEvent::query()->whereNull('processed_at')->count();
-            $configurations = $this->configurations($scope, false);
-            $verifiedIds = $configurations
-                ->filter(fn (SurveyConfiguration $configuration): bool => $this->verified($configuration))
-                ->pluck('id')
-                ->map(fn ($id): int => (int) $id)
-                ->all();
-            $deduped = $verifiedIds === []
-                ? 0
-                : (int) $this->submissionQuery($scope, $verifiedIds)->where('contribution_state', 'counted')->count();
-            $sharedSums = $this->sharedElementSums($scope, $verifiedIds);
-            $reports = [];
+        foreach ($families as $family) {
+            $familyScope = $scope->withFamily($family);
+            $reports[$family] = $this->within(
+                $familyScope,
+                $cursor,
+                $lag,
+                $deduped,
+                $this->familyConfigurations($configurations, $familyScope),
+                $sharedSums,
+            );
+        }
 
-            foreach ($families as $family) {
-                $familyScope = $scope->withFamily($family);
-                $reports[$family] = $this->within(
-                    $familyScope,
-                    $cursor,
-                    $lag,
-                    $deduped,
-                    $this->familyConfigurations($configurations, $familyScope),
-                    $sharedSums,
-                );
-            }
-
-            return $reports;
-        });
+        return $reports;
     }
 
     /**

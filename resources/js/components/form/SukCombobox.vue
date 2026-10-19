@@ -55,6 +55,8 @@ const emit = defineEmits<{
 }>();
 
 const search = ref('');
+const open = ref(false);
+const closedLabel = computed(() => selectedIds.value.map((id) => labelOf(id)).join(', '));
 const labels = ref<Record<string, string>>({});
 
 function asId(value: unknown): string | null {
@@ -152,6 +154,11 @@ function labelOf(id: string): string {
 
 function onSearch(query: string): void {
     search.value = query;
+
+    if (!open.value) {
+        return;
+    }
+
     emit('search', query);
 }
 
@@ -171,6 +178,7 @@ function removeId(id: string): void {
 <template>
     <ComboboxRoot
         v-model="value"
+        v-model:open="open"
         :multiple="multiple"
         :disabled="disabled"
         :ignore-filter="remote"
@@ -195,6 +203,7 @@ function removeId(id: string): void {
                 </button>
             </span>
             <ComboboxInput
+                :key="open ? 'open' : closedLabel"
                 :model-value="search"
                 :display-value="
                     (current: string | undefined) =>

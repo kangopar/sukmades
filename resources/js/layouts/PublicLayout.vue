@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import PageLoading from '@/components/PageLoading.vue';
 import PublicLogo from '@/components/public/PublicLogo.vue';
 import PublicThemeSwitch from '@/components/public/PublicThemeSwitch.vue';
 import { Toaster } from '@/components/ui/sonner';
@@ -13,16 +12,32 @@ const user = computed(() => page.props.auth?.user);
 const path = computed(() => page.url.split('?')[0]);
 const menuOpen = ref(false);
 
+const demoPage = computed(
+    () =>
+        path.value === '/survei' ||
+        path.value.startsWith('/survei/demo-') ||
+        path.value.startsWith('/kecamatan') ||
+        path.value.startsWith('/desa') ||
+        path.value.startsWith('/kelurahan') ||
+        path.value.startsWith('/layanan/DEMO-'),
+);
+
 const links = [
     { href: '/', label: 'Beranda', match: (value: string) => value === '/' },
     {
-        href: '/kecamatan',
-        label: 'Direktori',
-        match: (value: string) =>
-            value.startsWith('/kecamatan') ||
-            value.startsWith('/desa') ||
-            value.startsWith('/kelurahan') ||
-            value.startsWith('/layanan'),
+        href: '/direktori',
+        label: 'Kecamatan',
+        match: (value: string) => value.startsWith('/direktori') && value.split('/').filter(Boolean).length < 4,
+    },
+    {
+        href: '/layanan',
+        label: 'Layanan',
+        match: (value: string) => value === '/layanan' || (value.startsWith('/direktori/') && value.split('/').filter(Boolean).length >= 4),
+    },
+    {
+        href: '/hasil',
+        label: 'Hasil survei',
+        match: (value: string) => value.startsWith('/hasil'),
     },
     {
         href: '/survei',
@@ -45,7 +60,7 @@ const links = [
         >
             Loncat ke isi
         </a>
-        <p class="bg-amber-50 px-3 py-3 text-center text-[13px] text-amber-950">
+        <p v-if="demoPage" class="bg-amber-50 px-3 py-3 text-center text-[13px] text-amber-950">
             Data pada halaman ini bertanda DEMO dan fiktif. Bukan layanan atau
             hasil resmi.
         </p>
@@ -65,7 +80,15 @@ const links = [
                 >
                     <ul class="flex items-center">
                         <li v-for="item in links" :key="item.href">
+                            <a
+                                v-if="item.href.includes('#')"
+                                :href="item.href"
+                                class="inline-flex h-9 items-center px-[14px] text-[16px] font-medium text-[var(--pub-text)]"
+                            >
+                                {{ item.label }}
+                            </a>
                             <Link
+                                v-else
                                 :href="item.href"
                                 class="inline-flex h-9 items-center px-[14px] text-[16px] font-medium"
                                 :class="
@@ -110,7 +133,16 @@ const links = [
             >
                 <ul class="flex flex-col">
                     <li v-for="item in links" :key="`m-${item.href}`">
+                        <a
+                            v-if="item.href.includes('#')"
+                            :href="item.href"
+                            class="inline-flex min-h-11 items-center px-[14px] text-[16px] font-medium text-[var(--pub-text)]"
+                            @click="menuOpen = false"
+                        >
+                            {{ item.label }}
+                        </a>
                         <Link
+                            v-else
                             :href="item.href"
                             class="inline-flex min-h-11 items-center px-[14px] text-[16px] font-medium"
                             :class="
@@ -130,7 +162,6 @@ const links = [
             </nav>
         </header>
         <main id="isi" class="page-loading-host" :aria-busy="pageLoading.visible || pageLoading.partial">
-            <PageLoading />
             <div v-if="path === '/'">
                 <slot />
             </div>
@@ -144,7 +175,7 @@ const links = [
                     <PublicLogo word-class="text-white" />
                     <p class="mt-3 text-[13px] leading-6">
                         Survei kepuasan masyarakat atas layanan pemerintahan
-                        desa. Tampilan ini demo.
+                        desa.{{ demoPage ? ' Tampilan ini demo.' : '' }}
                     </p>
                 </div>
                 <div>
@@ -159,9 +190,23 @@ const links = [
                         </li>
                         <li>
                             <Link
-                                href="/kecamatan"
+                                href="/direktori"
                                 class="inline-flex min-h-11 items-center hover:text-white"
-                                >Direktori</Link
+                                >Kecamatan</Link
+                            >
+                        </li>
+                        <li>
+                            <Link
+                                href="/layanan"
+                                class="inline-flex min-h-11 items-center hover:text-white"
+                                >Layanan</Link
+                            >
+                        </li>
+                        <li>
+                            <Link
+                                href="/hasil"
+                                class="inline-flex min-h-11 items-center hover:text-white"
+                                >Hasil survei</Link
                             >
                         </li>
                         <li>
@@ -204,20 +249,23 @@ const links = [
                                 >Privasi</Link
                             >
                         </li>
-                        <li>
-                            <Link
-                                href="/demo/admin"
-                                class="inline-flex min-h-11 items-center hover:text-white"
-                                >Panel demo</Link
-                            >
-                        </li>
                     </ul>
                 </div>
                 <div>
                     <h2>Perhatian</h2>
-                    <p class="mt-3 text-[13px] leading-6">
+                    <p v-if="demoPage" class="mt-3 text-[13px] leading-6">
                         Kode dan nama pada halaman ini fiktif. Bukan layanan
                         atau hasil resmi Kabupaten Banyuwangi.
+                    </p>
+                    <p v-else class="mt-3 text-[13px] leading-6">
+                        Contoh fiktif tetap berlabel demo. Skor IPKP dan IPAK
+                        memakai jawaban tersimpan pada konfigurasi yang sudah
+                        mencapai target responden.
+                    </p>
+                    <p class="mt-3 text-[13px] leading-6">
+                        Halaman publik di luar contoh demo dapat mencatat
+                        kunjungan tanpa identitas.
+                        <Link href="/privasi#kunjungan" class="underline">Penjelasannya</Link>.
                     </p>
                 </div>
             </div>

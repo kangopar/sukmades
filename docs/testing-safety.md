@@ -39,7 +39,7 @@ Jangan memberi `ALL PRIVILEGES ON *.*` dan jangan memberi hak pada `sukmades`. B
 
 ## Cadangan dan latihan pulih
 
-Latihan ini tidak dijalankan pada tahap 7A. Dump basis operasional menyalin data penduduk ke berkas lain, dan pemulihan ke `sukmades` dapat menimpa data yang sedang dipakai.
+Latihan ini tidak dijalankan pada tahap 7A. Dump basis operasional menyalin data penduduk ke berkas lain, dan pemulihan ke `sukmades` dapat menimpa data yang sedang dipakai. Tahap 10B menjalankan latihan dari `sukmades_testing` ke `sukmades_restore`, lalu menghapus basis dan berkas dump setelah jumlah dan checksum cocok. Dump operasional tidak dibuat. Prosedur dan angka ada di `docs/recovery-runbook.md`.
 
 1. Buat basis kosong terpisah, misalnya `sukmades_restore`. Jangan memakai nama `sukmades` atau `sukmades_testing`.
 2. Dump basis sumber ke berkas di luar repositori.
@@ -56,6 +56,10 @@ mysql --host=127.0.0.1 --port=3306 sukmades_restore < ../sukmades-backup.sql
 ```
 
 Berkas dump tidak masuk repositori. Jangan mengarahkan pemulihan ke `sukmades`.
+
+## Jejak audit
+
+Baris `access_audit_logs` dan `operational_audits` ikut cadangan basis data. Tidak ada jangka hukum yang dikunci. Berkas CSV ekspor ditandai kedaluwarsa 7 hari di disk privat dan bukan pengganti cadangan. Tidak ada perintah penghapusan jejak. Tahap 9F tidak menjalankan purge pada `sukmades` atau `sukmades_testing`.
 
 ## Baseline 15 Oktober 2026
 

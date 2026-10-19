@@ -2,6 +2,890 @@
 
 ## [Unreleased]
 
+### 2026-10-19 15:22 WIB — Contoh lingkungan
+
+#### Fixed
+
+- Baris `=` yang tidak memiliki nama variabel dihapus dari `.env.example`.
+
+#### Dampak
+
+Tidak mengubah aplikasi yang sedang berjalan. Nilai rahasia tetap kosong.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+Perubahan dibaca pada diff `.env.example`. Tes aplikasi tidak dijalankan untuk baris ini.
+
+### 2026-10-19 14:21 WIB — Audit unduhan laporan dan halaman hasil
+
+#### Documentation
+
+- Audit unduhan PDF/Excel dan susunan halaman hasil ada di `docs/audits/2026-10-19-unduh-dan-hasil.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-unduh-dan-hasil.md`.
+
+### 2026-10-19 14:21 WIB — Unduhan laporan dan halaman hasil
+
+#### Fixed
+
+- PDF dan Excel laporan diunduh dari halaman yang sedang terbuka. Tautan tab baru yang tidak menyimpan berkas diganti. Jika berkas sudah siap, tautan Unduh berkas tetap ada di halaman Laporan.
+
+#### Changed
+
+- Halaman hasil menampilkan kartu indeks, empat angka ringkas, batang nilai rata-rata unsur, tabel kecamatan, dan tabel desa atau kelurahan. Tab IPKP dan IPAK serta saringan tahun tetap ada. Daftar tautan survei pada halaman itu dihapus.
+
+#### Dampak
+
+Angka publik tetap hanya dari konfigurasi yang mencapai target. Predikat mutu tidak ditampilkan. D-012 dan D-014 tetap terbuka. Identitas responden tidak ikut tampil. Halaman Laporan tidak diganti saat berkas diunduh.
+
+#### Migrasi
+
+Tidak ada migrasi. Cache skor rinci memakai kunci baru. Cache skor ringkas beranda tidak dihapus.
+
+#### Verifikasi
+
+- `php -l` dan Pint pada berkas PHP yang diubah lulus. `npm run build` lulus. PHPUnit tidak dijalankan.
+- Peramban `/hasil` menampilkan IPKP 62,47 dan IPAK 62,51, batang unsur, 24 kecamatan, dan halaman tabel desa. Lebar 390 menyusun kartu dalam satu kolom.
+- Peramban `/admin/laporan` tetap di halaman yang sama setelah PDF SPKP. Tautan unduh mengembalikan PDF 200. Audit: `docs/audits/2026-10-19-unduh-dan-hasil.md`.
+
+#### Documentation
+
+- Audit URL layanan, standar pelayanan, dan skor IPKP/IPAK ada di `docs/audits/2026-10-19-url-layanan-dan-skor.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-url-layanan-dan-skor.md`.
+
+### 2026-10-19 14:00 WIB — URL layanan dan skor IPKP/IPAK
+
+#### Changed
+
+- URL layanan memakai kecamatan, desa, dan nama layanan. Kode layanan yang sama di banyak desa tidak lagi menjadi satu alamat.
+- Halaman layanan menampilkan 14 komponen standar terbit, petugas pengaduan, SK pengaduan, dokumen SOP, dan rekognisi, serta skor layanan bila target responden tercapai.
+- Beranda dan halaman hasil menampilkan skor IPKP dan IPAK dari pengiriman terhitung. Konfigurasi yang belum mencapai target tetap tampil di daftar dan tidak masuk skor.
+
+#### Dampak
+
+Cuplikan panel tidak lagi menjadi syarat angka di halaman publik. D-014 tetap terbuka untuk wewenang role selain Super Admin. Identitas responden tidak ikut tampil.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- `vue-tsc --noEmit` lulus. `npm run build` lulus. Pint pada `PublicScore.php` lulus.
+- PHPUnit `test_homepage_uses_published_records_and_hides_private_content` lulus, 48 asersi. PHPUnit lain tidak dijalankan.
+- Peramban memeriksa beranda, hasil IPKP dan IPAK, serta layanan Desa Bangorejo pada lebar 390. Skor kabupaten 62,47 dan 62,51. Dua konfigurasi tidak masuk skor.
+- Audit: `docs/audits/2026-10-19-url-layanan-dan-skor.md`.
+
+### 2026-10-19 13:33 WIB — Audit beranda, layanan, dan hasil
+
+#### Documentation
+
+- Audit susunan publik dan unduhan tab baru ada di `docs/audits/2026-10-19-beranda-layanan-hasil.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-beranda-layanan-hasil.md`.
+
+### 2026-10-19 13:33 WIB — Beranda, desa, layanan, dan hasil survei
+
+#### Changed
+
+- Unduhan PDF dan matriks tidak lagi menampilkan daftar antrean. Berkas yang selesai dibuka di tab baru.
+- Beranda memakai satu gambar pelayanan desa dan pencarian berurutan kecamatan, desa, lalu layanan. Menu Wilayah menjadi Kecamatan.
+- Kartu desa membuka profil unit. Daftar layanan dan hasil survei punya halaman sendiri, dengan tab IPKP dan IPAK.
+
+#### Dampak
+
+Halaman laporan tetap terbuka saat berkas diunduh. Indeks publik tetap hanya dari cuplikan yang sudah disetujui. Survei yang statusnya terbit tampil di daftar hasil.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- `vue-tsc --noEmit` lulus. `npm run build` lulus. Pint pada berkas PHP yang diubah lulus.
+- Peramban lebar 1280 dan 390 memeriksa beranda, desa Bangorejo, daftar layanan, serta tab IPKP dan IPAK. PHPUnit tidak dijalankan.
+- Audit: `docs/audits/2026-10-19-beranda-layanan-hasil.md`.
+
+### 2026-10-19 12:52 WIB — Audit berkas laporan dan beranda
+
+#### Documentation
+
+- Audit unduhan PDF serta susunan beranda ada di `docs/audits/2026-10-19-berkas-dan-beranda.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-berkas-dan-beranda.md`.
+
+### 2026-10-19 12:52 WIB — Berkas laporan dan susunan beranda
+
+#### Fixed
+
+- Penyusunan PDF dan matriks Excel masuk antrean `reports`, sama dengan papan angka. Dua PDF yang tertahan di antrean `default` dipindahkan dan selesai.
+
+#### Changed
+
+- Menu publik menjadi Beranda, Wilayah, Layanan, Hasil survei, Survei, dan Tentang. Beranda menampilkan hitungan kecamatan dan layanan, kategori wilayah, kategori layanan, hasil yang sudah disetujui, lalu bantuan.
+
+#### Dampak
+
+Unduhan baru tidak lagi menunggu di antrean yang tidak dibaca worker. Angka beranda memakai data aplikasi ini, bukan angka portal SIPP.
+
+#### Migrasi
+
+Tidak ada migrasi. Pekerjaan lain di antrean `default` tidak dipindahkan.
+
+#### Verifikasi
+
+- `vue-tsc --noEmit` lulus. `npm run build` lulus. Pint pada tiga berkas PHP lulus.
+- Dua berkas PDF berstatus selesai dan ada di disk. PHPUnit tidak dijalankan.
+- Peramban lebar 1280 membuka beranda, menu Layanan, Hasil survei, dan pencarian kecamatan.
+- Audit: `docs/audits/2026-10-19-berkas-dan-beranda.md`.
+
+### 2026-10-19 12:29 WIB — Audit menu dan kunci papan
+
+#### Documentation
+
+- Audit susunan sidebar dan kunci filter ada di `docs/audits/2026-10-19-menu-dan-kunci-papan.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-menu-dan-kunci-papan.md`.
+
+### 2026-10-19 12:29 WIB — Menu sidebar dan kunci angka
+
+#### Changed
+
+- Dasbor dan laporan menyembunyikan filter serta unduhan sampai angka berstatus siap. Sidebar tetap dapat dipakai.
+- Urutan menu sidebar mengikuti Dasbor, layanan dan survei, laporan dan pengaduan, FAQ, lalu tiga grup bawah. Profil dan Keluar ditambahkan. Label panel dan teks peran di header dihapus.
+- Tombol Menu menutup dan membuka sidebar. Sakelar tema berada di kanan header.
+
+#### Dampak
+
+Pengguna tidak mengubah filter saat penyusunan angka masih berjalan. Antrean berkas tidak mengunci halaman yang angkanya sudah tampil.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- `vue-tsc --noEmit` lulus. `npm run build` lulus.
+- Peramban lebar 1366 memeriksa buka-tutup sidebar dan keadaan filter. PHPUnit tidak dijalankan.
+- Audit: `docs/audits/2026-10-19-menu-dan-kunci-papan.md`.
+
+### 2026-10-19 11:58 WIB — Audit filter desa laporan
+
+#### Documentation
+
+- Audit kegagalan angka laporan pada filter kecamatan dan desa ada di `docs/audits/2026-10-19-laporan-filter-desa.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-laporan-filter-desa.md`.
+
+### 2026-10-19 11:58 WIB — Angka laporan pada filter desa
+
+#### Fixed
+
+- Penyusunan laporan tidak lagi gagal ketika filter desa dipilih bersama kecamatannya. Wilayah yang tersimpan sudah dipersempit menjadi desa, dan pemeriksaan kecamatan sekarang menerima induk desa itu.
+
+#### Dampak
+
+Angka untuk filter kecamatan plus desa dapat disusun lagi. Tiga job yang sudah gagal tidak dihapus. Pengguna menekan Coba lagi agar permintaan baru masuk antrean `reports`. Izin wilayah yang berubah tetap menolak penyusunan.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- PHPUnit filter desa: 1 tes, 3 asersi, lulus.
+- Peramban tidak diuji. Audit: `docs/audits/2026-10-19-laporan-filter-desa.md`.
+
+### 2026-10-19 11:20 WIB — Audit R2
+
+#### Documentation
+
+- Audit tata letak, UAT integrasi, dan performa ada di `docs/audits/2026-10-19-pemulihan-r2.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-pemulihan-r2.md`.
+
+### 2026-10-19 11:20 WIB — Tata letak dasbor dan laporan
+
+#### Fixed
+
+- Kelompok laporan menempatkan volume di samping komposisi layanan, lalu tren di samping target, dengan rasio 8:4.
+- Menu PDF dan matriks memakai dropdown proyek. Toolbar unduhan terpisah dari panel informasi, dan tinggi tombol tidak lagi dipilih lewat selector tautan.
+- Setelah muat ulang, status berkas dibaca dari lima berkas terakhir milik pengguna yang sama. Berkas baru tidak dibuat hanya untuk mencari hasil lama.
+- Kartu distribusi, demografi, dan grafik desa dipasang saat ditampilkan, supaya grafik tersembunyi tidak tetap selebar nol.
+- KPI yang belum ada nilainya menampilkan “tidak tersedia”. Angka nol tetap nol.
+
+#### Changed
+
+- Skeleton papan mengikuti enam slot 8, 4, 8, 4, 6, dan 6.
+- Teks tunggu pengguna tidak lagi memakai istilah cangkang atau kueri.
+
+#### Dampak
+
+Filter, snapshot, penjaga generasi, dan pemulihan R1.2 tidak dibuat ulang. UAT peramban dan target waktu tidak lulus karena belum diukur. 12A tidak ditutup. 12B dan deploy tidak dimulai.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- Node 21 tes pemulihan papan dan alur survei, lulus. `vue-tsc --noEmit` lulus. `npm run build` lulus.
+- PHPUnit halaman laporan pada basis uji: 1 tes, 230 asersi, lulus. Proses 19,8 detik termasuk migrasi, bukan waktu halaman.
+- Basis uji `sukmades_testing` punya 0 pengiriman. Peramban, tangkapan layar, peran, dan sampel waktu NOT RUN. Paket laporan dua koneksi tetap residual.
+- Audit: `docs/audits/2026-10-19-pemulihan-r2.md`.
+
+### 2026-10-19 11:06 WIB — Audit R1.2
+
+#### Documentation
+
+- Audit koreksi batas tunggu dan pemulihan grafik ada di `docs/audits/2026-10-19-pemulihan-r1-2.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-pemulihan-r1-2.md`.
+
+### 2026-10-19 11:06 WIB — Koreksi batas tunggu dan pemulihan grafik
+
+#### Fixed
+
+- Batas tunggu dipasang sebelum permintaan papan, termasuk coba lagi. Tiap permintaan menyimpan pembatalannya sendiri, sehingga selesai dari permintaan lama tidak menghapus permintaan baru.
+- Deadline mengikuti siklus konteks, bukan peta filter yang menetap. Dasbor, laporan, dan versi instrumen tidak saling memakai sisa waktu.
+- Grafik yang gagal dimuat dipulihkan pada instance halaman itu. KPI yang sudah tampil tetap di tempatnya.
+- Muatan awal papan punya batas waktu dan pembatalan sendiri. Kesalahan HTTP diikat ke permintaan itu.
+- Timer pencarian anak dibatalkan ketika induk berubah, supaya hasil lama tidak mengisi pilihan yang sudah direset.
+
+#### Changed
+
+- Angka papan diminta sebagai prop opsional Inertia, bukan prop tertunda yang dimuat otomatis. Halaman yang meminta `papan` memasang token pembatalan dan batas waktu.
+- Amplop papan menulis strategi `repeatable-read` hanya bila isolasi sesi MySQL terbaca `REPEATABLE-READ`. Bila belum ada transaksi luar, tingkat itu dipasang sebelum transaksi dimulai.
+
+#### Dampak
+
+Filter, label terpilih, Semua tahun, paket snapshot, dan penjaga generasi tidak dibuat ulang. Target waktu 1,5 detik tetap terbuka. D-011, D-033, dan D-036 tidak diubah. R2 tidak dimulai.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- Node 15 tes batas waktu dan pemulihan, lulus. `vue-tsc --noEmit` lulus. `npm run build` lulus.
+- PHPUnit isolasi sesi dan token versi: 2 tes lulus. Paket snapshot yang sudah ada: 1 tes, 19 asersi, lulus. Cangkang dasbor: 1 tes, 79 asersi, lulus; proses itu 16,3 detik termasuk migrasi uji, dan asersi cangkang di bawah 1,5 detik lulus sekali. Bukan p95.
+- Koneksi uji `sukmades_testing` membaca `REPEATABLE-READ`. Dua koneksi pada tabel probe yang sudah commit melihat nilai lama selama transaksi pertama. Paket laporan dengan dua koneksi selama `readSnapshot` tidak dijalankan.
+- Peramban operasional tidak dipakai untuk injeksi kegagalan. Back, Forward, dan deep link id di luar 20 hasil tidak diulang di peramban.
+- Audit: `docs/audits/2026-10-19-pemulihan-r1-2.md`.
+
+### 2026-10-19 10:39 WIB — Audit R1.1
+
+#### Documentation
+
+- Audit koreksi paket papan dan filter ada di `docs/audits/2026-10-19-pemulihan-r1-1.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-pemulihan-r1-1.md`.
+
+### 2026-10-19 10:39 WIB — Koreksi paket papan dan filter dasbor
+
+#### Fixed
+
+- KPI, grafik, daftar terakhir, dan cutoff satu paket papan dibaca dari satu transaksi baca. Hasil generasi baru tidak ditulis di bawah identitas generasi lama.
+- Identitas hanya mengisi baris yang sudah ada di paket. Daftar terakhir tidak diganti dengan kueri terkini, dan nama tidak masuk cache bersama.
+- Batas tunggu papan memakai waktu dinding per filter. Permintaan lama tidak menimpa filter baru. Kegagalan muat awal dan kegagalan berkas grafik menampilkan coba lagi.
+- Filter dasbor dan laporan memakai combobox yang sama dengan halaman Layanan. Id terpilih yang sah di luar 20 hasil pertama tetap punya label. Tahun kosong berarti seluruh waktu, sama dengan kueri server tanpa tanggal.
+
+#### Changed
+
+- Paket papan tidak memakai cache agregat 30 detik. Kunci papan tetap tanpa watermark. Watermark disimpan sebagai metadata paket.
+
+#### Dampak
+
+Pembacaan paket menahan riwayat undo selama puluhan detik pada data kabupaten, tanpa mengunci baris. Target 1,5 detik belum terpenuhi. D-011, D-033, D-036, dan batas identitas tidak diubah. R2 tidak dimulai.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+`vue-tsc --noEmit` dan `npm run build` lulus. Tes deadline Node 2 lulus. PHPUnit paket, generasi, target belum tercapai, izin dicabut, saringan, dan sewa lulus di `sukmades_testing`. Cangkang sekali 3,47 detik lalu ulangan lulus. Peramban satu sampel: kabupaten sekitar 22 detik dokumen dan 48 detik sampai grafik; filter kecamatan menampilkan 16.040. Bukan p95. Audit: `docs/audits/2026-10-19-pemulihan-r1-1.md`.
+
+### 2026-10-19 09:44 WIB — Audit R1
+
+#### Documentation
+
+- Audit pemulihan dasbor dan laporan ada di `docs/audits/2026-10-19-pemulihan-r1.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah perilaku di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-19-pemulihan-r1.md`.
+
+### 2026-10-19 09:44 WIB — Pemulihan dasbor dan laporan
+
+#### Fixed
+
+- `/admin` dan `/admin/laporan` menampilkan angka dan grafik lagi setelah pekerjaan penyusunan selesai di antrean `reports`.
+- Halaman menunggu memakai kerangka kartu dan grafik, tidak menutup seluruh menu, dan berhenti setelah batas tunggu atau keadaan gagal.
+- Hasil yang sudah selesai tetap dapat dibaca bila ada tanggapan baru. Waktu penyusunan tertulis. Sewa antrean berpemilik, sehingga pekerjaan lama tidak melepas sewa yang lebih baru.
+
+#### Changed
+
+- `retry_after` bawaan antrean database dan Redis menjadi 210 detik, di atas timeout pekerjaan 180 detik. Sewa papan menjadi 210 detik.
+- Kunci cache papan tidak lagi memuat watermark. Cakupan, stempel kelayakan, dan versi skor tetap di kunci.
+
+#### Dampak
+
+Tanpa pekerja antrean `reports`, angka tetap berstatus sedang disusun dan tidak berputar tanpa batas. Enam pekerjaan outbox yang sudah ada tidak diproses. Dua puluh satu pekerjaan papan yang tertahan di antrean `default` dihapus karena kuncinya sudah tidak dipakai. Rumus, D-011, D-033, D-036, dan identitas terbatas tidak diubah.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+`test_board_flight_keeps_finished_numbers_and_an_owned_lease` lulus, 22 assertion. `test_board_shell_stays_separate_from_the_heavy_payload` gagal sekali pada 1,70 detik lalu lulus pada ulangan, 79 assertion. Itu bukan p95. `npm run types:check` dan `npm run build` lulus. Peramban menampilkan kartu dan grafik. Rincian ada di audit. Yang belum diuji tetap belum diuji. Audit: `docs/audits/2026-10-19-pemulihan-r1.md`.
+
+### 2026-10-17 22:56 WIB — Audit Tahap 11
+
+#### Documentation
+
+- Audit mencatat keputusan NO-GO untuk deploy. Tidak ada perubahan perilaku aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak memigrasi, tidak memulihkan, dan tidak mengubah layanan yang sedang berjalan.
+
+#### Verifikasi
+
+Tidak ada tes baru. Hasil 10A dan 10B tidak diulang. Audit: `docs/audits/2026-10-17-tahap-11.md`.
+
+### 2026-10-17 22:56 WIB — Catatan kesiapan rilis
+
+#### Documentation
+
+- Catatan NO-GO, daftar periksa, dan runbook deploy ada di `docs/release-readiness.md` dan `docs/deploy-runbook.md`.
+- Contoh lingkungan menyebut `SURVEY_DATASET_MODE` dan `SURVEY_AGGREGATE_CACHE`. Keduanya sudah punya nilai bawaan di konfigurasi. Tidak ada rahasia.
+
+#### Dampak
+
+Tidak ada deploy. Angka laporan dan data lokal tidak diubah.
+
+#### Migrasi
+
+Tidak ada migrasi baru. Migrasi 17 Oktober yang sudah ada tetap maju saja. Jangan menjalankan `down()` pada basis aplikasi.
+
+#### Verifikasi
+
+Tidak ada PHPUnit, UAT, atau benchmark baru. Yang belum diuji tetap tertulis belum diuji. Audit: `docs/audits/2026-10-17-tahap-11.md`.
+
+### 2026-10-17 22:48 WIB — Audit Tahap 10B
+
+#### Documentation
+
+- Audit mencatat angka kapasitas dan latihan pulih yang benar-benar diukur. Perilaku aplikasi tidak diubah pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah buffer pool, tidak menghapus 300 ribu pengiriman sintetis, dan tidak memulai tahap 11.
+
+#### Verifikasi
+
+Angka ada di entri di bawah dan di `docs/audits/2026-10-17-tahap-10b.md`. Skala sejuta, 5 kiriman per detik, stampede cache, dan PDF besar tidak dijalankan sampai selesai.
+
+### 2026-10-17 22:48 WIB — Harapan tes pemulihan agregasi
+
+#### Changed
+
+- Tes antrean menghitung job agregasi dan job masukan secara terpisah.
+- Penolakan pembatalan diuji pada akun tanpa penugasan. Super Admin tidak lagi diharapkan ditolak, sesuai D-037.
+
+#### Dampak
+
+Tidak ada perubahan perhitungan atau izin aplikasi. Basis operasional tidak ditulis.
+
+#### Migrasi
+
+Tidak ada.
+
+#### Verifikasi
+
+`SurveyAggregationTest` putaran pertama: 11 tes, 8 lulus, 3 gagal. Tiga tes itu diulang setelah harapan diperbaiki: 3 lulus, 45 asersi. Probe 100 ribu dan latihan pulih ada di audit. Skala sejuta tidak selesai. Audit: `docs/audits/2026-10-17-tahap-10b.md`.
+
+### 2026-10-17 21:59 WIB — Audit Tahap 10A
+
+#### Documentation
+
+- Audit mencatat matriks peran dan menu yang benar-benar dijalankan, plus kasus yang tetap NOT RUN. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah izin dan tidak memulai tahap 10B.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-10a.md`.
+
+### 2026-10-17 21:59 WIB — UAT peran dan label validasi FAQ
+
+#### Changed
+
+- Pesan validasi FAQ memakai label Pertanyaan, Jawaban, Nama kategori, dan Urutan.
+- `uat:provision` menambah Kecamatan A dan B, Desa A1, A2, B1, Kelurahan A3, akun lintas scope, serta satu konfigurasi sintetis. Perintah tetap menolak koneksi selain `sukmades_testing`.
+
+#### Dampak
+
+Akun dan data UAT hanya tertulis di basis uji. Basis operasional tidak diubah. Sandi tidak masuk dokumen.
+
+#### Migrasi
+
+Tidak ada migrasi baru.
+
+#### Verifikasi
+
+HTTP pada `http://127.0.0.1:8001` mencatat status menu delapan akun. Peramban menyimpan draf FAQ dan mengulang validasi kosong. Survei, cooldown 168 jam, unggah bukti, dan sebagian mutasi menu tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-10a.md`.
+
+### 2026-10-17 21:34 WIB — Audit Tahap 9H
+
+#### Documentation
+
+- Audit mencatat statistik kunjungan, batas penanda sesi, dan cakupan wilayah. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak menambah tayangan dan tidak memulai tahap 10A.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9h.md`.
+
+### 2026-10-17 21:34 WIB — Statistik kunjungan situs
+
+#### Added
+
+- Tayangan halaman publik, sesi, tren, dan halaman populer. Panel `/admin/statistik-pengunjung` mengikuti `analytics.view`.
+- Ringkasan beranda membaca agregat tujuh hari. Keputusan metrik dan retensi ada di D-038.
+
+#### Security
+
+- Endpoint menolak skema di luar allowlist, prefetch, bot, dan origin asing. Token, query, NIK, biodata, URL lengkap, dan IP mentah tidak masuk tabel kunjungan.
+- Halaman global tidak disalin ke desa. Reviewer tidak dapat membuka statistik.
+
+#### Dampak
+
+Kegagalan pencatatan tidak menahan halaman atau survei. Jejak rinci bertahan 30 hari dan agregat 13 bulan. Keduanya dapat diubah di konfigurasi.
+
+#### Migrasi
+
+`2026_10_17_230000_add_visit_statistics`. `AccessCatalogSeeder` memasang `analytics.view`.
+
+#### Verifikasi
+
+`VisitStatisticsTest` dan `FaqPublicTest`: 8 tes, 214 assertion, lulus. `vue-tsc` dan `npm run build` lulus. Peramban lokal memeriksa beranda, FAQ, privasi, direktori demo, dan panel statistik. Kasus web VIS01 sampai VIS04 tidak dijalankan. Suite penuh tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-9h.md`.
+
+### 2026-10-17 20:58 WIB — Audit Tahap 9G
+
+#### Documentation
+
+- Audit mencatat CMS FAQ, sanitasi jawaban, cache publik, dan batas beranda. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak menerbitkan pertanyaan dan tidak mengaktifkan statistik kunjungan. Tahap 9H belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9g.md`.
+
+### 2026-10-17 20:58 WIB — CMS FAQ dan beranda
+
+#### Added
+
+- Kategori, draf, pratinjau, terbit, turunkan, dan arsip FAQ. Halaman publik serta potongan beranda membaca cache catatan terbit.
+- Beranda menampilkan direktori kecamatan, layanan yang standarnya terbit, survei berjalan, dan survei tutup. Hasil agregat hanya dari cuplikan yang `published_at`-nya terisi.
+
+#### Changed
+
+- Label demo pada kerangka publik hanya tampil di halaman contoh. Beranda tidak lagi memakai `faqItems` fixture.
+
+#### Security
+
+- Jawaban dibersihkan di server. Script, event handler, dan URL berbahaya dibuang. Role tanpa izin tidak dapat menulis lewat endpoint. Identitas, kritik, alasan, dan tindak lanjut tidak masuk props beranda. Slot kunjungan tetap kosong.
+
+#### Dampak
+
+Tidak ada pertanyaan resmi yang disalin dari fixture. Basis operasional `sukmades` menerima tabel dan izin baru, tanpa baris FAQ.
+
+#### Migrasi
+
+`2026_10_17_220000_add_faqs`. `AccessCatalogSeeder` menyelaraskan izin.
+
+#### Verifikasi
+
+`FaqPublicTest` 2 tes, 69 assertion, lulus. `PublicPagesTest` 2 tes, 123 assertion, lulus. `vue-tsc --noEmit` dan `npm run build` lulus. PHPUnit penuh tidak dijalankan. UAT web SA11 tidak dijalankan. Peramban membuka beranda, satu survei berjalan, FAQ kosong, dan pengelola FAQ tanpa menyimpan draf. Audit: `docs/audits/2026-10-17-tahap-9g.md`.
+
+### 2026-10-17 20:40 WIB — Audit Tahap 9F
+
+#### Documentation
+
+- Audit mencatat pemisahan riwayat akses dan audit operasional, batas ekspor, serta retensi yang belum dijalankan sebagai purge. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah isi jejak atau data survei. Tahap 9G belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9f.md`.
+
+### 2026-10-17 20:40 WIB — Riwayat akses dan audit operasional
+
+#### Added
+
+- Kolom modul, hasil, dan correlation ID pada kedua jejak. Saringan aktor, modul, aktivitas, hasil, wilayah, dan tanggal, dengan paginasi server dan detail yang hanya dibaca.
+- Izin `audits.export` untuk Super Admin dan Auditor. Ekspor paling lama 31 hari. Lebih dari 200 baris masuk antrean ke disk privat dan ditandai kedaluwarsa 7 hari.
+- Jejak masuk berhasil, masuk gagal, keluar, penolakan akses, permintaan ekspor laporan, serta penolakan jeda dan publikasi hasil yang masih tertahan.
+
+#### Security
+
+- Login gagal tidak menyimpan nama akun atau sandi. Before/after hanya field yang diizinkan. Correlation ID acak dan tidak memuat data pengguna. Jejak tanpa wilayah tetap membutuhkan `audits.global.view`. Halaman tidak mengedit atau menghapus baris. Penulisan jejak tidak memanggil dirinya sendiri.
+
+#### Dampak
+
+Membuka halaman jejak tidak menambah baris. Jeda dan publikasi hasil tetap tidak mengubah konfigurasi. Basis operasional `sukmades` menerima kolom, indeks, tabel ekspor, dan izin baru. Tidak ada purge.
+
+#### Migrasi
+
+`2026_10_17_210000_extend_audit_logs`. `AccessCatalogSeeder` menyelaraskan izin.
+
+#### Verifikasi
+
+`AuditTrailTest` 5 tes, 88 assertion, lulus. Uji jejak tanpa wilayah dan login: 2 tes, 21 assertion, lulus. `vue-tsc --noEmit` dan `npm run build` lulus sebelum penghapusan impor yang tidak terpakai. PHPUnit penuh tidak dijalankan. UAT web SA13 tidak dijalankan. Peramban Super Admin membuka kedua daftar, satu detail, dan halaman kedua tanpa mengirim ekspor. Audit: `docs/audits/2026-10-17-tahap-9f.md`.
+
+
+#### Documentation
+
+- Audit mencatat alur tugas, pemetaan status lama, dan batas uji versi. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah skor, komentar, atau tugas operasional. Tahap 9F belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9e2.md`.
+
+### 2026-10-17 19:52 WIB — Tindak lanjut yang berfungsi
+
+#### Added
+
+- Detail tugas, linimasa, PIC, tenggat WIB, prioritas, bukti privat, verifikator, dan alasan pembukaan ulang pada tindak lanjut yang sudah ada.
+- Grafik status serta selesai dibanding terlambat. Pemberitahuan internal tanpa email atau WhatsApp.
+
+#### Changed
+
+- Status lama `closed` menjadi `completed` dan riwayatnya disimpan sebagai peristiwa migrasi. Case terkait mengikuti selesai dan buka kembali. Penutupan massal tidak lagi menyelesaikan tugas.
+
+#### Security
+
+- Pelaksana non-Super Admin tidak memverifikasi pekerjaannya sendiri. Override Super Admin membutuhkan alasan. Unduhan bukti memeriksa wilayah dan path. Dua perubahan dengan versi yang sama tidak saling menimpa.
+
+#### Dampak
+
+Menutup tugas tidak menghapus komentar, alasan, atau kontribusi skor. Basis operasional `sukmades` menerima kolom dan izin baru. Tidak ada tugas operasional yang dibuat.
+
+#### Migrasi
+
+`2026_10_17_200000_extend_follow_ups`. `AccessCatalogSeeder` menyelaraskan izin.
+
+#### Verifikasi
+
+`FollowUpWorkflowTest` 6 tes, 71 assertion, lulus. Uji berkas diulang: 1 tes, 9 assertion, lulus. `MasterDataTest`, `FeedbackCaseTest`, dan uji peran baca: 19 tes, 565 assertion, lulus. `vue-tsc --noEmit` dan `npm run build` lulus. PHPUnit penuh tidak dijalankan. UAT web SA10 tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-9e2.md`.
+
+### 2026-10-17 19:26 WIB — Audit Tahap 9E.1
+
+#### Documentation
+
+- Audit mencatat case masukan, batas teks asli, dan backfill yang tidak dijalankan pada basis operasional. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah skor atau isi komentar. Tahap 9E.2 belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9e1.md`.
+
+### 2026-10-17 19:26 WIB — Kritik, saran, dan alasan nilai rendah
+
+#### Added
+
+- Menu Kritik dan Saran serta Alasan Nilai Rendah. Case merujuk komentar atau alasan asli, dengan triase, penugasan, tautan tindak lanjut, dan grafik jumlah.
+- Job ingest terpisah dari agregasi, receipt unik, dan perintah `feedback:backfill` dengan dry-run serta pos pemeriksaan.
+
+#### Changed
+
+- Izin `feedback.view`, `feedback.triage`, dan `feedback.assign` mengikuti matrix. Super Admin menerima ketiganya lewat katalog. Admin Desa tidak menugaskan petugas.
+
+#### Security
+
+- Teks tampilan dibersihkan dari tag. Pencarian 16 digit tidak dipakai. Identitas responden tetap tersensor tanpa izin khusus. Aksi massal gagal seluruhnya bila ada satu baris di luar cakupan.
+
+#### Dampak
+
+Pengiriman baru dapat membuka case setelah commit. Menutup case tidak mengubah indeks. Basis operasional `sukmades` menerima tabel dan izin, tanpa backfill historis.
+
+#### Migrasi
+
+`2026_10_17_190000_add_feedback_cases`. `AccessCatalogSeeder` menyelaraskan izin.
+
+#### Verifikasi
+
+`FeedbackCaseTest` 10 tes, 172 assertion, lulus. `SurveyIntegrityTest` 11 tes, 299 assertion, lulus. `SurveySubmissionTest` 14 tes, 217 assertion, lulus. `vue-tsc --noEmit` dan `npm run build` lulus. Halaman kosong kedua menu dibuka di peramban lokal. PHPUnit penuh, UAT web SA09, dan backfill operasional tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-9e1.md`.
+
+### 2026-10-17 18:18 WIB — Audit Tahap 9D
+
+#### Documentation
+
+- Audit mencatat siklus versi instrumen, izin domain instrumen, dan batas satu pertanyaan per unsur. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah skor atau slot rilis. Tahap 9E.1 belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9d.md`.
+
+### 2026-10-17 18:18 WIB — Pengelolaan instrumen sampai pertanyaan
+
+#### Added
+
+- Draf, tinjauan, aktivasi, arsip, klon, urutan, perbandingan, dan pratinjau instrumen. Izinnya `instruments.view`, `instruments.create`, `instruments.update`, `instruments.review`, `instruments.activate`, dan `instruments.archive`.
+
+#### Changed
+
+- Versi yang sudah dipakai tidak diubah di tempat. Konfigurasi lama tetap pada paket lama. Slot rilis resmi hanya berpindah bila sumber versi sudah `regulator_matched`. Persetujuan pemilik tidak mengisi status itu.
+- Rilis aktif tetap berstatus `frozen`. Hanya satu slot `spkp` atau `spak`. Beberapa pertanyaan pada satu unsur tidak dapat diaktifkan.
+
+#### Dampak
+
+Migrasi `2026_10_17_180000_add_instrument_version_lifecycle` menambah `source_verification`, `review_note`, `cloned_from_id`, dan `scoring_policy`. Versi pada instrumen yang sudah `verified` diisi `owner_recorded`, bukan `regulator_matched`. Rumus 9B.1 tidak berubah. Katalog izin lokal perlu `AccessCatalogSeeder` sekali. Tahap 9E.1 belum dimulai.
+
+#### Verifikasi
+
+`InstrumentManagementTest` 7 tes, 79 assertion, lulus pada `sukmades_testing`. `MasterDataTest` 8 tes, 382 assertion, lulus. `SurveyIntegrityTest` 11 tes, 299 assertion, lulus. `AccessControlTest` 20 tes, 498 assertion, lulus. `vue-tsc --noEmit` lulus. `npm run build` lulus. PHPUnit penuh tidak dijalankan. UAT web tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-9d.md`.
+
+### 2026-10-17 17:39 WIB — Audit Tahap 9C
+
+#### Documentation
+
+- Audit mencatat loader global, grup Survey, dan menu yang sengaja tidak dipasang. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah navigasi. Tahap 9D belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9c.md`.
+
+### 2026-10-17 17:39 WIB — Loader global dan grup Survey
+
+#### Changed
+
+- Penanda HTML tampil sampai Vue siap. Perpindahan halaman memakai overlay tanpa jeda minimum. Filter dan paginasi pada URL yang sama memakai indikator lokal.
+- Menu operasional memakai grup Survey untuk Instrumen dan Konfigurasi. Label Lainnya dihapus. Menu yang belum punya halaman tidak dipasang.
+
+#### Dampak
+
+Tidak ada migrasi. Rumus laporan tidak berubah. Penanda boot tidak menutup waktu tunggu server sebelum HTML terkirim. Tahap 9D belum dimulai.
+
+#### Verifikasi
+
+`vue-tsc --noEmit` dan build frontend lulus. Satu tes login pada `sukmades_testing` lulus. Peramban lokal memeriksa perpindahan Inertia, grup Survey, detail instrumen, menu ponsel, collapse demo, dan keluar. PHPUnit lengkap tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-9c.md`.
+
+### 2026-10-17 16:35 WIB — Audit Tahap 9B.2
+
+#### Documentation
+
+- Audit mencatat target kueri kabupaten tanpa cache yang belum memenuhi, terpisah dari cangkang halaman yang sudah tidak menyusun angka. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah jawaban atau antrean. Tahap 9C belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9b2.md`.
+
+### 2026-10-17 16:35 WIB — Cangkang laporan terpisah dari angka berat
+
+#### Changed
+
+- Dasbor dan laporan mengirim cangkang lebih dulu. Angka grafik dimuat terpisah dan, bila cache hidup, disusun satu job.
+- Saringan wilayah mencari di server. Grafik dimuat saat papan dibuka. PDF dan matriks dari tombol laporan masuk antrean privat.
+
+#### Dampak
+
+Tidak ada migrasi. Basis operasional tidak diukur ulang dan tidak ditulis. Rumus 9B.1 tetap. Target kueri kabupaten tanpa cache belum memenuhi. Tahap 9C belum dimulai.
+
+#### Verifikasi
+
+Delapan tes laporan pada `sukmades_testing` lulus, termasuk cangkang, satu job untuk dua permintaan, PDF yang tidak berganda, dan rumus keluarga. Build frontend selesai. UAT peramban tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-9b2.md`.
+
+### 2026-10-17 16:07 WIB — Audit Tahap 9B.1
+
+#### Documentation
+
+- Audit mencatat pemisahan indeks keluarga dan batas data operasional yang belum diukur. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah jawaban atau ringkasan. Tahap 9B.2 belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9b1.md`.
+
+### 2026-10-17 16:07 WIB — Indeks keluarga terpisah dari komposisi pengiriman
+
+#### Fixed
+
+- Kartu demografi tidak lagi menampilkan indeks dari jumlah skor seluruh keluarga.
+- Jawaban tidak berlaku tidak masuk penyebut skor pengiriman atau ringkasan unsur.
+- Cache laporan dan poster ikut berubah bila target konfigurasi berubah tanpa kiriman baru.
+
+#### Changed
+
+- Indeks memakai bobot unsur versi tersimpan. Kolom Excel IPKP mengisi slot template yang bernama IKM, dengan keterangan pemetaan. Predikat tetap salinan interval.
+
+#### Dampak
+
+Tidak ada migrasi. Basis operasional tidak dihitung ulang. D-011, D-033, dan D-036 tetap. D-012 tetap terbuka. Tahap 9B.2 belum dimulai.
+
+#### Verifikasi
+
+Uji keluarga, laporan, jawaban tidak berlaku, pengiriman ulang, pembatalan, dan retry worker lulus pada `sukmades_testing`. Build frontend selesai. Audit: `docs/audits/2026-10-17-tahap-9b1.md`.
+
+### 2026-10-17 15:35 WIB — Audit sisa matriks Tahap 9A
+
+#### Documentation
+
+- Audit mencatat penutupan N05 sampai N08 dan sisa matriks baca. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen tidak mengubah data jawaban. Tahap 9B belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9a.md`.
+
+### 2026-10-17 15:35 WIB — Matriks baca Pimpinan, Auditor, dan Reviewer
+
+#### Changed
+
+- Pimpinan dan Auditor membaca layanan serta standar pada wilayah penugasannya. Auditor membaca tindak lanjut. Reviewer meninjau konfigurasi tanpa menerbitkan.
+- D-037 mencatat kewenangan Super Admin untuk domain yang izinnya terdaftar, termasuk instrumen, masukan, FAQ, dan statistik ketika modul itu ada.
+
+#### Dampak
+
+Tidak ada migrasi. Katalog role operasional diselaraskan. Role lain tidak menerima jeda, identitas, atau publikasi hasil. D-012 dan D-014 untuk role selain Super Admin tetap terbuka. Tahap 9B belum dimulai.
+
+#### Verifikasi
+
+21 tes PHPUnit lulus, 506 assertion, pada `sukmades_testing`. UAT web tidak dijalankan. Audit: `docs/audits/2026-10-17-tahap-9a.md`.
+
+### 2026-10-17 15:25 WIB — Audit Tahap 9A
+
+#### Documentation
+
+- Audit Tahap 9A mencatat fixture jejak yang gagal lalu lulus setelah `context` diisi. Tidak ada perubahan aplikasi pada entri ini.
+
+#### Dampak
+
+Dokumen audit tidak mengubah izin, laporan, atau data. Tahap 9B belum dimulai.
+
+#### Verifikasi
+
+Hasil uji ada di entri implementasi di bawah. Audit: `docs/audits/2026-10-17-tahap-9a.md`.
+
+### 2026-10-17 15:25 WIB — Super Admin memegang seluruh izin katalog
+
+#### Changed
+
+- Template Super Admin menerima setiap izin terdaftar, termasuk identitas, jeda, cuplikan, dan publikasi hasil. D-037. D-014 tetap terbuka untuk role lain.
+- Admin Desa membaca dan mengekspor agregat unitnya. Admin Kecamatan membaca layanan dan standar. Auditor mengekspor agregat. Reviewer tetap tanpa laporan.
+- PDF, Excel, dan menu unduh memakai `reports.export`. Cache poster tidak menyimpan identitas. Jejak tanpa wilayah membutuhkan `audits.global.view`.
+- Super Admin dapat menyetujui pengajuan sendiri hanya dengan alasan yang diaudit.
+
+#### Dampak
+
+Akun nonaktif tetap ditolak. Jawaban historis dan isi jejak tidak diubah. Tidak ada migrasi. Katalog role pada basis operasional diselaraskan. D-012 tetap terbuka. Tahap 9B belum dimulai.
+
+#### Verifikasi
+
+Empat kelas PHPUnit lulus setelah satu perbaikan fixture. Build frontend selesai. Audit: `docs/audits/2026-10-17-tahap-9a.md`.
+
 ### 2026-10-17 14:43 WIB — Matriks Excel mengikuti template pelaporan mandiri
 
 #### Changed

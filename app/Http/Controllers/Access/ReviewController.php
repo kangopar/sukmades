@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Access;
 
 use App\Domain\Access\EffectiveAccess;
+use App\Domain\Access\ReviewGate;
 use App\Http\Controllers\Controller;
 use App\Models\ReviewSubmission;
 use App\Models\Territory;
@@ -35,9 +36,10 @@ class ReviewController extends Controller
         return response()->json(['id' => $submission->id], 201);
     }
 
-    public function approve(ReviewSubmission $submission): JsonResponse
+    public function approve(Request $request, ReviewSubmission $submission, ReviewGate $gate): JsonResponse
     {
-        $this->authorize('review', $submission);
+        $user = $this->actor($request);
+        $gate->authorize($user, $submission, $request->input('override_alasan'));
         $submission->update(['status' => 'approved']);
 
         return response()->json(['status' => $submission->status]);

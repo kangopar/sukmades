@@ -1,117 +1,85 @@
 # Pengujian website SUKMADES
 
-Diperbarui 15 Oktober 2026 pukul 14:38 WIB. Lingkungan: `http://127.0.0.1:8001`, basis `sukmades_testing`, PHP 8.4.26. Bukan basis operasional. Akun dan sandi tidak ditulis di dokumen ini. Perintah `php artisan uat:provision` hanya jalan bila koneksi efektif adalah `sukmades_testing`.
+Catatan R2 pada 19 Oktober 2026 pukul 11:20 WIB tidak mengganti UAT 10A. Tata letak dasbor dan laporan diselaraskan pada kode. Basis uji `sukmades_testing` punya 0 pengiriman, sehingga hard reload, filter, peran, tema, lebar layar, dan sampel waktu tidak dijalankan. Tidak ada tangkapan layar. Angka 22 detik pada R1.1 tetap satu sampel lama, bukan p95 dan bukan hasil R2. Paket laporan dua koneksi tetap belum diuji. Rincian ada di `docs/audits/2026-10-19-pemulihan-r2.md`.
 
-Panduan kasus asal tetap di `docs/reviews/2026-10-15/04-panduan-uji-web.md`. Hasil di bawah hanya untuk langkah yang benar-benar dijalankan. 403 pada URL tanpa izin adalah hasil yang benar, bukan bug.
+Catatan R1.2 pada 19 Oktober 2026 pukul 11:06 WIB tidak mengukur ulang peramban operasional dan tidak mengganti UAT 10A. Pemulihan batas waktu, chunk, dan muatan awal diuji dengan renderer Vue dalam memori. Injeksi kegagalan di peramban operasional tidak dijalankan. Back, Forward, dan tautan langsung id di luar 20 hasil tidak diulang. Angka 22 detik dan 48 detik pada R1.1 tetap satu sampel, bukan p95. Rincian ada di `docs/audits/2026-10-19-pemulihan-r1-2.md`.
 
-## Matriks menu aktual
+Catatan R1.1 pada 19 Oktober 2026 pukul 10:39 WIB tidak mengganti UAT 10A. Pemeriksaan itu memakai `http://127.0.0.1:8000` dan basis operasional, satu sampel, bukan p95. Tanpa filter, dokumen sekitar 22 detik dan grafik terlihat sekitar 48 detik, angka 299.953 pengiriman valid. Filter satu kecamatan menampilkan 16.040 serta grafik garis dan donat. Filter memakai satu combobox per bidang. Lebar 768 px tidak ditangkap terpisah setelah perbaikan tinggi kontrol. Rincian dan daftar NOT RUN ada di `docs/audits/2026-10-19-pemulihan-r1-1.md`.
 
-Sumber izin: `RoleCatalog`. Menu Instrumen memakai izin `standards.view`, jadi Admin Desa dan Reviewer melihat Instrumen. `reports.export` ada pada Admin Kecamatan dan Pimpinan, tidak pada Super Admin. `standards.publish`, jeda, dan penerbitan hasil tidak diberikan. `reports.snapshot` tidak dipasang pada role.
+Hasil di bawah adalah UAT tahap 10A pada 17 Oktober 2026 pukul 21:59 WIB. Server `http://127.0.0.1:8001` memakai basis `sukmades_testing` dan pengguna `sukmades_testing`. Basis operasional `sukmades` tidak disentuh. Riwayat 15 Oktober 2026 pukul 14:38 WIB tetap riwayat dan tidak disalin sebagai hasil putaran ini. Tahap 11 tidak mengulang UAT. Kasus yang bertanda NOT RUN tetap NOT RUN. Akun dan sandi tidak ditulis di dokumen ini. Perintah `php artisan uat:provision` hanya jalan setelah `DATABASE()` dan `CURRENT_USER()` cocok dengan basis uji.
 
-| Menu | Super Admin | Kecamatan | Desa dan kelurahan | Reviewer | Pimpinan | Auditor |
-| --- | --- | --- | --- | --- | --- | --- |
-| Dasbor | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 |
-| Laporan | terlihat, 200 | terlihat, 200 | 403 | 403 | terlihat, 200 | terlihat, 200 |
-| Kelurahan/Desa | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 |
-| Pengguna | terlihat, 200 | 403 | 403 | 403 | 403 | 403 |
-| Peran dan izin | terlihat, 200 | 403 | 403 | 403 | 403 | 403 |
-| Kategori | terlihat, 200 | 403 | 403 | 403 | 403 | 403 |
-| Layanan | terlihat, 200 | 403 | terlihat, 200 | 403 | 403 | 403 |
-| Standar | terlihat, 200 | 403 | terlihat, 200 | terlihat, 200 | 403 | 403 |
-| Master pendidikan, pekerjaan, wilayah | terlihat, 200 | 403 | 403 | 403 | 403 | 403 |
-| Konfigurasi | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 | terlihat, 200 |
-| Konfigurasi baru | terlihat, 200 | 403 | terlihat, 200 | 403 | 403 | 403 |
-| Instrumen | terlihat, 200 | 403 | terlihat, 200 | terlihat, 200 | 403 | 403 |
-| Tindak lanjut | terlihat, 200 | terlihat, 200 | terlihat, 200 | 403 | terlihat, 200 | 403 |
-| Riwayat akses dan audit operasional | terlihat, 200 | 403 | 403 | 403 | 403 | terlihat, 200 |
-| Alasan laporan | 200 | 403 | 403 | 403 | 403 | 403 |
-| Ekspor agregat | 403 | 202 pada scope sendiri, 403 di luar | 403 | tidak diuji terpisah | 202 pada kabupaten | 403 |
+Panduan kasus ada di `docs/reviews/2026-10-17/04-panduan-uat-web.md`. PHPUnit tidak dipakai sebagai pengganti bukti web.
 
-## Super Admin
+## Lingkungan
 
-Prasyarat: akun UAT kabupaten, sesi terpisah. Langkah umum: buka `/login`, isi nama pengguna akun UAT, sandi dari kanal aman, klik Masuk.
+| Butir | Nilai |
+| --- | --- |
+| Build | Frontend tidak diubah pada tahap ini. Server memakai artefak build yang sudah ada. |
+| Peramban | Tab Cursor pada login, dasbor, FAQ, dan statistik. Lebar tidak diukur ulang. |
+| HTTP | Permintaan langsung ke port 8001, tanpa mengikuti redirect. |
+| Data | Kabupaten UAT, Kecamatan A dan B, Desa A1, A2, B1, Kelurahan A3, plus wilayah Utara dan Selatan dari penyediaan lama. Satu layanan dan satu konfigurasi terbit di Desa A1, target unik 1, hasil belum dipublikasikan. Instrumen resmi dipasang hanya karena basis uji belum punya konfigurasi. |
+| Akun | Delapan nama pengguna `uat.*`: enam role, kelurahan, dan satu akun Admin Desa A1 plus Reviewer B1. Sandi ada di berkas lokal yang diabaikan git. |
 
-| ID | URL | Hasil diharapkan | Hasil aktual | Status |
-| --- | --- | --- | --- | --- |
-| U01 | `/login` | Sandi salah tetap di login dengan pesan aman | Peramban tetap di `/login`. Teks: nama pengguna atau kata sandi tidak sesuai. Sandi benar membuka `/admin`. | PASS |
-| U02 | menu | Menu sah tampil | Dasbor, Jenis Layanan (Kategori, Layanan, Standar), Manajemen Pengguna, Masterdata, Laporan, Konfigurasi, Instrumen, Tindak lanjut, Riwayat akses, Audit operasional. Penugasan: Super Admin Kabupaten, Kabupaten UAT. | PASS |
-| SA01 | `/admin` dan `/admin/laporan` | Angka UAT pada filter yang sama | Kedua URL 200. Layar menampilkan fixture demo: 63 pengiriman, 62 unik, IPKP 71,42, IPAK 71,77, pita “Demo. Bukan data operasional.” Bukan agregat wilayah UAT. | FAIL |
-| SA02 | ekspor | Tidak ada bila izin belum diberikan | Tidak ada tombol ekspor di dasbor. `POST /admin/ekspor` agregat wilayah kabupaten menjawab 403. | PASS |
-| SA04–SA10 | pengguna, wilayah, master, layanan | Halaman kelola terbuka | URL indeks 200. Form tambah/ubah tidak dikirim pada putaran ini. | PASS untuk terbuka, NOT RUN untuk simpan |
-| SA11 | `/admin/standar` | Baca dan draf, tanpa terbit | Indeks 200. `POST /admin/revisi-standar/1/terbit` menjawab 404 karena revisi itu tidak ada. Tidak ada role pemegang `standards.publish`. | BLOCKED keputusan |
-| SA12–SA14 | konfigurasi, instrumen, tindak lanjut, audit | Halaman terbuka | Semua URL 200. Belum ada konfigurasi atau pengiriman UAT, jadi daftar kosong tidak dibandingkan angkanya. | PASS untuk akses, NOT RUN untuk mutasi |
+## Matriks role × menu × operasi
 
-## Admin Kecamatan
+Sumber izin: `RoleCatalog` setelah tahap 9A–9H. Angka adalah status HTTP sesi akun itu. `200` berarti halaman terbuka. `403` berarti server menolak. `302` tamu berarti kembali ke login. Menu yang tersembunyi tidak dianggap aman bila URL langsung belum diuji.
 
-Scope: Kecamatan Utara UAT. Desa Selatan dan kelurahan lain tidak boleh ikut.
+| Menu | Super Admin | Kecamatan A | Desa A1 | Kelurahan A3 | Reviewer kabupaten | Pimpinan kabupaten | Auditor Kecamatan A | Ganda A1+B1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dasbor | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Laporan | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Kategori | 200 | 403 | 403 | 403 | 403 | 403 | 403 | 403 |
+| Layanan | 200 | 200 | 200 | 200 | 403 | 200 | 200 | 200 |
+| Standar | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Instrumen | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Konfigurasi | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Konfigurasi baru | 200 | 403 | 200 | 200 | 403 | 403 | 403 | 200 |
+| FAQ | 200 | 403 | 403 | 403 | 403 | 403 | 403 | 403 |
+| Statistik pengunjung | 200 | 200 | 200 | 200 | 403 | 200 | 200 | 200 |
+| Kritik dan saran | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Alasan nilai rendah | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Tindak lanjut | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Pengguna | 200 | 403 | 403 | 403 | 403 | 403 | 403 | 403 |
+| Peran dan izin | 200 | 403 | 403 | 403 | 403 | 403 | 403 | 403 |
+| Kelurahan/Desa | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+| Pendidikan, pekerjaan, wilayah administrasi | 200 | 403 | 403 | 403 | 403 | 403 | 403 | 403 |
+| Riwayat akses | 200 | 403 | 403 | 403 | 403 | 403 | 200 | 403 |
+| Audit operasional | 200 | 403 | 403 | 403 | 403 | 403 | 200 | 403 |
+| Profil pengaturan | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
 
-| ID | URL | Hasil aktual | Status |
-| --- | --- | --- | --- |
-| AK01 | `/admin`, `/admin/laporan` | 200. Laporan memakai fixture demo yang sama, bukan desa turunan UAT. | FAIL untuk angka scope |
-| AK02 | ekspor wilayah lain | Kecamatan sendiri dan desa turunannya 202. Kecamatan selatan dan desanya 403. | PASS |
-| AK03 | ekspor | Jawaban 202, job diterima. Isi CSV dan cutoff tidak diunduh pada putaran ini. | PASS untuk terima job, NOT RUN untuk isi berkas |
-| AK05 | wilayah, konfigurasi, tindak lanjut | 200. `/admin/konfigurasi/baru` 403. | PASS |
-| AK06 | pengguna, peran, layanan, standar, instrumen, audit, alasan | 403. | PASS |
+Tamu pada seluruh URL admin dan profil menjawab 302 ke login. Login kedelapan akun membuka `/admin`.
 
-## Admin Desa dan akun kelurahan
+Operasi simpan, ubah, jeda, terbit, unggah, unduh, dan aksi massal belum dijalankan pada setiap sel. Satu-satunya simpan peramban adalah draf FAQ Super Admin.
 
-Keduanya memakai role Admin Desa. Desa diikat ke Desa Utara UAT. Kelurahan diikat ke Kelurahan Utara UAT.
+## Kasus yang dijalankan
 
-| ID | URL | Hasil aktual | Status |
-| --- | --- | --- | --- |
-| AD01 | `/admin` | 200, tanpa menu Laporan. `/admin/laporan` 403, jadi payload skor tidak terkirim. | PASS |
-| AD02 | `/admin/wilayah` | 200. Badan halaman desa memuat Desa Utara UAT dan tidak memuat Desa Selatan atau kelurahan. Pencarian Selatan juga tidak memuat nama itu. | PASS |
-| AD03–AD04 | layanan dan standar | 200. Master kategori 403. Ajukan dan simpan draf tidak dikirim. | PASS untuk buka, NOT RUN untuk simpan |
-| AD05 | `/admin/konfigurasi/baru` | 200. Ubah dan hapus tidak dicoba karena belum ada baris. | PASS untuk buat-form, NOT RUN untuk tolak ubah |
-| AD08 | pengguna, master, audit, laporan, alasan | 403. Instrumen 200 karena menu memakai `standards.view`. | PASS |
+`ID | build | role/scope | data uji | langkah aktual | expected | actual | bukti tersensor | status | temuan | retest`
 
-Akun kelurahan mendapat status HTTP yang sama pada setiap URL di atas.
+- NAV01 | build ada | Super Admin / Kabupaten UAT | wilayah A dan B | Buka `/login`, masuk, lalu klik FAQ | Loader selesai dan judul mengikuti halaman | Tombol Masuk sibuk, lalu `/admin`. Klik FAQ menampilkan “Memuat halaman…”, lalu judul FAQ | Peramban | PASS | — | tidak perlu
+- SA01 | build ada | Super Admin / kabupaten | filter kecamatan A, B, desa A1, kelurahan A3 | Buka dasbor | Seluruh wilayah UAT ada di saringan | Saringan memuat Kecamatan A dan B, Desa A1, A2, B1, serta Kelurahan A3. Konfigurasi “Periode aktif Desa A1 UAT” muncul setelah angka selesai dimuat | Peramban | PASS untuk daftar wilayah | Angka kartu tidak dicocokkan ke tabel | NOT RUN untuk rekonsiliasi angka
+- SA11 | build ada | Super Admin | FAQ kosong lalu satu draf | Simpan draf kosong, lalu isi pertanyaan dan jawaban | Validasi Indonesia; draf tersimpan; publik tidak melihat draf | Awalnya “question wajib diisi.” Setelah perbaikan: “Pertanyaan wajib diisi.” dan “Jawaban wajib diisi.” Daftar menjadi 1 dari 1. `GET /faq` tidak memuat pertanyaan itu | Peramban dan HTTP | FAIL lalu PASS | Label atribut Inggris | Retest peramban PASS
+- SA12 | build ada | Super Admin | kunjungan UAT | Buka Statistik Pengunjung lewat menu | Tayangan terpisah dari responden | Halaman `/admin/statistik-pengunjung` memuat “Tayangan”, “Sesi”, dan “bukan responden” | Peramban | PASS untuk terbuka dan label | Filter waktu tidak diubah | NOT RUN untuk perubahan filter
+- AK01 | build ada | Admin Desa A1 | wilayah B1 id 22 | `GET /admin/laporan?wilayah=22` | Ditolak | 404 | HTTP | PASS | 404 dipakai agar keberadaan wilayah di luar scope tidak ditegaskan | tidak perlu
+- AD01 | build ada | Admin Desa A1 | pengguna | `GET /admin/pengguna` | 403 | 403 | HTTP | PASS untuk URL | Simpan layanan tidak dijalankan | NOT RUN
+- MX01 | build ada | Admin Desa A1 + Reviewer B1 | laporan B1 | `GET /admin/laporan?wilayah=22` | Laporan B1 tidak terbuka dari izin desa | 404 | HTTP | PASS untuk laporan | Review B1 tidak dikirim | NOT RUN
+- PUB02 | build ada | publik | draf FAQ | `GET /faq` | Draf tidak tampil | Badan halaman tidak memuat pertanyaan UAT | HTTP | PASS | — | tidak perlu
 
-## Reviewer
+## Tidak dijalankan
 
-| ID | URL | Hasil aktual | Status |
-| --- | --- | --- | --- |
-| RV01 | dasbor, wilayah, konfigurasi | 200. Laporan 403. Konfigurasi baru 403. | PASS |
-| RV02–RV04 | standar | Indeks 200. Tidak ada revisi diajukan, jadi setujui dan tolak diri sendiri tidak dijalankan. | NOT RUN |
-| RV05 | laporan, tindak lanjut, pengguna, audit, alasan | 403. Instrumen 200. | PASS |
-| RV06 | terbit standar | `standards.publish` tidak dipegang role mana pun. | BLOCKED keputusan |
+Kasus berikut tetap NOT RUN. Langkah manual ada di panduan 17 Oktober. Jangan menandai lulus dari tes otomatis.
 
-## Pimpinan
+- NAV02–NAV07, selain perpindahan Dasbor ke FAQ dan FAQ ke statistik.
+- SA02–SA10, SA05A–SA05F, SA10A–SA10E, dan SA13. Termasuk unggah, unduh, jeda, terbit, tinjau, dan ekspor.
+- AK02, AK03, AD02, AD03, RV01, RV02, PM01, AU01, dan AC01. Akun kelurahan hanya diuji lewat status HTTP menu, belum lewat simpan.
+- SV01–SV09. Lookup penduduk palsu, skor, null, bobot, D-036, cooldown tepat 168 jam, idempotency, snapshot, dan cache identitas tidak dijalankan di web. Jam mesin tidak diubah.
+- PUB01, PUB03, VIS01–VIS04, kecuali draf FAQ yang tidak tampil di halaman publik.
+- PDF panjang, p50/p95, dan beban sejuta data.
 
-| ID | URL | Hasil aktual | Status |
-| --- | --- | --- | --- |
-| PP01 | dasbor dan laporan | 200, fixture demo, IPKP dan IPAK terpisah di teks mockup. Bukan angka UAT. | FAIL untuk angka |
-| PP02 | `POST /admin/ekspor` | 202 untuk wilayah kabupaten. Berkas tidak diunduh. | PASS untuk terima, NOT RUN untuk CSV |
-| PP03 | wilayah, konfigurasi, tindak lanjut | 200. Konfigurasi baru 403. | PASS |
-| PP04 | jeda dan terbit hasil | URL konfigurasi yang tidak ada menjawab 404. Izin jeda dan publikasi tidak diberikan. | BLOCKED keputusan D-014 |
-| PP05 | alasan, pengguna, audit, instrumen, standar | 403. | PASS |
+## Langkah manual yang belum dijalankan
 
-## Auditor
+1. Masuk sebagai tiap akun pada `http://127.0.0.1:8001` dengan sandi dari kanal lokal, bukan dari dokumen.
+2. Pada menu yang 200, kirim satu form valid dan satu form kosong. Catat pesan bidang.
+3. Untuk cooldown, sisipkan pengiriman sintetis pada basis uji dengan waktu tepat 168 jam dan 167 jam 59 menit. Jangan mengubah jam sistem. Ulangi kirim dari halaman survei.
+4. Cabut penugasan saat berkas ekspor masih ada, lalu minta unduhan yang sama.
 
-| ID | URL | Hasil aktual | Status |
-| --- | --- | --- | --- |
-| AU01 | dasbor dan laporan | 200, fixture demo. Ekspor 403. | PASS untuk tolak ekspor, FAIL untuk angka UAT |
-| AU02 | riwayat akses dan audit operasional | 200. | PASS |
-| AU03 | wilayah dan konfigurasi | 200. Konfigurasi baru 403. | PASS |
-| AU04 | tindak lanjut, alasan, pengguna, layanan | 403. | PASS |
-
-## Publik, demo, dan sesi
-
-| ID | Langkah | Hasil aktual | Status |
-| --- | --- | --- | --- |
-| PUB | Beranda, kecamatan, tentang, FAQ, kontak, privasi, daftar survei | 200 tanpa login. | PASS |
-| 404 | `/tidak-ada` | 404. | PASS |
-| DEMO | `/demo/admin` tanpa sesi operasional | 200. Tidak memakai data UAT. | PASS |
-| U04 | Keluar lalu buka `/admin` | `POST /admin/logout` 302. `/admin` berikutnya 302 ke `/login`. Tombol Keluar tidak diklik di peramban. | PASS untuk permintaan HTTP, NOT RUN untuk tombol dan tombol Back |
-
-## Belum dijalankan
-
-Kasus berikut tetap NOT RUN, bukan lulus: U05 jaringan lambat, U06 riwayat filter, U07 urutan tabel, U08 baris bersarang, U09 aksi massal, U10 cabut izin saat sesi terbuka, U11 lebar 390 dan 768 serta keyboard, SV01–SV18 survei 14 pertanyaan dan provider palsu, GR01–GR12 pembandingan angka hitung tangan, jam 168, dan periode WIB pada pengiriman sungguhan.
-
-Provider penduduk pada server UAT tetap provider yang tidak mengirim HTTP. API nyata tidak dipanggil. Dataset tiga pengiriman bernilai 1, 3, dan 4 tidak dibuat, jadi NRR 8/3 tidak bisa dicocokkan ke layar. Layar yang berizin `reports.view` memang menampilkan fixture demo sejak keputusan tampilan 15 Oktober 2026 pukul 13:15 WIB.
-
-## Celah
-
-- Angka dasbor dan laporan tidak membaca basis UAT. Rilis tertahan untuk pembuktian grafik operasional.
-- D-014 dan `standards.publish` tetap tanpa pemegang izin.
-- Alur four-eyes, cooldown 168 jam, dan ekspor unduhan belum diuji sampai selesai.
+Tidak ditemukan masalah akses pada matriks HTTP yang dijalankan. Label validasi FAQ yang gagal sudah diuji ulang dan lulus.

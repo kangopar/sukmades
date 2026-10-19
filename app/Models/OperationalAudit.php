@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -20,7 +21,8 @@ class OperationalAudit extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'actor_id', 'territory_id', 'action', 'subject_type', 'subject_id', 'context', 'created_at',
+        'actor_id', 'territory_id', 'action', 'subject_type', 'subject_id',
+        'module', 'result', 'correlation_id', 'context', 'created_at',
     ];
 
     /**
@@ -32,5 +34,21 @@ class OperationalAudit extends Model
             'context' => 'array',
             'created_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id');
+    }
+
+    /**
+     * @return BelongsTo<Territory, $this>
+     */
+    public function territory(): BelongsTo
+    {
+        return $this->belongsTo(Territory::class);
     }
 }

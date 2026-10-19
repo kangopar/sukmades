@@ -588,3 +588,63 @@ export function indexBarOption(
         ],
     };
 }
+
+export function visitTrendOption(
+    points: { label: string; pageviews: number }[],
+    theme: ChartTheme,
+    animation: boolean,
+): EChartsCoreOption {
+    return {
+        ...base(theme, animation),
+        color: [theme.volume],
+        tooltip: {
+            ...tooltipBase(theme, 'axis'),
+            formatter: (params: unknown) => {
+                const item = itemsOf(params)[0];
+                const point = points[item?.dataIndex ?? 0];
+
+                return [
+                    point?.label ?? '',
+                    `${formatCount(point?.pageviews ?? 0)} tayangan`,
+                    'Bukan responden survei.',
+                ].join('\n');
+            },
+        },
+        xAxis: {
+            type: 'category',
+            data: points.map((item) => item.label),
+            ...axisCommon(theme),
+        },
+        yAxis: { type: 'value', minInterval: 1, ...axisCommon(theme) },
+        series: [{ name: 'Tayangan', type: 'line', data: points.map((item) => item.pageviews), showSymbol: true }],
+    };
+}
+
+export function visitBarOption(
+    rows: { label: string; pageviews: number }[],
+    theme: ChartTheme,
+    animation: boolean,
+): EChartsCoreOption {
+    return {
+        ...base(theme, animation),
+        color: [theme.ipkp],
+        tooltip: {
+            ...tooltipBase(theme, 'item'),
+            formatter: (params: unknown) => {
+                const item = itemsOf(params)[0];
+                const row = rows[item?.dataIndex ?? 0];
+
+                return [row?.label ?? '', `${formatCount(row?.pageviews ?? 0)} tayangan`].join('\n');
+            },
+        },
+        xAxis: { type: 'value', minInterval: 1, ...axisCommon(theme) },
+        yAxis: {
+            type: 'category',
+            inverse: true,
+            data: rows.map((item) => item.label),
+            ...axisCommon(theme),
+            axisLabel: { color: theme.muted, width: 160, overflow: 'truncate' as const },
+        },
+        series: [{ name: 'Tayangan', type: 'bar', data: rows.map((item) => item.pageviews), barMaxWidth: 18 }],
+    };
+}
