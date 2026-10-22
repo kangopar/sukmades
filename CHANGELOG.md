@@ -2,6 +2,342 @@
 
 ## [Unreleased]
 
+### 2026-10-22 22:29 WIB — Audit dokumen pemasangan shared hosting
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-dokumen-deploy.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-dokumen-deploy.md`.
+
+### 2026-10-22 22:29 WIB — Prosedur pemasangan basis kosong
+
+#### Added
+
+- Perintah `survey:attach-official-package` memasang paket SPKP dan SPAK yang aktif pada konfigurasi yang paketnya kosong atau separuh.
+
+#### Documentation
+
+- `docs/deploy-shared-hosting.md` menjadi urutan pemasangan cPanel pada basis baru: tanpa dump lokal, bobot 1/n, jeda hanya Super Admin, dan cron `reports` lalu `default`.
+
+#### Dampak
+
+Seeder desa tetap menulis versi instrumen lebih dulu. Paket lengkap terpasang bila perintah itu dijalankan sesudahnya. Basis lokal tidak dikosongkan.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- `php artisan survey:attach-official-package --help` menampilkan perintah.
+- Pint pada berkas perintah lulus.
+- PHPUnit tidak dijalankan.
+- Audit: `docs/audits/2026-10-22-dokumen-deploy.md`.
+
+### 2026-10-22 22:07 WIB — Audit persiapan deploy
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-persiapan-deploy.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-persiapan-deploy.md`.
+
+### 2026-10-22 22:07 WIB — Indeks 1/n, jeda Super Admin, dan antrean hosting
+
+#### Changed
+
+- Indeks satu versi memakai rata-rata NRR, yaitu bobot 1 dibagi jumlah unsur. IPKP 1/9, IPAK 1/5, instrumen lain 1/n. Mutu mengikuti tabel D-012.
+- Data responden survei tidak membutuhkan bukti pemilik NIK.
+- Hanya Super Admin yang dapat menjeda dan melanjutkan survei. Tautan tetap ada.
+- Pekerjaan masukan, ekspor, dan peristiwa survei masuk antrean `reports`. Cron hosting menguras `reports` lalu `default`.
+
+#### Dampak
+
+Angka IPKP dan IPAK pada instrumen yang bobot tersimpannya tidak sama rata dapat bergeser sedikit karena hitungan tidak lagi memakai 0,1111. Tiga ratus ribu pengiriman lokal tidak dihapus dan tidak masuk basis produksi.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- Pint pada berkas PHP yang diubah lulus.
+- PHPUnit `SurveyReportTest`, `ReportFoundationTest`, dan alur master jeda pada `sukmades_testing`: 21 lulus, 850 assertion.
+- `npm run build` lulus.
+- PHPUnit penuh dan `npm run typecheck` tidak dijalankan.
+- Audit: `docs/audits/2026-10-22-persiapan-deploy.md`.
+
+### 2026-10-22 21:38 WIB — Audit indeks pembacaan papan
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-papan-indeks.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-papan-indeks.md`.
+
+### 2026-10-22 21:38 WIB — Papan membaca tanggal dan ringkasan terindeks
+
+#### Fixed
+
+- Tren tidak lagi menghitung `DATE()` pada `submitted_at`. Tanggal WIB disimpan di `submitted_on` dan diindeks.
+- Grafik layanan, target, dan unsur pada cakupan besar membaca indeks, bukan pemindaian daftar konfigurasi yang panjang.
+- Jumlah tertunda dan batal yang kosong berhenti pada indeks status, tanpa memindai seluruh pengiriman.
+
+#### Dampak
+
+D-042 tetap: papan sampai 500.000 pengiriman counted disusun pada permintaan HTTP. Pengukuran lokal kabupaten dingin menjadi 4,6 detik penyusunan dan 4,3 detik grafik. Angka kabupaten tetap 299.954 pengiriman valid dan 299.953 responden unik. Target 1,5 detik tetap terbuka. Buffer pool tidak diubah karena shared hosting tidak membuka pengaturan itu. `php artisan serve` tetap satu utas.
+
+#### Migrasi
+
+`2026_10_22_211700_index_board_reads` menambah `submitted_on` serta indeks tanggal, layanan, grafik unsur, dan responden. `2026_10_22_213500_cover_board_aggregates` menambah indeks penutup agregat unsur dan responden. Keduanya sudah dijalankan pada basis lokal aplikasi. Jawaban tidak dihapus. Di hosting, `php artisan migrate --force` maju saja sudah cukup.
+
+#### Verifikasi
+
+- Pint pada berkas yang diubah lulus.
+- PHPUnit `SurveyReportTest` dan tiga tes penerbangan papan pada `sukmades_testing`: 6 lulus, 419 assertion.
+- Pengukuran tinker kabupaten: penyusunan 4.601 ms, grafik 4.312 ms.
+- Peramban lokal, Admin Kecamatan Blimbingsari: `/admin` menampilkan 16.040 pengiriman valid, IPKP 62,44, dan IPAK 62,39. Grafik selesai.
+- PHPUnit penuh, `npm run typecheck`, `npm run build`, dan situs hosting tidak dijalankan.
+
+### 2026-10-22 20:56 WIB — Audit papan dasbor dan laporan
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-papan-lambat.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-papan-lambat.md`.
+
+### 2026-10-22 20:56 WIB — Papan dasbor dan laporan tidak menunggu antrean
+
+#### Fixed
+
+- Dasbor dan laporan menyusun angka pada permintaan yang sama bila pengiriman counted pada cakupan tidak melebihi 500000. Sebelumnya ambang 40 mengirim desa dan kecamatan ke antrean `reports` yang tidak dikerjakan, sehingga layar tinggal pada “Angka sedang disusun.”
+- Jumlah pengiriman valid dan responden unik tanpa saringan layanan atau tanggal memakai proyeksi responden. Volume grafik memakai tren yang sudah disusun. Agregat unsur yang besar memakai indeks generasi ringkasan harian.
+
+#### Dampak
+
+D-042 mencatat ambang ini. D-036 tetap: responden unik adalah orang berbeda pada seluruh filter. Target 1,5 detik untuk kabupaten tanpa cache tetap terbuka. Susunan kartu, grafik, dan saringan tidak diubah. Job yang sudah ada di antrean tidak dihapus.
+
+#### Migrasi
+
+Tidak ada migrasi atau dependensi baru.
+
+#### Verifikasi
+
+- Pint pada berkas PHP yang diubah lulus.
+- PHPUnit pada `sukmades_testing`: dua tes penerbangan papan lulus, 101 assertion. `test_empty_board_is_ready_without_queueing_a_job` lulus, 3 assertion.
+- Peramban lokal, Admin Kecamatan Blimbingsari: `/admin` dan `/admin/laporan` menampilkan 16.040 pengiriman valid, IPKP 62,44, dan IPAK 62,39. Grafik selesai dimuat. Saringan tahun 2026 selesai tanpa kembali ke “Angka sedang disusun.”
+- PHPUnit penuh, `npm run typecheck`, `npm run build`, dan situs hosting tidak dijalankan. Admin Desa tidak dimasuki ulang.
+
+### 2026-10-22 20:28 WIB — Audit saringan, menu, dan pengaturan
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-saringan-menu-pengaturan.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-saringan-menu-pengaturan.md`.
+
+### 2026-10-22 20:28 WIB — Saringan desa, menu wilayah, dan pengaturan
+
+#### Changed
+
+- Admin Desa pada layanan hanya melihat status dan keterisian. Pada standar tidak ada saringan. Pada konfigurasi hanya periode dan kesesuaian target. Admin Kecamatan tidak melihat saringan kecamatan; saringan desa tetap ada.
+- Metode sampling dihapus dari formulir konfigurasi untuk semua peran. Nilai yang sudah tersimpan tidak dikosongkan.
+- Halaman pengaturan memakai menu operasional dan bahasa Indonesia. Hapus akun hanya untuk Super Admin.
+
+#### Security
+
+- Instrumen dan pengelolaan wilayah menolak peran selain Super Admin, termasuk lewat URL langsung. Menu Kelurahan/Desa tidak dikirim ke peran lain.
+
+#### Dampak
+
+D-041 mencatat batas ini. D-040 tetap mengatur menu instrumen. D-012, D-013, dan D-014 tidak ditutup. Pencarian nama tetap ada pada tabel layanan dan konfigurasi.
+
+#### Migrasi
+
+`2026_10_22_190000_scope_instruments_and_survey_packages` juga mencabut `territories.view` dari role selain Super Admin. Migrasi itu sudah dijalankan pada basis lokal aplikasi. Jawaban tidak dihapus.
+
+#### Verifikasi
+
+- Pint pada berkas PHP yang berubah lulus.
+- PHPUnit `AccessControlTest`, `InstrumentManagementTest`, `ProfileUpdateTest`, dan `OperationalPanelTest` pada `sukmades_testing`: 31 lulus. Dua tes dikoreksi, lalu empat tes terkait lulus.
+- `npm run build` lulus. Peramban lokal memeriksa Admin Desa dan Admin Kecamatan pada layanan, standar, konfigurasi, formulir, instrumen, wilayah, dan profil.
+- PHPUnit penuh dan situs hosting tidak dijalankan.
+- Audit: `docs/audits/2026-10-22-saringan-menu-pengaturan.md`.
+
+### 2026-10-22 19:46 WIB — Audit peran, saringan, dan papan kecil
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-peran-saringan-papan.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-peran-saringan-papan.md`.
+
+### 2026-10-22 19:46 WIB — Peran desa, pertanyaan aktif, dan angka papan
+
+#### Fixed
+
+- Menu instrumen hanya mengikuti template Super Admin. Migrasi mencabut izin instrumen dari role lain.
+- Saringan kecamatan dan desa disembunyikan sesuai penugasan. Admin Kecamatan tetap memilih desa di bawahnya. Layanan tetap dibatasi wilayah penugasan di server.
+- Konfigurasi baru dan konfigurasi yang paketnya hanya sebagian memakai seluruh versi SPKP dan SPAK yang sedang aktif. Jawaban lama tetap pada paket pengirimannya.
+- Papan dengan paling banyak 40 pengiriman counted disusun pada permintaan yang sama. Peristiwa outbox yang masih pendek diproses dulu, sehingga realisasi konfigurasi dapat masuk dasbor tanpa menunggu Cron.
+
+#### Dampak
+
+D-036 tetap berlaku. Konfigurasi yang responden uniknya belum mencapai target tidak masuk angka. IPAK tetap kosong sampai ada jawaban SPAK. Papan yang lebih besar dari 40 pengiriman tetap memakai antrean `reports`. D-012, D-013, dan D-014 tidak ditutup.
+
+#### Migrasi
+
+`2026_10_22_190000_scope_instruments_and_survey_packages` mencabut izin instrumen non-Super Admin dan memperlebar paket survei. Tidak ada penghapusan jawaban.
+
+#### Verifikasi
+
+- `php -l` dan Pint pada berkas PHP yang berubah lulus.
+- PHPUnit `test_empty_board_is_ready_without_queueing_a_job`, `test_board_flight_keeps_finished_numbers_and_an_owned_lease`, dan `test_board_shell_stays_separate_from_the_heavy_payload` lulus pada `sukmades_testing`. Uji terakhir lulus pada pengulangan; percobaan pertama melewati 1,5 detik saat basis uji masih dingin.
+- PHPUnit lain dan peramban produksi tidak dijalankan.
+- Audit: `docs/audits/2026-10-22-peran-saringan-papan.md`.
+
+### 2026-10-22 18:53 WIB — Audit header penduduk
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-header-penduduk.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-header-penduduk.md`.
+
+### 2026-10-22 18:53 WIB — Header penduduk ApiKey dan AppName
+
+#### Fixed
+
+- Pencarian penduduk mengirim header `ApiKey` dan `AppName`, sama dengan SIPP. Header `X-Api-Key` dan `X-App-Name` tidak dikirim lagi.
+- HTTP 404 dengan `status` `error` dan `data` null membuka isian manual sebagai tidak ditemukan.
+
+#### Dampak
+
+Situs yang belum menerima `app/Domain/Identity/SmartkampungPopulationProvider.php` tetap ditolak server penduduk. Kunci dan nama aplikasi tetap dibaca dari `.env`. D-012, D-013, dan D-014 tidak ditutup.
+
+#### Migrasi
+
+Tidak ada migrasi. Setelah berkas diunggah, cache PHP perlu disegarkan. `php artisan config:clear` diperlukan bila cache konfigurasi dibangun sebelum kunci diisi.
+
+#### Verifikasi
+
+- `php -l` dan Pint pada provider, konfigurasi, dan tes lookup lulus.
+- Panggilan lokal dengan NIK uji mendapat HTTP 404 dan `status` `error`, bukan HTTP 401.
+- PHPUnit tidak dijalankan karena koneksi `sukmades_testing` ditolak, kode 2002.
+- Audit: `docs/audits/2026-10-22-header-penduduk.md`.
+
+### 2026-10-22 12:51 WIB — Audit dasbor tanpa pengiriman
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-22-dasbor-kosong.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-22-dasbor-kosong.md`.
+
+### 2026-10-22 12:51 WIB — Dasbor tanpa pengiriman
+
+#### Fixed
+
+- Dasbor dan laporan tanpa pengiriman counted disusun pada permintaan yang sama. Halaman tidak lagi menunggu antrean `reports` sampai 200 detik bila belum ada jawaban.
+- Watermark yang belum ada tidak membuat papan gagal.
+
+#### Dampak
+
+Papan yang sudah punya pengiriman counted tetap disusun oleh worker. PDF dan Excel tetap membutuhkan Cron antrean. Situs yang belum menerima berkas ini tetap lambat.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- `php -l` dan Pint pada `ReportFlight.php` lulus.
+- PHPUnit `test_empty_board_is_ready_without_queueing_a_job` lulus, 3 asersi. PHPUnit lain tidak dijalankan.
+- Audit: `docs/audits/2026-10-22-dasbor-kosong.md`.
+
+### 2026-10-22 11:48 WIB — Audit dokumentasi shared hosting
+
+#### Documentation
+
+- Audit prosedur cPanel ada di `docs/audits/2026-10-22-deploy-shared-hosting.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi.
+
+#### Verifikasi
+
+Tidak ada tes baru. Audit: `docs/audits/2026-10-22-deploy-shared-hosting.md`.
+
+### 2026-10-22 11:48 WIB — Dokumentasi pemasangan shared hosting
+
+#### Documentation
+
+- Prosedur basis kosong di cPanel ditulis di `docs/deploy-shared-hosting.md`.
+- `docs/deploy-runbook.md` menautkan prosedur itu.
+
+#### Dampak
+
+Tidak ada perubahan aplikasi. Seeder jawaban survei tetap tidak dijalankan oleh dokumen ini. Keputusan rilis NO-GO tidak berubah.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+Perintah pada dokumen dicocokkan ke seeder dan perintah Artisan yang ada. PHPUnit tidak dijalankan. Audit: `docs/audits/2026-10-22-deploy-shared-hosting.md`.
+
 ### 2026-10-19 15:22 WIB — Contoh lingkungan
 
 #### Fixed

@@ -14,7 +14,10 @@ class BuildScopedExport implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public int $exportId) {}
+    public function __construct(public int $exportId)
+    {
+        $this->onQueue('reports');
+    }
 
     public function handle(EffectiveAccess $access, AccessAuditor $auditor): void
     {

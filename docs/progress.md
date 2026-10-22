@@ -15,10 +15,10 @@
 | 3E. Survei bertahap                          | selesai     | Mockup survei membuka pertanyaan satu per satu dengan kartu wajah. Audit ada di `docs/audits/stage-03e.md`. Pengiriman demo tidak disimpan.                                                  |
 | 4A. Autentikasi dan RBAC | selesai | Role, permission, dan penugasan wilayah ditegakkan di server. Audit ada di `docs/audits/stage-04a.md`. Matrix ada di `docs/access-control.md`. Demo ada di `/demo/admin`. |
 | 4B. Master, standar, instrumen, dan konfigurasi | selesai | Indeks operasional membaca MySQL. Audit ada di `docs/audits/stage-04b.md`. Skema master ada di `docs/erd.md`. |
-| 5A. Profil dan pengiriman survei | selesai | Audit ada di `docs/audits/stage-05a.md`. Pemetaan penduduk ada di D-027. Server masih menolak aplikasi. |
+| 5A. Profil dan pengiriman survei | selesai | Audit ada di `docs/audits/stage-05a.md`. Pemetaan penduduk ada di D-027. Header yang diterima server ada di D-039. |
 | 5B. Agregasi pengiriman valid | selesai | Audit ada di `docs/audits/stage-05b.md`. Laporan dilanjutkan pada Tahap 6. |
 | 5. Pengiriman, identitas, dan agregasi       | selesai | Tahap 5A dan 5B selesai. Laporan ada pada Tahap 6.                            |
-| 6. Laporan                                   | selesai | Audit ada di `docs/audits/stage-06.md`. Indeks resmi tetap tertunda karena D-012. |
+| 6. Laporan                                   | selesai | Audit ada di `docs/audits/stage-06.md`. D-012 kemudian diterima: bobot 1/n dan tabel mutu. |
 | 7A. Aturan dan pengamanan tes | selesai | Penjaga menolak basis operasional sebelum migrasi. Audit ada di `docs/audits/2026-10-15-tahap-7a.md`. |
 | 7B. Integritas survei, versi, dan arsip | selesai | Paket versi dibekukan, arsip tetap terhitung, dan retry terikat konteks. Audit ada di `docs/audits/2026-10-15-tahap-7b.md`. |
 | 7C. Laporan, snapshot, dan ekspor | selesai | Filter, agregat SQL, cuplikan, dan CSV as-of. Audit ada di `docs/audits/2026-10-15-tahap-7c.md`. |
@@ -57,7 +57,7 @@
 - Laporan menyatakan agregat pengiriman, bukan rata-rata unik penduduk dan bukan sampel acak representatif.
 - Pembatalan dan pemulihan mengubah agregat tepat satu kali tanpa menghapus riwayat.
 - Identitas tidak ikut ke laporan publik, grafik, atau ekspor umum.
-- Pengali mutu tetap menunggu D-012. Tahap 6 hanya menampilkan simulasi bila bobot eksplisit tersimpan.
+- Pengali mutu pada rencana tahap ini menunggu D-012. Keputusan itu kemudian diterima: indeks adalah rata-rata NRR dengan bobot 1/n.
 
 ## Yang harus dibaca sebelum instruksi berikutnya
 
@@ -70,10 +70,9 @@
 
 ## Butir yang masih menghalangi bagian tertentu
 
-- D-012 bobot IKM dan tabel mutu, sebelum pengali dikodekan. Keputusan ini tidak membatalkan IPKP dan IPAK pada D-033.
-- D-013 pembuktian pemilik NIK, sebelum ada kanal pembuktian.
-- D-014 untuk role selain Super Admin. D-037 sudah memberi wewenang itu kepada Super Admin aktif.
-- D-027, sebelum server penduduk menerima aplikasi. Bentuk tidak ditemukan belum teramati.
+- D-012, D-013, dan D-014 diterima pada 22 Oktober 2026. Bobot 1/n, data survei tanpa bukti pemilik NIK, dan jeda hanya Super Admin.
+- Pemasangan basis kosong mengikuti `docs/deploy-shared-hosting.md`. Tiga ratus ribu pengiriman lokal tidak diimpor. UAT survei, cooldown 168 jam, dan bukti unggah belum dijalankan.
+- Bentuk penduduk tidak ditemukan selain HTTP 404 dengan `status` `error` dan `data` null belum teramati. Header `ApiKey` dan `AppName` ada di D-039.
 - Lampiran SE 5/2026, sebelum lima pernyataan SPAK dicocokkan ke naskah lampiran. Pemilik sudah menetapkan pernyataan itu resmi pada D-033. Sembilan pertanyaan SPKP adalah teks Lampiran III.
 - Naskah Berita Negara 2014/615 dan 2017/708, sebelum konstanta mutu dikunci.
 - Master pendidikan dan pekerjaan untuk dropdown mengikuti D-018. Pencocokan ke lampiran kuesioner resmi tetap belum dilakukan.
@@ -98,7 +97,7 @@
 - 9H diterapkan: kunjungan situs dicatat terpisah dari responden survei. Beranda menampilkan agregat bila sudah ada.
 - 10A sebagian: matriks menu delapan akun diuji lewat HTTP pada `sukmades_testing`. Simpan draf FAQ dan validasi diuji di peramban. Survei, cooldown 168 jam, unggah bukti, dan sebagian mutasi menu tetap NOT RUN.
 - 10B sebagian: 100 ribu pengiriman diukur di basis uji, latihan pulih ke `sukmades_restore` dicocokkan lalu dihapus, dan 300 ribu sintetis operasional tetap utuh. Sejuta baris, konkurensi produksi, dan PDF besar belum selesai. Tahap tidak lulus penuh.
-- 11 NO-GO untuk deploy: paket dapat ditinjau, tetapi UAT, kapasitas produksi, pemisahan data sintetis, dan kategori mutu belum menutup rilis. Deploy tidak dijalankan.
+- 11: penahan lama pada kategori mutu, bukti pemilik NIK, wewenang jeda, dan antrean `default` ditutup pada 22 Oktober 2026. UAT survei, cooldown 168 jam, dan bukti unggah belum dijalankan. Deploy belum dijalankan.
 - R1 memulihkan angka dasbor dan laporan lewat antrean `reports`. Target waktu 1,5 detik belum terpenuhi. R2 tidak dimulai.
 - R1.1 menyatukan pembacaan paket papan dan menyamakan filter dasbor dengan halaman Layanan. Target waktu tetap terbuka. R2 tidak dimulai.
 - R1.2 memperbaiki batas tunggu, pemulihan grafik, dan muatan awal. Target waktu tetap terbuka.
@@ -107,6 +106,15 @@
 
 ## Riwayat
 
+- 2026-10-22 22:29 WIB: Prosedur pemasangan basis kosong di cPanel diperbarui. Paket SPKP dan SPAK dipasang setelah seeder desa. Cron memakai `reports` lalu `default`.
+- 2026-10-22 22:07 WIB: D-012, D-013, dan D-014 diterima. Indeks memakai 1/n dan tabel mutu. Jeda hanya Super Admin. Pekerjaan antrean masuk `reports`, dan cron hosting juga menguras `default`. Target 1,5 detik pada 300 ribu baris lokal tidak menjadi syarat rilis. UAT survei belum dijalankan.
+- 2026-10-22 21:38 WIB: Papan kabupaten dingin terukur 4,6 detik penyusunan dan 4,3 detik grafik, dari sekitar 44 detik. Tren memakai tanggal tersimpan. Pengukuran itu memakai 300 ribu pengiriman lokal yang tidak masuk basis produksi.
+- 2026-10-22 20:56 WIB: Dasbor dan laporan kecamatan menampilkan angka serta grafik pada permintaan yang sama. Ambang antrean papan naik ke 500000 pengiriman counted. Target 1,5 detik untuk kabupaten tanpa cache tetap terbuka.
+- 2026-10-22 20:28 WIB: Admin Desa hanya melihat saringan yang relevan. Instrumen, Kelurahan/Desa, dan hapus akun hanya untuk Super Admin. Formulir konfigurasi tidak menanyakan metode sampling. Diperiksa di peramban lokal.
+- 2026-10-22 19:46 WIB: Menu instrumen hanya untuk Super Admin. Saringan wilayah mengikuti peran. Survei memakai SPKP dan SPAK yang aktif. Papan dengan sedikit pengiriman dihitung pada permintaan yang sama.
+- 2026-10-22 18:53 WIB: Pencarian penduduk mengirim header `ApiKey` dan `AppName`. HTTP 404 dengan data null membuka isian manual. Berkas ini belum diunggah ke hosting.
+- 2026-10-22 12:51 WIB: Dasbor tanpa pengiriman counted disusun pada permintaan HTTP, bukan menunggu antrean laporan. Perubahan belum diunggah ke hosting.
+- 2026-10-22 11:48 WIB: Prosedur pemasangan basis kosong di cPanel ditulis di `docs/deploy-shared-hosting.md`. Aplikasi tidak diubah dan deploy tidak dijalankan.
 - 2026-10-19 14:21 WIB: Unduhan PDF dan Excel laporan mengambil berkas tanpa mengganti halaman. Halaman hasil menampilkan kartu, batang unsur, serta tabel kecamatan dan desa untuk IPKP dan IPAK.
 - 2026-10-19 14:00 WIB: URL layanan memakai kecamatan, desa, dan nama layanan. Halaman layanan menampilkan 14 standar dan 4 data tambahan. Skor IPKP dan IPAK publik dihitung dari konfigurasi yang sudah mencapai target.
 - 2026-10-19 13:33 WIB: Unduhan laporan dibuka di tab baru tanpa daftar antrean. Beranda, kartu desa, daftar layanan, dan hasil IPKP/IPAK memakai data aplikasi ini.

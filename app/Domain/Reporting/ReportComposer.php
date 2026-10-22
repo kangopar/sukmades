@@ -26,6 +26,9 @@ final class ReportComposer
     /** @var array<string, list<array{date: string, valid_submissions: int}>> */
     private array $trendMemory = [];
 
+    /** @var array<string, array{valid_submissions: int, unique_respondents: int}> */
+    private array $projectedTotals = [];
+
     /**
      * @return array<string, mixed>
      */
@@ -152,7 +155,7 @@ final class ReportComposer
             ->all();
         $deduped = $verifiedIds === []
             ? 0
-            : (int) $this->submissionQuery($scope, $verifiedIds)->where('contribution_state', 'counted')->count();
+            : $this->projectedSubmissions($scope, $verifiedIds);
         $sharedSums = $this->sharedElementSums($scope, $verifiedIds);
         $reports = [];
 
@@ -381,6 +384,33 @@ final class ReportComposer
             return $this->countMemory[$key];
         }
 
+        $projected = $this->projectedRespondentTotals($scope, $configIds);
+
+        if ($projected !== null) {
+            $pending = $lag === 0
+                ? $this->stateCount($configIds, 'pending')
+                : (int) $this->submissionQuery($scope, $configIds)
+                    ->where(function ($query): void {
+                        $query->where('contribution_state', 'pending')
+                            ->orWhereExists(function ($events): void {
+                                $events->selectRaw('1')
+                                    ->from('survey_outbox_events')
+                                    ->whereColumn('survey_outbox_events.survey_submission_id', 'survey_submissions.id')
+                                    ->whereNull('survey_outbox_events.processed_at');
+                            });
+                    })
+                    ->count();
+            $result = [
+                'valid_submissions' => $projected['valid_submissions'],
+                'unique_respondents' => $projected['unique_respondents'],
+                'cancelled_submissions' => $this->stateCount($configIds, 'invalidated'),
+                'pending_submissions' => $pending,
+            ];
+            $this->countMemory[$key] = $result;
+
+            return $result;
+        }
+
         $select = "
             SUM(CASE WHEN contribution_state = 'counted' THEN 1 ELSE 0 END) as valid_submissions,
             COUNT(DISTINCT CASE WHEN contribution_state = 'counted' THEN respondent_id END) as unique_respondents,
@@ -568,28 +598,20 @@ final class ReportComposer
     private function simulation(array $elements): array
     {
         $versionIds = collect($elements)->pluck('version_id')->unique();
-        $parts = [];
-
-        foreach ($elements as $element) {
-            $parts[] = [
-                $element['weight'] !== null ? (string) $element['weight'] : null,
-                $element['nrr_exact'],
-            ];
-        }
-
-        $index = $versionIds->count() === 1 ? ScoreMath::index($parts) : null;
-        $conversion = ScoreMath::conversion($index);
+        $nrrs = array_map(fn (array $element): ?string => $element['nrr_exact'], $elements);
+        $index = $versionIds->count() === 1 ? ScoreMath::equalIndex($nrrs) : null;
+        $conversion = ScoreMath::display(ScoreMath::conversion($index), ScoreMath::CONVERSION_SCALE);
 
         return [
-            'label' => 'Simulasi',
+            'label' => 'Indeks',
             'available' => $index !== null,
             'reason' => $index === null
-                ? 'Simulasi membutuhkan satu versi instrumen, bobot eksplisit pada setiap unsur, dan denominator di atas nol.'
-                : 'Bobot ini bukan aturan resmi D-012.',
+                ? 'Indeks membutuhkan satu versi instrumen dan jawaban valid pada setiap unsur.'
+                : 'Bobot tiap unsur adalah 1 dibagi jumlah unsur pada versi itu.',
             'index' => ScoreMath::display($index, ScoreMath::DISPLAY_SCALE),
-            'conversion' => ScoreMath::display($conversion, ScoreMath::CONVERSION_SCALE),
+            'conversion' => $conversion,
             'rounding' => 'NRR dan indeks memakai 4 angka desimal tampilan. Konversi memakai 2 angka desimal tampilan. Keduanya terpisah dari jumlah skor.',
-            'quality' => 'tidak_tersedia',
+            'quality' => $index === null ? 'tidak_tersedia' : ScoreMath::copiedPredicate($conversion),
         ];
     }
 
@@ -621,21 +643,25 @@ final class ReportComposer
             return [];
         }
 
-        $minutes = Carbon::now($scope->timezone)->utcOffset();
-        $expression = 'DATE(DATE_ADD(submitted_at, INTERVAL '.$minutes.' MINUTE))';
         $key = $this->memoryKey($scope, $configIds);
 
         if (! $this->hasPartialCoverage() && isset($this->trendMemory[$key])) {
             return $this->trendMemory[$key];
         }
 
-        $rows = $this->submissionQuery($scope, $configIds)
-            ->where('contribution_state', 'counted')
-            ->where(fn ($query) => $query->where('answer_coverage', 'complete')->orWhereNull('answer_coverage'))
-            ->selectRaw($expression.' as business_date, COUNT(*) as valid_submissions')
-            ->groupByRaw($expression)
-            ->orderBy('business_date')
-            ->get();
+        if (! $this->hasPartialCoverage() && Carbon::now($scope->timezone)->utcOffset() === 420) {
+            $rows = $this->submittedOnTrend($scope, $configIds);
+        } else {
+            $minutes = Carbon::now($scope->timezone)->utcOffset();
+            $expression = 'DATE(DATE_ADD(submitted_at, INTERVAL '.$minutes.' MINUTE))';
+            $rows = $this->submissionQuery($scope, $configIds)
+                ->where('contribution_state', 'counted')
+                ->where(fn ($query) => $query->where('answer_coverage', 'complete')->orWhereNull('answer_coverage'))
+                ->selectRaw($expression.' as business_date, COUNT(*) as valid_submissions')
+                ->groupByRaw($expression)
+                ->orderBy('business_date')
+                ->get();
+        }
         $totals = [];
 
         foreach ($rows as $row) {
@@ -672,6 +698,107 @@ final class ReportComposer
     }
 
     /**
+     * @param  list<int>  $configIds
+     */
+    private function stateCount(array $configIds, string $state): int
+    {
+        if ($configIds === []) {
+            return 0;
+        }
+
+        $total = (int) DB::table('survey_submissions')
+            ->forceIndex('submissions_state_submitted_on_index')
+            ->where('contribution_state', $state)
+            ->count();
+
+        if ($total === 0) {
+            return 0;
+        }
+
+        $outside = array_values(array_diff(
+            DB::table('survey_configurations')->pluck('id')->map(fn ($id): int => (int) $id)->all(),
+            $configIds,
+        ));
+
+        if ($outside === [] || count($outside) > count($configIds)) {
+            return $outside === []
+                ? $total
+                : (int) DB::table('survey_submissions')
+                    ->whereIn('survey_configuration_id', $configIds)
+                    ->where('contribution_state', $state)
+                    ->count();
+        }
+
+        $excluded = (int) DB::table('survey_submissions')
+            ->whereIn('survey_configuration_id', $outside)
+            ->where('contribution_state', $state)
+            ->count();
+
+        return max(0, $total - $excluded);
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     * @return Collection<int, object>
+     */
+    private function submittedOnTrend(ReportScope $scope, array $configIds): Collection
+    {
+        $direct = fn (): Collection => DB::table('survey_submissions')
+            ->whereIn('survey_configuration_id', $configIds)
+            ->where('contribution_state', 'counted')
+            ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
+            ->when($scope->from !== null, fn ($query) => $query->where('submitted_on', '>=', $scope->from))
+            ->when($scope->to !== null, fn ($query) => $query->where('submitted_on', '<=', $scope->to))
+            ->selectRaw('submitted_on as business_date, COUNT(*) as valid_submissions')
+            ->groupBy('submitted_on')
+            ->orderBy('submitted_on')
+            ->get();
+
+        if ($scope->serviceId !== null || $scope->from !== null || $scope->to !== null || count($configIds) <= 40) {
+            return $direct();
+        }
+
+        $outside = array_values(array_diff(
+            DB::table('survey_configurations')->pluck('id')->map(fn ($id): int => (int) $id)->all(),
+            $configIds,
+        ));
+
+        if (count($outside) > count($configIds)) {
+            return $direct();
+        }
+
+        $rows = DB::table('survey_submissions')
+            ->forceIndex('submissions_state_submitted_on_index')
+            ->where('contribution_state', 'counted')
+            ->selectRaw('submitted_on as business_date, COUNT(*) as valid_submissions')
+            ->groupBy('submitted_on')
+            ->orderBy('submitted_on')
+            ->get();
+
+        if ($outside === []) {
+            return $rows;
+        }
+
+        $minus = [];
+        $extra = DB::table('survey_submissions')
+            ->whereIn('survey_configuration_id', $outside)
+            ->where('contribution_state', 'counted')
+            ->selectRaw('submitted_on as business_date, COUNT(*) as valid_submissions')
+            ->groupBy('submitted_on')
+            ->get();
+
+        foreach ($extra as $row) {
+            $minus[(string) $row->business_date] = (int) $row->valid_submissions;
+        }
+
+        return $rows->map(function (object $row) use ($minus): object {
+            $row->valid_submissions = (int) $row->valid_submissions - ($minus[(string) $row->business_date] ?? 0);
+
+            return $row;
+        })->filter(fn (object $row): bool => (int) $row->valid_submissions > 0)->values();
+    }
+
+    /**
      * @param  Collection<int, SurveyConfiguration>  $configurations
      * @return Collection<int, SurveyConfiguration>
      */
@@ -698,6 +825,21 @@ final class ReportComposer
     {
         if ($configIds === []) {
             return collect();
+        }
+
+        $generation = app(ActiveProjection::class)->id();
+
+        if (count($configIds) > 40 && $generation !== null) {
+            return DB::table('survey_element_daily_summaries')
+                ->forceIndex('element_daily_generation_total_index')
+                ->where('generation_id', $generation)
+                ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
+                ->when($scope->versionId !== null, fn ($query) => $query->where('instrument_version_id', $scope->versionId))
+                ->when($scope->from !== null, fn ($query) => $query->where('business_date', '>=', $scope->from))
+                ->when($scope->to !== null, fn ($query) => $query->where('business_date', '<=', $scope->to))
+                ->selectRaw('survey_configuration_id, instrument_element_id, SUM(score_sum) as score_sum, SUM(valid_answer_count) as valid_answer_count, SUM(count_score_1) as count_score_1, SUM(count_score_2) as count_score_2, SUM(count_score_3) as count_score_3, SUM(count_score_4) as count_score_4, SUM(not_applicable_count) as not_applicable_count, SUM(low_score_count) as low_score_count, SUM(valid_submission_count) as valid_submission_count')
+                ->groupBy('survey_configuration_id', 'instrument_element_id')
+                ->get();
         }
 
         return SurveyElementDailySummary::query()
@@ -777,5 +919,61 @@ final class ReportComposer
         }
 
         return $this->partialCoverage;
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     */
+    private function projectedSubmissions(ReportScope $scope, array $configIds): int
+    {
+        $totals = $this->projectedRespondentTotals($scope, $configIds);
+
+        if ($totals !== null) {
+            return $totals['valid_submissions'];
+        }
+
+        return (int) $this->submissionQuery($scope, $configIds)
+            ->where('contribution_state', 'counted')
+            ->count();
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     * @return array{valid_submissions: int, unique_respondents: int}|null
+     */
+    private function projectedRespondentTotals(ReportScope $scope, array $configIds): ?array
+    {
+        if ($configIds === [] || $this->hasPartialCoverage() || $scope->serviceId !== null || $scope->startUtc !== null || $scope->endUtc !== null) {
+            return null;
+        }
+
+        $generation = app(ActiveProjection::class)->id();
+
+        if ($generation === null) {
+            return null;
+        }
+
+        $key = $generation.'|'.implode(',', $configIds);
+
+        if (isset($this->projectedTotals[$key])) {
+            return $this->projectedTotals[$key];
+        }
+
+        $query = DB::table('survey_report_respondents')
+            ->when(count($configIds) > 40, fn ($inner) => $inner->forceIndex('report_respondent_generation_cover_index'))
+            ->where('generation_id', $generation)
+            ->where('valid_submission_count', '>', 0)
+            ->whereIn('survey_configuration_id', $configIds);
+
+        $row = $query->selectRaw('SUM(valid_submission_count) as valid_submissions, COUNT(DISTINCT respondent_id) as unique_respondents')->first();
+
+        if ($row === null || $row->valid_submissions === null) {
+            return null;
+        }
+
+        return $this->projectedTotals[$key] = [
+            'valid_submissions' => (int) $row->valid_submissions,
+            'unique_respondents' => (int) $row->unique_respondents,
+        ];
     }
 }

@@ -38,12 +38,14 @@ type Pager = {
     next_page_url: string | null;
 };
 type Filters = { kecamatan: string; desa: string; periode: string; kesesuaian: string };
+type PlaceScope = 'kabupaten' | 'kecamatan' | 'desa';
 
 const props = defineProps<{
     configurations: Pager;
     places: Place[];
     districts: FormOption[];
     filters: Filters;
+    scope_level?: PlaceScope;
     canCreate: boolean;
     canUpdate: boolean;
     canDelete: boolean;
@@ -86,8 +88,9 @@ const removing = ref<Row | null>(null);
 const sharing = ref<Row | null>(null);
 const copied = ref(false);
 
+const placeScope = computed(() => props.scope_level ?? 'kabupaten');
 const villageOptions = computed(() =>
-    props.places.filter((place) => props.filters.kecamatan === '' || place.parent === props.filters.kecamatan),
+    props.places.filter((place) => placeScope.value === 'kecamatan' || props.filters.kecamatan === '' || place.parent === props.filters.kecamatan),
 );
 
 function textValue(value: string | string[] | null): string {
@@ -183,9 +186,9 @@ function remove(): void {
         <h1>Konfigurasi survei</h1>
         <Link v-if="canCreate" href="/admin/konfigurasi/baru" class="adm-btn">Tambah konfigurasi</Link>
     </div>
-    <p>Survei dapat diakses segera setelah disimpan. Hasil agregat tidak ikut terbit. Jeda dan publikasi hasil belum dapat dipakai.</p>
+    <p>Survei dapat diakses segera setelah disimpan. Hasil agregat tidak ikut terbit. Jeda dan lanjut hanya untuk Super Admin.</p>
     <div class="adm-filters is-layanan">
-        <SukField label="Kecamatan" field-id="konfigurasi-kecamatan">
+        <SukField v-if="placeScope === 'kabupaten'" label="Kecamatan" field-id="konfigurasi-kecamatan">
             <SukSelect
                 id="konfigurasi-kecamatan"
                 label="Kecamatan"
@@ -195,14 +198,14 @@ function remove(): void {
                 @update:model-value="visit({ kecamatan: textValue($event), desa: '', halaman: 1 })"
             />
         </SukField>
-        <SukField label="Desa/kelurahan" field-id="konfigurasi-desa">
+        <SukField v-if="placeScope !== 'desa'" label="Desa/kelurahan" field-id="konfigurasi-desa">
             <SukSelect
                 id="konfigurasi-desa"
                 label="Desa/kelurahan"
                 :model-value="filters.desa"
                 :options="villageOptions"
-                :disabled="filters.kecamatan === ''"
-                :placeholder="filters.kecamatan === '' ? 'Pilih kecamatan dahulu' : 'Semua desa/kelurahan'"
+                :disabled="placeScope === 'kabupaten' && filters.kecamatan === ''"
+                :placeholder="placeScope === 'kabupaten' && filters.kecamatan === '' ? 'Pilih kecamatan dahulu' : 'Semua desa/kelurahan'"
                 @update:model-value="visit({ desa: textValue($event), halaman: 1 })"
             />
         </SukField>

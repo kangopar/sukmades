@@ -112,8 +112,10 @@ class SurveySubmissionTest extends TestCase
         Http::assertSent(function ($request) use ($nik): bool {
             return $request->method() === 'GET'
                 && str_ends_with($request->url(), '/'.$nik)
-                && $request->hasHeader('X-App-Name', 'aplikasi-uji')
-                && $request->hasHeader('X-Api-Key', 'kunci-uji');
+                && $request->hasHeader('AppName', 'aplikasi-uji')
+                && $request->hasHeader('ApiKey', 'kunci-uji')
+                && ! $request->hasHeader('X-App-Name')
+                && ! $request->hasHeader('X-Api-Key');
         });
 
         $payload = $this->payload($world, $nik, (int) $lookup->json('generation'), 'kunci-api-0001');
@@ -350,6 +352,23 @@ class SurveySubmissionTest extends TestCase
         $blocked = $this->payload($world, '3200000000000098', (int) $outage->json('generation'), 'kunci-gangguan');
         $this->postJson('/survei/'.$world['configuration']->public_token.'/kirim', $blocked)->assertJsonPath('error', 'unavailable');
         $this->assertSame(1, SurveySubmission::query()->count());
+    }
+
+    public function test_missing_resident_response_opens_manual_entry(): void
+    {
+        Http::fake([
+            'https://bsid-smartkampung.banyuwangikab.go.id/penduduk/*' => Http::response([
+                'data' => null,
+                'message' => 'Penduduk tidak ditemukan',
+                'status' => 'error',
+            ], 404),
+        ]);
+        $world = $this->survey();
+        $lookup = $this->postJson('/survei/'.$world['configuration']->public_token.'/profil', ['nik' => '0000000000000001'])->assertOk();
+        $lookup->assertJsonPath('status', 'not_found');
+        $lookup->assertJsonPath('origin', 'none');
+        $lookup->assertJsonPath('manual_allowed', true);
+        $lookup->assertJsonPath('proof', 'tidak_dibuktikan');
     }
 
     public function test_non_success_population_body_stays_locked(): void

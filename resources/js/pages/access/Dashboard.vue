@@ -89,7 +89,7 @@ function shown(value: string | null): string {
                 </Link>
             </header>
             <BoardWait :state="papan.state" :token="filter_token" mode="dasbor" />
-            <OperationalPeriodBar v-if="papan.state === 'siap' && years.length > 0" :years="years" />
+            <OperationalPeriodBar v-if="papan.state === 'siap' && years.length > 0" :years="years" :scope-level="scope_level" />
             <div class="analytic-grid">
                 <div class="analytic-span-3">
                     <MetricCard label="Pengiriman valid" :value="countLabel(papan.payload.deduped_submissions)" hint="Setiap pengiriman dihitung sekali." />

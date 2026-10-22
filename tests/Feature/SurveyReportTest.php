@@ -308,11 +308,11 @@ class SurveyReportTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page
                 ->where('papan.payload.report.scoring_version', ScoreMath::SIMULATION_VERSION)
                 ->where('papan.payload.report.official_status', 'tertunda')
-                ->where('papan.payload.report.simulation.label', 'Simulasi')
+                ->where('papan.payload.report.simulation.label', 'Indeks')
                 ->where('papan.payload.report.simulation.available', true)
-                ->where('papan.payload.report.simulation.index', '2.8000')
-                ->where('papan.payload.report.simulation.conversion', '70.00')
-                ->where('papan.payload.report.simulation.quality', 'tidak_tersedia')));
+                ->where('papan.payload.report.simulation.index', '2.5000')
+                ->where('papan.payload.report.simulation.conversion', '62.50')
+                ->where('papan.payload.report.simulation.quality', 'D (Tidak Baik)')));
         $page = (string) $this->actingAs($viewer)->get('/admin/laporan')->getContent();
         $this->assertStringNotContainsString('0.11', $page);
     }

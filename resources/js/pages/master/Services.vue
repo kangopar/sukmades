@@ -40,6 +40,7 @@ type Pager = {
     next_page_url: string | null;
 };
 type Filters = { kecamatan: string; desa: string; status: string; keterisian: string };
+type PlaceScope = 'kabupaten' | 'kecamatan' | 'desa';
 
 const props = defineProps<{
     services: Pager;
@@ -47,6 +48,7 @@ const props = defineProps<{
     places: Place[];
     districts: FormOption[];
     filters: Filters;
+    scope_level?: PlaceScope;
     canCreate: boolean;
     canUpdate: boolean;
     canArchive: boolean;
@@ -89,11 +91,16 @@ const editForm = useForm({
     name: '',
 });
 
-const villageOptions = computed(() =>
-    props.filters.kecamatan === ''
+const placeScope = computed(() => props.scope_level ?? 'kabupaten');
+const villageOptions = computed(() => {
+    if (placeScope.value === 'kecamatan') {
+        return props.places;
+    }
+
+    return props.filters.kecamatan === ''
         ? []
-        : props.places.filter((place) => place.parent === props.filters.kecamatan),
-);
+        : props.places.filter((place) => place.parent === props.filters.kecamatan);
+});
 
 function textValue(value: string | string[] | null): string {
     return typeof value === 'string' ? value : '';
@@ -227,7 +234,7 @@ function confirmStatus(): void {
         <button v-if="canCreate" class="adm-btn" type="button" @click="openCreate">Tambah layanan</button>
     </div>
     <div class="adm-filters is-layanan">
-        <SukField label="Kecamatan" field-id="saringan-kecamatan">
+        <SukField v-if="placeScope === 'kabupaten'" label="Kecamatan" field-id="saringan-kecamatan">
             <SukCombobox
                 :model-value="filters.kecamatan || null"
                 :options="districts"
@@ -237,14 +244,14 @@ function confirmStatus(): void {
                 @update:model-value="visit({ kecamatan: textValue($event), desa: '', halaman: 1 })"
             />
         </SukField>
-        <SukField label="Desa/kelurahan" field-id="saringan-desa">
+        <SukField v-if="placeScope !== 'desa'" label="Desa/kelurahan" field-id="saringan-desa">
             <SukCombobox
                 :model-value="filters.desa || null"
                 :options="villageOptions"
                 label="Desa/kelurahan"
                 clearable
-                :disabled="filters.kecamatan === ''"
-                :placeholder="filters.kecamatan === '' ? 'Pilih kecamatan dahulu' : 'Semua desa/kelurahan'"
+                :disabled="placeScope === 'kabupaten' && filters.kecamatan === ''"
+                :placeholder="placeScope === 'kabupaten' && filters.kecamatan === '' ? 'Pilih kecamatan dahulu' : 'Semua desa/kelurahan'"
                 empty-label="Tidak ada desa/kelurahan"
                 @update:model-value="visit({ desa: textValue($event), halaman: 1 })"
             />

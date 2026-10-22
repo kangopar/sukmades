@@ -28,6 +28,7 @@ final class ChartSeries
     public function build(ReportScope $scope, array $reports): array
     {
         $configIds = $this->configurationIds($reports);
+        $this->seedDailyCounts($scope, $reports, $configIds);
         $window = $this->window($scope, $configIds);
         $volumeGrains = [];
         $trendGrains = [];
@@ -158,19 +159,23 @@ final class ChartSeries
         $end = $scope->to !== null ? Carbon::parse($scope->to, $timezone)->startOfDay() : null;
 
         if ($configIds !== []) {
-            $bounds = $this->submissions()
-                ->whereIn('survey_configuration_id', $configIds)
+            $restrict = $scope->serviceId !== null
+                || count($configIds) <= 40
+                || count($configIds) < (int) (DB::table('survey_configurations')->count() / 2);
+            $bounds = DB::table('survey_submissions')
+                ->when(! $restrict, fn ($query) => $query->forceIndex('submissions_state_submitted_on_index'))
                 ->where('contribution_state', 'counted')
+                ->when($restrict, fn ($query) => $query->whereIn('survey_configuration_id', $configIds))
                 ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
-                ->selectRaw('MIN(submitted_at) as first_at, MAX(submitted_at) as last_at')
+                ->selectRaw('MIN(submitted_on) as first_on, MAX(submitted_on) as last_on')
                 ->first();
 
-            if ($start === null && $bounds?->first_at !== null) {
-                $start = Carbon::parse($bounds->first_at)->timezone($timezone)->startOfDay();
+            if ($start === null && $bounds?->first_on !== null) {
+                $start = Carbon::parse($bounds->first_on, $timezone)->startOfDay();
             }
 
-            if ($end === null && $bounds?->last_at !== null) {
-                $end = Carbon::parse($bounds->last_at)->timezone($timezone)->startOfDay();
+            if ($end === null && $bounds?->last_on !== null) {
+                $end = Carbon::parse($bounds->last_on, $timezone)->startOfDay();
             }
         }
 
@@ -223,9 +228,53 @@ final class ChartSeries
      * @param  list<int>  $configIds
      * @return array<string, int>
      */
+    /**
+     * @param  array<string, array<string, mixed>>  $reports
+     * @param  list<int>  $configIds
+     */
+    private function seedDailyCounts(ReportScope $scope, array $reports, array $configIds): void
+    {
+        $wanted = $configIds;
+        sort($wanted);
+
+        foreach ($reports as $report) {
+            $ids = array_values(array_unique(array_map(
+                fn (array $row): int => (int) $row['id'],
+                $report['configurations'] ?? [],
+            )));
+            sort($ids);
+
+            if ($ids !== $wanted || ! is_array($report['trend'] ?? null)) {
+                continue;
+            }
+
+            $counts = [];
+
+            foreach ($report['trend'] as $point) {
+                $counts[(string) $point['date']] = (int) $point['valid_submissions'];
+            }
+
+            $this->dailyCountCache[$this->dailyCountKey($scope, $configIds)] = $counts;
+
+            return;
+        }
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     */
+    private function dailyCountKey(ReportScope $scope, array $configIds): string
+    {
+        return implode(',', $configIds).'|'.($scope->serviceId ?? '').'|'.($scope->startUtc?->toDateTimeString() ?? '').'|'.($scope->endUtc?->toDateTimeString() ?? '');
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     * @return array<string, int>
+     */
     private function dailyCounts(ReportScope $scope, array $configIds): array
     {
-        $key = implode(',', $configIds).'|'.($scope->serviceId ?? '').'|'.($scope->startUtc?->toDateTimeString() ?? '').'|'.($scope->endUtc?->toDateTimeString() ?? '');
+        $key = $this->dailyCountKey($scope, $configIds);
 
         if (isset($this->dailyCountCache[$key])) {
             return $this->dailyCountCache[$key];
@@ -321,15 +370,7 @@ final class ChartSeries
             return $this->dailyElementCache[$cacheKey];
         }
 
-        $rows = DB::table('survey_element_daily_summaries')
-            ->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))
-            ->whereIn('survey_configuration_id', $configIds)
-            ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
-            ->when($scope->from !== null, fn ($query) => $query->where('business_date', '>=', $scope->from))
-            ->when($scope->to !== null, fn ($query) => $query->where('business_date', '<=', $scope->to))
-            ->selectRaw('business_date, instrument_element_id, SUM(score_sum) as score_sum, SUM(valid_answer_count) as valid_answer_count')
-            ->groupBy('business_date', 'instrument_element_id')
-            ->get();
+        $rows = $this->dailyElementRows($scope, $configIds);
 
         $daily = [];
 
@@ -452,22 +493,12 @@ final class ChartSeries
             return [];
         }
 
-        $total = $this->counted($scope, $configIds);
-        $rows = $this->submissions()
-            ->join('services', 'services.id', '=', 'survey_submissions.service_id')
-            ->whereIn('survey_submissions.survey_configuration_id', $configIds)
-            ->where('survey_submissions.contribution_state', 'counted')
-            ->when($scope->serviceId !== null, fn ($query) => $query->where('survey_submissions.service_id', $scope->serviceId))
-            ->when($scope->startUtc !== null, fn ($query) => $query->where('survey_submissions.submitted_at', '>=', $scope->startUtc))
-            ->when($scope->endUtc !== null, fn ($query) => $query->where('survey_submissions.submitted_at', '<', $scope->endUtc))
-            ->selectRaw('services.name as name, COUNT(*) as total')
-            ->groupBy('services.id', 'services.name')
-            ->orderByDesc('total')
-            ->limit(6)
-            ->get();
+        $counts = $this->serviceCounts($scope, $configIds);
+        $total = (int) $counts->sum('total');
+        $names = DB::table('services')->whereIn('id', $counts->pluck('service_id')->all())->pluck('name', 'id');
 
-        return $this->topSlices($rows->map(fn ($row): array => [
-            'name' => (string) $row->name,
+        return $this->topSlices($counts->map(fn ($row): array => [
+            'name' => (string) ($names[$row->service_id] ?? ''),
             'value' => (int) $row->total,
         ])->all(), $total, 5);
     }
@@ -485,15 +516,18 @@ final class ChartSeries
             ];
         }
 
-        $uniques = $this->submissions()
-            ->whereIn('survey_configuration_id', $configIds)
-            ->where('contribution_state', 'counted')
-            ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
-            ->when($scope->startUtc !== null, fn ($query) => $query->where('submitted_at', '>=', $scope->startUtc))
-            ->when($scope->endUtc !== null, fn ($query) => $query->where('submitted_at', '<', $scope->endUtc))
-            ->selectRaw('survey_configuration_id, COUNT(DISTINCT respondent_id) as unique_respondents')
-            ->groupBy('survey_configuration_id')
-            ->pluck('unique_respondents', 'survey_configuration_id');
+        $generation = app(ActiveProjection::class)->id();
+        $uniques = $generation !== null && $scope->serviceId === null && $scope->startUtc === null && $scope->endUtc === null
+            ? $this->projectedUniques($generation, $configIds)
+            : $this->submissions()
+                ->whereIn('survey_configuration_id', $configIds)
+                ->where('contribution_state', 'counted')
+                ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
+                ->when($scope->startUtc !== null, fn ($query) => $query->where('submitted_at', '>=', $scope->startUtc))
+                ->when($scope->endUtc !== null, fn ($query) => $query->where('submitted_at', '<', $scope->endUtc))
+                ->selectRaw('survey_configuration_id, COUNT(DISTINCT respondent_id) as unique_respondents')
+                ->groupBy('survey_configuration_id')
+                ->pluck('unique_respondents', 'survey_configuration_id');
 
         $configurations = SurveyConfiguration::query()->whereIn('id', $configIds)->orderByDesc('id')->get();
         $rows = [];
@@ -608,15 +642,165 @@ final class ChartSeries
     /**
      * @param  list<int>  $configIds
      */
+    private function serviceCounts(ReportScope $scope, array $configIds): Collection
+    {
+        $query = function (array $ids, bool $force) use ($scope): Collection {
+            return DB::table('survey_submissions')
+                ->when($force, fn ($inner) => $inner->forceIndex('submissions_state_service_index'))
+                ->when($ids !== [], fn ($inner) => $inner->whereIn('survey_configuration_id', $ids))
+                ->where('contribution_state', 'counted')
+                ->when($scope->serviceId !== null, fn ($inner) => $inner->where('service_id', $scope->serviceId))
+                ->when($scope->from !== null, fn ($inner) => $inner->where('submitted_on', '>=', $scope->from))
+                ->when($scope->to !== null, fn ($inner) => $inner->where('submitted_on', '<=', $scope->to))
+                ->selectRaw('service_id, COUNT(*) as total')
+                ->groupBy('service_id')
+                ->orderByDesc('total')
+                ->get();
+        };
+
+        if ($scope->serviceId !== null || $scope->from !== null || $scope->to !== null || count($configIds) <= 40) {
+            return $query($configIds, false);
+        }
+
+        $outside = array_values(array_diff(
+            DB::table('survey_configurations')->pluck('id')->map(fn ($id): int => (int) $id)->all(),
+            $configIds,
+        ));
+
+        if (count($outside) > count($configIds)) {
+            return $query($configIds, false);
+        }
+
+        $rows = $query([], true);
+
+        if ($outside === []) {
+            return $rows;
+        }
+
+        $minus = [];
+
+        foreach ($query($outside, false) as $row) {
+            $minus[(int) $row->service_id] = (int) $row->total;
+        }
+
+        return $rows->map(function (object $row) use ($minus): object {
+            $row->total = (int) $row->total - ($minus[(int) $row->service_id] ?? 0);
+
+            return $row;
+        })->filter(fn (object $row): bool => (int) $row->total > 0)->sortByDesc(fn (object $row): int => (int) $row->total)->values();
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     */
+    private function projectedUniques(int $generation, array $configIds): Collection
+    {
+        if (count($configIds) <= 40) {
+            return DB::table('survey_report_respondents')
+                ->where('generation_id', $generation)
+                ->where('valid_submission_count', '>', 0)
+                ->whereIn('survey_configuration_id', $configIds)
+                ->selectRaw('survey_configuration_id, COUNT(*) as unique_respondents')
+                ->groupBy('survey_configuration_id')
+                ->pluck('unique_respondents', 'survey_configuration_id');
+        }
+
+        $allowed = array_flip($configIds);
+
+        return DB::table('survey_report_respondents')
+            ->forceIndex('report_respondent_generation_config_count_index')
+            ->where('generation_id', $generation)
+            ->where('valid_submission_count', '>', 0)
+            ->selectRaw('survey_configuration_id, COUNT(*) as unique_respondents')
+            ->groupBy('survey_configuration_id')
+            ->pluck('unique_respondents', 'survey_configuration_id')
+            ->filter(fn ($value, $id): bool => isset($allowed[(int) $id]));
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     */
     private function counted(ReportScope $scope, array $configIds): int
     {
-        return (int) $this->submissions()
+        return (int) DB::table('survey_submissions')
             ->whereIn('survey_configuration_id', $configIds)
             ->where('contribution_state', 'counted')
             ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
-            ->when($scope->startUtc !== null, fn ($query) => $query->where('submitted_at', '>=', $scope->startUtc))
-            ->when($scope->endUtc !== null, fn ($query) => $query->where('submitted_at', '<', $scope->endUtc))
+            ->when($scope->from !== null, fn ($query) => $query->where('submitted_on', '>=', $scope->from))
+            ->when($scope->to !== null, fn ($query) => $query->where('submitted_on', '<=', $scope->to))
             ->count();
+    }
+
+    /**
+     * @param  list<int>  $configIds
+     */
+    private function dailyElementRows(ReportScope $scope, array $configIds): Collection
+    {
+        $generation = app(ActiveProjection::class)->id();
+
+        if ($generation === null || count($configIds) <= 40) {
+            return $this->dailyElementQuery($scope, $configIds, false)->get();
+        }
+
+        $present = DB::table('survey_element_daily_summaries')
+            ->where('generation_id', $generation)
+            ->groupBy('survey_configuration_id')
+            ->pluck('survey_configuration_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+        $outside = array_values(array_diff($present, $configIds));
+
+        if (count($outside) > 40) {
+            return $this->dailyElementQuery($scope, $configIds, true)->get();
+        }
+
+        $rows = $this->dailyElementQuery($scope, null, true)->get();
+
+        if ($outside === []) {
+            return $rows;
+        }
+
+        return $this->subtractDaily($rows, $this->dailyElementQuery($scope, $outside, true)->get());
+    }
+
+    /**
+     * @param  list<int>|null  $configIds
+     */
+    private function dailyElementQuery(ReportScope $scope, ?array $configIds, bool $chartIndex): Builder
+    {
+        return DB::table('survey_element_daily_summaries')
+            ->when($chartIndex, fn ($query) => $query->forceIndex('element_daily_generation_chart_index'))
+            ->tap(fn ($query) => app(ActiveProjection::class)->constrain($query))
+            ->when($configIds !== null, fn ($query) => $query->whereIn('survey_configuration_id', $configIds))
+            ->when($scope->serviceId !== null, fn ($query) => $query->where('service_id', $scope->serviceId))
+            ->when($scope->from !== null, fn ($query) => $query->where('business_date', '>=', $scope->from))
+            ->when($scope->to !== null, fn ($query) => $query->where('business_date', '<=', $scope->to))
+            ->selectRaw('business_date, instrument_element_id, SUM(score_sum) as score_sum, SUM(valid_answer_count) as valid_answer_count')
+            ->groupBy('business_date', 'instrument_element_id');
+    }
+
+    private function subtractDaily(Collection $rows, Collection $extra): Collection
+    {
+        $minus = [];
+
+        foreach ($extra as $row) {
+            $minus[(string) $row->business_date][(int) $row->instrument_element_id] = $row;
+        }
+
+        return $rows->map(function (object $row) use ($minus): object {
+            $other = $minus[(string) $row->business_date][(int) $row->instrument_element_id] ?? null;
+
+            if ($other === null) {
+                return $row;
+            }
+
+            $row->score_sum = bcsub((string) $row->score_sum, (string) $other->score_sum, 4);
+            $row->valid_answer_count = (int) $row->valid_answer_count - (int) $other->valid_answer_count;
+
+            return $row;
+        })->filter(function (object $row): bool {
+            return (int) $row->valid_answer_count !== 0 || bccomp((string) $row->score_sum, '0', 4) !== 0;
+        })->values();
     }
 
     /**

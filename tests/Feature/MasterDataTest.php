@@ -219,9 +219,16 @@ class MasterDataTest extends TestCase
         $this->assertNotSame('Diubah setelah beku', $question->fresh()->prompt);
 
         $this->actingAs($admin)->post('/admin/konfigurasi/'.$configuration->id.'/jeda')->assertForbidden();
+        $this->actingAs($admin)->post('/admin/konfigurasi/'.$configuration->id.'/lanjut')->assertForbidden();
         $this->actingAs($admin)->post('/admin/konfigurasi/'.$configuration->id.'/terbit-hasil')->assertForbidden();
         $this->assertNull($configuration->fresh()->paused_at);
         $this->assertSame('unpublished', $configuration->fresh()->result_publication_status);
+        $this->actingAs($super)->post('/admin/konfigurasi/'.$configuration->id.'/jeda')->assertRedirect();
+        $this->assertNotNull($configuration->fresh()->paused_at);
+        $this->get('/survei/'.$configuration->public_token)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('availability', 'paused'));
+        $this->actingAs($super)->post('/admin/konfigurasi/'.$configuration->id.'/lanjut')->assertRedirect();
+        $this->assertNull($configuration->fresh()->paused_at);
 
         $pdf = UploadedFile::fake()->createWithContent('bukti.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
         $this->actingAs($admin)->post('/admin/dokumen', [

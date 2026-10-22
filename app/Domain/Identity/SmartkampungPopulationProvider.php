@@ -34,8 +34,8 @@ final class SmartkampungPopulationProvider implements PopulationProvider
             $response = Http::withOptions(['allow_redirects' => false])
                 ->withHeaders([
                     'Accept' => 'application/json',
-                    'X-App-Name' => $this->contract->appName,
-                    'X-Api-Key' => $this->contract->apiKey,
+                    'AppName' => $this->contract->appName,
+                    'ApiKey' => $this->contract->apiKey,
                 ])
                 ->connectTimeout(min(5, $this->contract->timeoutSeconds))
                 ->timeout($this->contract->timeoutSeconds)
@@ -66,6 +66,10 @@ final class SmartkampungPopulationProvider implements PopulationProvider
 
         if ($status === 'success' && is_array($data) && ! array_is_list($data)) {
             return new PopulationLookupResult(PopulationLookupStatus::Found, $this->residents->map($data), 'smartkampung');
+        }
+
+        if ($response->status() === 404 && $status === 'error' && $data === null) {
+            return new PopulationLookupResult(PopulationLookupStatus::NotFound, [], 'smartkampung');
         }
 
         return new PopulationLookupResult(PopulationLookupStatus::Unavailable, [], 'smartkampung');

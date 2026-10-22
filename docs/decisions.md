@@ -87,23 +87,23 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Denominator tiap unsur adalah jumlah jawaban valid unsur itu dari seluruh pengiriman valid dalam cakupan laporan. Jawaban tidak relevan mengikuti kebijakan instrumen dan tidak diubah menjadi skor nol.
 - Konsekuensi: laporan menyatakan bahwa satu orang dapat berkontribusi lebih dari sekali. Hasil tidak disebut rata-rata unik penduduk atau sampel acak yang representatif.
 
-## D-012 Bobot 0,11 dan pecahan 1/n
+## D-012 Bobot 1/n dan tabel mutu
 
-- Status: terbuka.
-- Tanggal: 8 Oktober 2026.
-- Usulan yang tertunda: mengikuti contoh lampiran 0,11 untuk sembilan unsur, atau memakai pecahan 1/n agar jumlah bobot tepat 1.
-- Alasan masih terbuka: salinan lampiran menyebut keduanya. 0,11 dikali 9 sama dengan 0,99.
-- Konsekuensi: pengali mutu tidak dikunci sebelum naskah Berita Negara diperiksa.
-- Catatan 15 Oktober 2026: keputusan ini tidak membatalkan IPKP dan IPAK yang diterima pada D-033. Yang tetap terbuka adalah pilihan 0,11 lawan 1/n untuk naskah Berita Negara dan tabel mutu.
+- Status: diterima.
+- Tanggal: 8 Oktober 2026. Diterima 22 Oktober 2026.
+- Keputusan: bobot tiap unsur adalah 1 dibagi jumlah unsur pada satu versi. IPKP memakai 1/9 karena ada 9 unsur. IPAK memakai 1/5 karena ada 5 unsur. Instrumen lain memakai 1/n. Indeks adalah rata-rata NRR, kemudian dikali 25. Contoh cetak 0,11 tidak dipakai karena 0,11 kali 9 sama dengan 0,99.
+- Mutu pada skala 25–100: D dari 25,00 sampai sebelum 65,00, Tidak baik; C dari 65,00 sampai sebelum 76,61, Kurang baik; B dari 76,61 sampai sebelum 88,31, Baik; A dari 88,31 sampai 100,00, Sangat baik. Celah cetak di antara 2,5996 dan 2,60, 3,064 dan 3,0644, serta 3,532 dan 3,5324 ditutup sampai batas bawah pita berikutnya supaya mutu tidak kosong.
+- Konsekuensi: bobot tersimpan seperti 0,1111 dan 0,1112 tidak menjadi pengali indeks. Jumlah bobot hitungan adalah 1. Beberapa versi dalam satu laporan tetap tanpa indeks.
+- Catatan 15 Oktober 2026: keputusan ini tidak membatalkan IPKP dan IPAK yang diterima pada D-033. Pilihan 0,11 lawan 1/n ditutup pada 22 Oktober 2026 dengan pecahan 1/n.
 - Catatan 11 Oktober 2026: Tahap 4B menyimpan `weight` null pada instrumen contoh. Status keputusan ini tetap terbuka.
 - Catatan 11 Oktober 2026: Tahap 6 dapat menghitung simulasi `I = Σ(w_e × NRR_e)` hanya bila setiap unsur pada satu versi punya bobot eksplisit dan denominator di atas nol. Hasil itu berlabel simulasi. Nilai 0,11, pecahan 1/n, dan tabel mutu tidak dikodekan. Status keputusan ini tetap terbuka.
 
 ## D-013 Pembuktian pemilik NIK
 
-- Status: terbuka.
-- Tanggal: 8 Oktober 2026.
-- Keputusan sementara: keberhasilan lookup, termasuk dari Smartkampung, hanya menunjukkan sumber data. NIK yang valid atau data yang kembali dari API tidak membuktikan bahwa pengisi adalah pemiliknya.
-- Konsekuensi: mekanisme pembuktian akses tetap terpisah dari D-015. Formulir pengiriman boleh menampilkan field yang perlu dilengkapi responden. Tidak ada halaman cari NIK yang membuka biodata lengkap kepada publik. OTP, biometrik, atau kanal pembuktian lain tidak dikarang.
+- Status: diterima.
+- Tanggal: 8 Oktober 2026. Diterima 22 Oktober 2026.
+- Keputusan: data responden yang diisi melalui survei dianggap valid. Sistem tidak memeriksa bahwa orang yang mengetik NIK adalah pemilik NIK itu. Seseorang boleh mengisi mewakili pemegang NIK. Keberhasilan lookup, termasuk dari Smartkampung, hanya menunjukkan sumber data.
+- Konsekuensi: tidak ada OTP, biometrik, atau bukti kepemilikan. Formulir boleh menampilkan field yang perlu dilengkapi. Tidak ada halaman cari NIK yang membuka biodata lengkap kepada publik. D-015 dan larangan NIK di URL, log, serta shared props tetap.
 
 ## D-015 Konfigurasi Smartkampung
 
@@ -127,7 +127,7 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 
 ## D-017 Agregasi idempotent
 
-- Status: diterima. Worker, receipt proyeksi, dan ringkasan ada sejak Tahap 5B. Tampilan laporan membaca agregasi itu sejak Tahap 6. Indeks resmi tetap tertunda karena D-012.
+- Status: diterima. Worker, receipt proyeksi, dan ringkasan ada sejak Tahap 5B. Tampilan laporan membaca agregasi itu sejak Tahap 6. Indeks IPKP dan IPAK memakai bobot 1/n sejak D-012 diterima.
 - Tanggal: 8 Oktober 2026.
 - Keputusan: tiap pengiriman valid menambah kontribusinya sendiri. Guard unik konfigurasi dan responden hanya untuk cooldown dan pencatatan responden unik, bukan untuk membatasi jumlah pengiriman sepanjang periode.
 - Outbox dan receipt agregasi unik per event serta proyeksi mencegah retry worker menghitung dua kali. Pembatalan wajib beralasan dan diaudit, mengurangi kontribusi itu tepat satu kali, tanpa hard-delete. Nilai rendah bukan alasan pembatalan. Pemulihan memakai event idempotent.
@@ -135,17 +135,18 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 
 ## D-014 Wewenang jeda dan publikasi hasil
 
-- Status: terbuka.
-- Tanggal: 8 Oktober 2026.
-- Yang sudah diputuskan: status dijeda menghentikan penerimaan jawaban tanpa menghapus URL. Publikasi konfigurasi tidak menerbitkan hasil agregat.
-- Yang belum diputuskan: role mana yang boleh menjeda atau melanjutkan survei, dan role mana yang menyetujui terbitnya hasil agregat.
-- Konsekuensi: implementasi tidak boleh memberi wewenang itu ke seluruh role hanya karena tombolnya belum ditentukan.
+- Status: diterima untuk deploy ini.
+- Tanggal: 8 Oktober 2026. Diterima 22 Oktober 2026.
+- Keputusan: hanya Super Admin yang memegang jeda, lanjut, cuplikan, dan penerbitan hasil. Peran lain tidak menerima izin itu. Jeda mengisi `paused_at` dan menghentikan jawaban baru tanpa menghapus URL. Lanjut mengosongkan `paused_at`. Publikasi konfigurasi tidak menerbitkan hasil agregat.
+- Halaman hasil publik menampilkan IPKP dan IPAK dari pengiriman terhitung pada konfigurasi yang sudah mencapai target. Cuplikan ber-`published_at` bukan syarat angka itu. Formulir konfigurasi tidak mengubah status publikasi hasil.
+- Konsekuensi: wewenang itu tidak dipasang pada seluruh peran.
 - Catatan 9 Oktober 2026: Tahap 4A membuat permission jeda, lanjut, dan publikasi hasil beserta UI matrix, tetapi tidak memasangnya pada role. Usulan pemegang hak dicatat di `docs/access-control.md` dan belum mengubah status keputusan ini.
 - Catatan 11 Oktober 2026: Tahap 4B menyediakan endpoint jeda dan publikasi hasil. Keduanya menolak tanpa permission yang dipegang, dan tidak mengubah status konfigurasi. Status keputusan ini tetap terbuka.
 - Catatan 11 Oktober 2026: Tahap 6 menyimpan cuplikan laporan beserta cutoff dan versi skor. Penerbitan cuplikan menolak tanpa `report_publications.publish`. Publikasi konfigurasi tidak menerbitkan cuplikan atau mengubah `result_publication_status`. Status keputusan ini tetap terbuka.
 - Catatan 15 Oktober 2026: Tahap 7F menambah izin `reports.snapshot` pada katalog, tetapi tidak memasangnya pada role. Menyimpan cuplikan tidak lagi mengikuti `reports.view`. Siapa yang memegang izin itu belum diputuskan. Penerbitan tetap `report_publications.publish`. Status keputusan ini tetap terbuka.
 - Catatan 17 Oktober 2026: D-037 memberi Super Admin aktif wewenang jeda, lanjut, cuplikan, dan publikasi hasil. Role lain tetap tanpa izin itu. Status D-014 tetap terbuka untuk role selain Super Admin.
-- Catatan 19 Oktober 2026: pemilik meminta halaman hasil publik menampilkan skor IPKP dan IPAK langsung dari pengiriman terhitung pada konfigurasi yang sudah mencapai target. Cuplikan ber-`published_at` tidak menjadi syarat angka itu. Izin jeda, cuplikan, dan penerbitan di panel tidak berubah. Status keputusan ini tetap terbuka untuk role selain Super Admin.
+- Catatan 19 Oktober 2026: pemilik meminta halaman hasil publik menampilkan skor IPKP dan IPAK langsung dari pengiriman terhitung pada konfigurasi yang sudah mencapai target. Cuplikan ber-`published_at` tidak menjadi syarat angka itu.
+- Catatan 22 Oktober 2026: catatan di atas yang menulis status terbuka adalah riwayat. Keputusan yang berlaku adalah hanya Super Admin.
 
 ## D-018 Katalog biodata dan kategori layanan
 
@@ -227,7 +228,8 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Status: diterima.
 - Tanggal: 13 Oktober 2026.
 - Keputusan: pencarian penduduk memakai `GET` ke `{endpoint}/{nik}` dengan NIK 16 digit pada path. Respons sukses berbentuk `status` `success` dan objek `data`. Nama lengkap, alamat, RT, dan RW disalin dari `nama_lengkap`, `alamat`, `rt`, dan `rw`. Pendidikan dan pekerjaan disalin dari `pendidikan_akhir` dan `jenis_pekerjaan` hanya bila kode itu ada di katalog lokal. Usia dihitung dari `tanggal_lahir` pada zona `Asia/Jakarta` dan tanggal itu tidak disimpan. Wilayah digabung `no_prop`, `no_kab` dua digit, `no_kec` dua digit, dan `no_kel` empat digit, lalu disimpan hanya bila rangkaian itu ada di `domicile_areas`. Kode `jenis_kelamin` tidak diterjemahkan. Telepon tidak ada pada respons. Nomor KK, nama kepala keluarga, tempat lahir, agama, status kawin, hubungan keluarga, nama orang tua, dan status aktif tidak disimpan.
-- Permintaan mengirim nama aplikasi pada header `X-App-Name` dan kunci pada header `X-Api-Key`. Pada 13 Oktober 2026 server menjawab HTTP 401, `status` `unauthorized`, pesan `Authentication failed: App not found`. Tidak ada header batas laju. Bentuk tidak ditemukan belum teramati, jadi respons selain sukses tidak dijadikan `not_found`.
+- Permintaan pada 13 Oktober 2026 mengirim nama aplikasi pada header `X-App-Name` dan kunci pada header `X-Api-Key`. Server menjawab HTTP 401, `status` `unauthorized`, pesan `Authentication failed: App not found`. Tidak ada header batas laju. Bentuk tidak ditemukan belum teramati pada tanggal itu, jadi respons selain sukses tidak dijadikan `not_found`.
+- Catatan 22 Oktober 2026: nama header pada kalimat di atas diganti oleh D-039. Riwayat penolakan 13 Oktober tidak diubah.
 - Status `unauthorized` membuka profil manual dan tetap belum terverifikasi. `timeout`, respons tidak valid, dan body non-sukses tetap mengunci penyimpanan. Lookup publik tetap menyensor nilai.
 - Alasan: pemilik memberi contoh respons sukses dan meminta kolom responden disesuaikan.
 - Konsekuensi: D-015, D-016, D-024, D-025, dan D-026 tidak diubah. Banner integrasi belum siap tidak tampil karena permintaan HTTP sudah dikirim. Selama server menolak aplikasi, data penduduk tidak terisi dari API.
@@ -331,3 +333,36 @@ Status `diterima` berlaku untuk pekerjaan berikutnya. Status `terbuka` belum bol
 - Pemberitahuan: halaman privasi menjelaskan penanda, retensi, dan batas klaim. Tidak ada gerbang yang menahan halaman atau survei. Penolakan cookie dilakukan lewat peramban.
 - Izin: Super Admin melihat seluruh statistik, termasuk halaman global. Admin Kecamatan dan Admin Desa melihat halaman milik wilayah penugasan. Pimpinan dan Auditor melihat agregat pada scope yang sama. Reviewer tidak melihat statistik. D-037 tetap memakai katalog izin. Bagian D-037 yang menyebut modul statistik belum dibangun tidak diubah sebagai riwayat.
 - Konsekuensi: kegagalan pencatatan tidak menahan navigasi atau pengiriman survei. Agregat dihitung ulang secara idempotent. Ringkasan beranda hanya menampilkan angka yang sudah tercatat. Kosong tetap kosong.
+
+## D-039 Header penduduk ApiKey dan AppName
+
+- Status: diterima.
+- Tanggal: 22 Oktober 2026.
+- Keputusan: pencarian penduduk tetap `GET` ke `{endpoint}/{nik}`. Nama aplikasi dikirim pada header `AppName` dan kunci pada header `ApiKey`. Header `X-App-Name` dan `X-Api-Key` tidak dikirim. Bentuk sukses tetap `status` `success` dan objek `data`, sesuai D-027. HTTP 404 dengan `status` `error` dan `data` null berarti penduduk tidak ditemukan, membuka isian manual, dan tetap belum terverifikasi. Respons `error` tanpa HTTP 404, timeout, dan body non-JSON tetap mengunci penyimpanan. HTTP 401 tetap `unauthorized`.
+- Alasan: permintaan Postman dan klien SIPP di `SmartKampungClient` memakai `ApiKey` serta `AppName` dan diterima server. Permintaan SUKMADES dengan header berawalan `X-` ditolak `Authentication failed: App not found`. Panggilan lokal memakai NIK uji 16 digit, bukan NIK warga, dan mendapat HTTP 404, `status` `error`, pesan `Penduduk tidak ditemukan`, serta `data` null.
+- Konsekuensi: kalimat D-027 tentang nama header dan tentang bentuk tidak ditemukan yang belum teramati tidak lagi mengatur permintaan baru. Riwayat penolakan 13 Oktober tidak diubah. D-028 tetap menerjemahkan kode jenis kelamin. Kunci API tidak dicatat di dokumen, log, atau fixture.
+
+## D-040 Menu instrumen hanya Super Admin
+
+- Status: diterima.
+- Tanggal: 22 Oktober 2026.
+- Keputusan: menu dan izin instrumen hanya ada pada template Super Admin. Admin Kecamatan, Admin Desa, Reviewer, Pimpinan, dan Auditor tidak lagi memegang `instruments.view` atau izin instrumen lain dari template. Cakupan filter dasbor, laporan, layanan, standar, dan konfigurasi mengikuti penugasan: Admin Desa tidak melihat saringan kecamatan dan desa, Admin Kecamatan tidak melihat saringan kecamatan. Data tetap dibatasi di server.
+- Alasan: pemilik meminta menu instrumen tidak tampil selain Super Admin, dan saringan wilayah tidak menampilkan pilihan di luar peran.
+- Konsekuensi: D-037 tetap memberi Super Admin seluruh izin katalog. D-014 tetap terbuka untuk role lain. Riwayat template lama tidak diubah. Migrasi mencabut izin instrumen yang sudah tersimpan pada role selain Super Admin.
+
+## D-041 Halaman wilayah, sampling, dan hapus akun
+
+- Status: diterima.
+- Tanggal: 22 Oktober 2026.
+- Keputusan: menu Kelurahan/Desa dan rute pengelolaan `/admin/wilayah` hanya untuk Super Admin. Admin Kecamatan, Admin Desa, Reviewer, Pimpinan, dan Auditor tidak memegang `territories.view` pada template. Pilihan layanan pada wilayah penugasan tetap memakai izin layanan, bukan halaman wilayah. Formulir konfigurasi tidak menanyakan metode sampling untuk semua peran; nilai yang sudah tersimpan tidak dihapus. Hapus akun hanya tampil dan hanya diterima untuk Super Admin. Halaman pengaturan memakai menu operasional yang sama dengan dasbor. Admin Desa pada layanan hanya melihat saringan status dan keterisian, pada standar tidak melihat saringan, dan pada konfigurasi hanya melihat periode serta kesesuaian target. Admin Kecamatan tidak melihat saringan kecamatan; saringan desa tetap ada bila unit di bawah kecamatan itu perlu dipilih.
+- Alasan: pemilik meminta saringan dan menu itu saat masuk sebagai Admin Desa, lalu pola yang sama untuk Admin Kecamatan.
+- Konsekuensi: D-040 tetap mengatur menu instrumen. D-012, D-013, dan D-014 tetap terbuka. Pencarian pilihan wilayah dan anak wilayah yang masih memakai `territories.view` ikut tertutup bagi peran selain Super Admin.
+
+## D-042 Papan dihitung pada permintaan sampai batas inline
+
+- Status: diterima.
+- Tanggal: 22 Oktober 2026.
+- Keputusan: dasbor dan laporan menyusun angka pada permintaan HTTP yang sama bila pengiriman `counted` pada cakupan itu tidak melebihi `survey.board_inline_limit`, saat ini 500000. Di atas batas itu papan tetap masuk antrean `reports`. Hasil siap disimpan pada cache papan selama `board_cache_seconds`. Responden unik tetap orang berbeda pada seluruh filter, bukan jumlah unik tiap konfigurasi.
+- Alasan: ambang lama 40 pengiriman mengirim desa dan kecamatan ke antrean `reports`. Tidak ada worker yang mengerjakan antrean itu, sehingga layar tinggal pada “Angka sedang disusun.” Penyusunan cakupan itu sendiri selesai dalam hitungan detik.
+- Konsekuensi: D-036 tetap mengatur responden unik dan konfigurasi yang masuk indeks. Target 1,5 detik untuk kabupaten tanpa cache tetap terbuka. Permintaan pertama pada ratusan ribu pengiriman dapat menahan utas peladen pengembangan. Job yang sudah ada di antrean tidak dihapus.
+- Catatan 22 Oktober 2026, 21:38 WIB: tren memakai kolom tersimpan `submitted_on`. Grafik layanan, target, dan unsur membaca indeks ringkasan dan proyeksi responden. Pengukuran lokal kabupaten dingin menjadi 4,6 detik penyusunan dan 4,3 detik grafik. Buffer pool tidak diubah.

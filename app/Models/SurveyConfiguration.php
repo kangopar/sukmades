@@ -137,11 +137,28 @@ class SurveyConfiguration extends Model
     protected static function booted(): void
     {
         static::created(function (SurveyConfiguration $configuration): void {
-            if ($configuration->instrument_package_id !== null || $configuration->instrument_version_id === null) {
+            if ($configuration->instrument_package_id !== null) {
                 return;
             }
 
-            app(InstrumentPackageCatalog::class)->attachAnchor($configuration);
+            $catalog = app(InstrumentPackageCatalog::class);
+            $versions = $catalog->officialVersions();
+
+            if ($versions->pluck('release_slot')->unique()->count() >= 2) {
+                $package = $catalog->create($versions, 'official_active', 'complete');
+                $configuration->forceFill([
+                    'instrument_package_id' => $package->id,
+                    'instrument_version_id' => (int) $versions->first()->id,
+                ])->saveQuietly();
+
+                return;
+            }
+
+            if ($configuration->instrument_version_id === null) {
+                return;
+            }
+
+            $catalog->attachAnchor($configuration);
         });
     }
 }

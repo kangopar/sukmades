@@ -38,7 +38,7 @@ Acuan pekerjaan lanjutan ada di `docs/reviews/2026-10-17/`. Sebelum setiap perin
 
 Paket 15 Oktober di `docs/reviews/2026-10-15/` dan prompt 12 Oktober tetap riwayat. Jangan menjalankannya lagi sebagai instruksi aktif. Audit lama tetap riwayat.
 
-Bedakan instruksi pengguna, keputusan aktif, riwayat yang sudah diganti, dan usulan yang belum diterima. D-023, D-025, D-027, D-028, D-030, D-032, D-033, D-034, D-035, D-036, dan D-037 berlaku. D-012, D-013, dan D-014 tetap terbuka. Temuan analisis diperiksa pada kode sebelum diubah. Jangan membatalkan perubahan pengguna terbaru untuk mengikuti prompt lama.
+Bedakan instruksi pengguna, keputusan aktif, riwayat yang sudah diganti, dan usulan yang belum diterima. D-012, D-013, D-014, D-023, D-025, D-027, D-028, D-030, D-032, D-033, D-034, D-035, D-036, dan D-037 berlaku. Temuan analisis diperiksa pada kode sebelum diubah. Jangan membatalkan perubahan pengguna terbaru untuk mengikuti prompt lama.
 
 ## Urutan setelah tahap 6
 

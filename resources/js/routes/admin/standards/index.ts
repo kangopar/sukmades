@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Master\StandardController::index
- * @see app/Http/Controllers/Master/StandardController.php:24
+ * @see app/Http/Controllers/Master/StandardController.php:25
  * @route '/admin/standar'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::index
- * @see app/Http/Controllers/Master/StandardController.php:24
+ * @see app/Http/Controllers/Master/StandardController.php:25
  * @route '/admin/standar'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::index
- * @see app/Http/Controllers/Master/StandardController.php:24
+ * @see app/Http/Controllers/Master/StandardController.php:25
  * @route '/admin/standar'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Master\StandardController::index
- * @see app/Http/Controllers/Master/StandardController.php:24
+ * @see app/Http/Controllers/Master/StandardController.php:25
  * @route '/admin/standar'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Master\StandardController::index
- * @see app/Http/Controllers/Master/StandardController.php:24
+ * @see app/Http/Controllers/Master/StandardController.php:25
  * @route '/admin/standar'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Master\StandardController::index
- * @see app/Http/Controllers/Master/StandardController.php:24
+ * @see app/Http/Controllers/Master/StandardController.php:25
  * @route '/admin/standar'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Master\StandardController::index
- * @see app/Http/Controllers/Master/StandardController.php:24
+ * @see app/Http/Controllers/Master/StandardController.php:25
  * @route '/admin/standar'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Master\StandardController::show
- * @see app/Http/Controllers/Master/StandardController.php:84
+ * @see app/Http/Controllers/Master/StandardController.php:86
  * @route '/admin/standar/{service}'
  */
 export const show = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::show
- * @see app/Http/Controllers/Master/StandardController.php:84
+ * @see app/Http/Controllers/Master/StandardController.php:86
  * @route '/admin/standar/{service}'
  */
 show.url = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ show.url = (args: { service: number | { id: number } } | [service: number | { id
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::show
- * @see app/Http/Controllers/Master/StandardController.php:84
+ * @see app/Http/Controllers/Master/StandardController.php:86
  * @route '/admin/standar/{service}'
  */
 show.get = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -136,7 +136,7 @@ show.get = (args: { service: number | { id: number } } | [service: number | { id
 })
 /**
 * @see \App\Http\Controllers\Master\StandardController::show
- * @see app/Http/Controllers/Master/StandardController.php:84
+ * @see app/Http/Controllers/Master/StandardController.php:86
  * @route '/admin/standar/{service}'
  */
 show.head = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -146,7 +146,7 @@ show.head = (args: { service: number | { id: number } } | [service: number | { i
 
     /**
 * @see \App\Http\Controllers\Master\StandardController::show
- * @see app/Http/Controllers/Master/StandardController.php:84
+ * @see app/Http/Controllers/Master/StandardController.php:86
  * @route '/admin/standar/{service}'
  */
     const showForm = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -156,7 +156,7 @@ show.head = (args: { service: number | { id: number } } | [service: number | { i
 
             /**
 * @see \App\Http\Controllers\Master\StandardController::show
- * @see app/Http/Controllers/Master/StandardController.php:84
+ * @see app/Http/Controllers/Master/StandardController.php:86
  * @route '/admin/standar/{service}'
  */
         showForm.get = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +165,7 @@ show.head = (args: { service: number | { id: number } } | [service: number | { i
         })
             /**
 * @see \App\Http\Controllers\Master\StandardController::show
- * @see app/Http/Controllers/Master/StandardController.php:84
+ * @see app/Http/Controllers/Master/StandardController.php:86
  * @route '/admin/standar/{service}'
  */
         showForm.head = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ show.head = (args: { service: number | { id: number } } | [service: number | { i
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Master\StandardController::save
- * @see app/Http/Controllers/Master/StandardController.php:121
+ * @see app/Http/Controllers/Master/StandardController.php:123
  * @route '/admin/standar/{service}'
  */
 export const save = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -196,7 +196,7 @@ save.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::save
- * @see app/Http/Controllers/Master/StandardController.php:121
+ * @see app/Http/Controllers/Master/StandardController.php:123
  * @route '/admin/standar/{service}'
  */
 save.url = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -229,7 +229,7 @@ save.url = (args: { service: number | { id: number } } | [service: number | { id
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::save
- * @see app/Http/Controllers/Master/StandardController.php:121
+ * @see app/Http/Controllers/Master/StandardController.php:123
  * @route '/admin/standar/{service}'
  */
 save.put = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -239,7 +239,7 @@ save.put = (args: { service: number | { id: number } } | [service: number | { id
 
     /**
 * @see \App\Http\Controllers\Master\StandardController::save
- * @see app/Http/Controllers/Master/StandardController.php:121
+ * @see app/Http/Controllers/Master/StandardController.php:123
  * @route '/admin/standar/{service}'
  */
     const saveForm = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -254,7 +254,7 @@ save.put = (args: { service: number | { id: number } } | [service: number | { id
 
             /**
 * @see \App\Http\Controllers\Master\StandardController::save
- * @see app/Http/Controllers/Master/StandardController.php:121
+ * @see app/Http/Controllers/Master/StandardController.php:123
  * @route '/admin/standar/{service}'
  */
         saveForm.put = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -270,7 +270,7 @@ save.put = (args: { service: number | { id: number } } | [service: number | { id
     save.form = saveForm
 /**
 * @see \App\Http\Controllers\Master\StandardController::revise
- * @see app/Http/Controllers/Master/StandardController.php:166
+ * @see app/Http/Controllers/Master/StandardController.php:168
  * @route '/admin/revisi-standar/{revision}/buka'
  */
 export const revise = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -285,7 +285,7 @@ revise.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::revise
- * @see app/Http/Controllers/Master/StandardController.php:166
+ * @see app/Http/Controllers/Master/StandardController.php:168
  * @route '/admin/revisi-standar/{revision}/buka'
  */
 revise.url = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -318,7 +318,7 @@ revise.url = (args: { revision: number | { id: number } } | [revision: number | 
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::revise
- * @see app/Http/Controllers/Master/StandardController.php:166
+ * @see app/Http/Controllers/Master/StandardController.php:168
  * @route '/admin/revisi-standar/{revision}/buka'
  */
 revise.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -328,7 +328,7 @@ revise.post = (args: { revision: number | { id: number } } | [revision: number |
 
     /**
 * @see \App\Http\Controllers\Master\StandardController::revise
- * @see app/Http/Controllers/Master/StandardController.php:166
+ * @see app/Http/Controllers/Master/StandardController.php:168
  * @route '/admin/revisi-standar/{revision}/buka'
  */
     const reviseForm = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -338,7 +338,7 @@ revise.post = (args: { revision: number | { id: number } } | [revision: number |
 
             /**
 * @see \App\Http\Controllers\Master\StandardController::revise
- * @see app/Http/Controllers/Master/StandardController.php:166
+ * @see app/Http/Controllers/Master/StandardController.php:168
  * @route '/admin/revisi-standar/{revision}/buka'
  */
         reviseForm.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -349,7 +349,7 @@ revise.post = (args: { revision: number | { id: number } } | [revision: number |
     revise.form = reviseForm
 /**
 * @see \App\Http\Controllers\Master\StandardController::submit
- * @see app/Http/Controllers/Master/StandardController.php:174
+ * @see app/Http/Controllers/Master/StandardController.php:176
  * @route '/admin/revisi-standar/{revision}/ajukan'
  */
 export const submit = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -364,7 +364,7 @@ submit.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::submit
- * @see app/Http/Controllers/Master/StandardController.php:174
+ * @see app/Http/Controllers/Master/StandardController.php:176
  * @route '/admin/revisi-standar/{revision}/ajukan'
  */
 submit.url = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -397,7 +397,7 @@ submit.url = (args: { revision: number | { id: number } } | [revision: number | 
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::submit
- * @see app/Http/Controllers/Master/StandardController.php:174
+ * @see app/Http/Controllers/Master/StandardController.php:176
  * @route '/admin/revisi-standar/{revision}/ajukan'
  */
 submit.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -407,7 +407,7 @@ submit.post = (args: { revision: number | { id: number } } | [revision: number |
 
     /**
 * @see \App\Http\Controllers\Master\StandardController::submit
- * @see app/Http/Controllers/Master/StandardController.php:174
+ * @see app/Http/Controllers/Master/StandardController.php:176
  * @route '/admin/revisi-standar/{revision}/ajukan'
  */
     const submitForm = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -417,7 +417,7 @@ submit.post = (args: { revision: number | { id: number } } | [revision: number |
 
             /**
 * @see \App\Http\Controllers\Master\StandardController::submit
- * @see app/Http/Controllers/Master/StandardController.php:174
+ * @see app/Http/Controllers/Master/StandardController.php:176
  * @route '/admin/revisi-standar/{revision}/ajukan'
  */
         submitForm.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -428,7 +428,7 @@ submit.post = (args: { revision: number | { id: number } } | [revision: number |
     submit.form = submitForm
 /**
 * @see \App\Http\Controllers\Master\StandardController::review
- * @see app/Http/Controllers/Master/StandardController.php:182
+ * @see app/Http/Controllers/Master/StandardController.php:184
  * @route '/admin/revisi-standar/{revision}/tinjau'
  */
 export const review = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -443,7 +443,7 @@ review.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::review
- * @see app/Http/Controllers/Master/StandardController.php:182
+ * @see app/Http/Controllers/Master/StandardController.php:184
  * @route '/admin/revisi-standar/{revision}/tinjau'
  */
 review.url = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -476,7 +476,7 @@ review.url = (args: { revision: number | { id: number } } | [revision: number | 
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::review
- * @see app/Http/Controllers/Master/StandardController.php:182
+ * @see app/Http/Controllers/Master/StandardController.php:184
  * @route '/admin/revisi-standar/{revision}/tinjau'
  */
 review.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -486,7 +486,7 @@ review.post = (args: { revision: number | { id: number } } | [revision: number |
 
     /**
 * @see \App\Http\Controllers\Master\StandardController::review
- * @see app/Http/Controllers/Master/StandardController.php:182
+ * @see app/Http/Controllers/Master/StandardController.php:184
  * @route '/admin/revisi-standar/{revision}/tinjau'
  */
     const reviewForm = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -496,7 +496,7 @@ review.post = (args: { revision: number | { id: number } } | [revision: number |
 
             /**
 * @see \App\Http\Controllers\Master\StandardController::review
- * @see app/Http/Controllers/Master/StandardController.php:182
+ * @see app/Http/Controllers/Master/StandardController.php:184
  * @route '/admin/revisi-standar/{revision}/tinjau'
  */
         reviewForm.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -507,7 +507,7 @@ review.post = (args: { revision: number | { id: number } } | [revision: number |
     review.form = reviewForm
 /**
 * @see \App\Http\Controllers\Master\StandardController::publish
- * @see app/Http/Controllers/Master/StandardController.php:195
+ * @see app/Http/Controllers/Master/StandardController.php:197
  * @route '/admin/revisi-standar/{revision}/terbit'
  */
 export const publish = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -522,7 +522,7 @@ publish.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::publish
- * @see app/Http/Controllers/Master/StandardController.php:195
+ * @see app/Http/Controllers/Master/StandardController.php:197
  * @route '/admin/revisi-standar/{revision}/terbit'
  */
 publish.url = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -555,7 +555,7 @@ publish.url = (args: { revision: number | { id: number } } | [revision: number |
 
 /**
 * @see \App\Http\Controllers\Master\StandardController::publish
- * @see app/Http/Controllers/Master/StandardController.php:195
+ * @see app/Http/Controllers/Master/StandardController.php:197
  * @route '/admin/revisi-standar/{revision}/terbit'
  */
 publish.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -565,7 +565,7 @@ publish.post = (args: { revision: number | { id: number } } | [revision: number 
 
     /**
 * @see \App\Http\Controllers\Master\StandardController::publish
- * @see app/Http/Controllers/Master/StandardController.php:195
+ * @see app/Http/Controllers/Master/StandardController.php:197
  * @route '/admin/revisi-standar/{revision}/terbit'
  */
     const publishForm = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -575,7 +575,7 @@ publish.post = (args: { revision: number | { id: number } } | [revision: number 
 
             /**
 * @see \App\Http\Controllers\Master\StandardController::publish
- * @see app/Http/Controllers/Master/StandardController.php:195
+ * @see app/Http/Controllers/Master/StandardController.php:197
  * @route '/admin/revisi-standar/{revision}/terbit'
  */
         publishForm.post = (args: { revision: number | { id: number } } | [revision: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

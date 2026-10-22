@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Master;
 
+use App\Domain\Access\BoardAudience;
 use App\Domain\Access\EffectiveAccess;
 use App\Domain\Master\ScopedIndex;
 use App\Domain\Master\ServiceDocuments;
@@ -78,6 +79,7 @@ class StandardController extends Controller
                 'kecamatan' => $kecamatan > 0 ? (string) $kecamatan : '',
                 'desa' => $desa > 0 ? (string) $desa : '',
             ],
+            'scope_level' => BoardAudience::home($actor),
         ]);
     }
 

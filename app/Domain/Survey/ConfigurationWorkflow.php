@@ -62,7 +62,9 @@ final class ConfigurationWorkflow
                 'ends_exclusive_at' => $endsExclusive,
                 'target_unique' => $fields['target_unique'],
                 'target_mode' => $configuration?->target_mode ?? 'monitor',
-                'sampling_method' => $fields['sampling_method'],
+                'sampling_method' => array_key_exists('sampling_method', $fields)
+                    ? $fields['sampling_method']
+                    : $configuration?->sampling_method,
                 'population_note' => $fields['population_note'],
                 'cooldown_hours' => 168,
                 'repeat_policy' => 'Pengiriman ulang setelah 168 jam dihitung lagi dan tidak menambah target unik.',

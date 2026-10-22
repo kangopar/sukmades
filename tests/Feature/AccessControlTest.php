@@ -50,7 +50,7 @@ class AccessControlTest extends TestCase
         [$kabupaten, , $desa] = $this->territories();
         $cases = [
             'super_admin' => [$kabupaten, ['dashboard.view', 'reports.view', 'reports.export', 'users.view', 'access.manage', 'audits.view', 'audits.global.view', 'services.create', 'catalogs.view', 'respondents.identity.view', 'survey_configs.pause'], []],
-            'admin_desa' => [$desa, ['dashboard.view', 'services.view', 'followups.view', 'reports.view', 'reports.export'], ['users.view', 'audits.view', 'respondents.identity.view']],
+            'admin_desa' => [$desa, ['dashboard.view', 'services.view', 'followups.view', 'reports.view', 'reports.export'], ['users.view', 'audits.view', 'respondents.identity.view', 'instruments.view', 'territories.view']],
         ];
 
         foreach ($cases as $role => [$territory, $present, $absent]) {
@@ -152,26 +152,31 @@ class AccessControlTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin/wilayah/'.$otherDesa->id)
             ->assertForbidden();
+        $this->actingAs($admin)
+            ->get('/admin/wilayah')
+            ->assertForbidden();
+        $this->actingAs($admin)
+            ->get('/admin/instrumen')
+            ->assertForbidden();
 
         $kecamatanAdmin = User::factory()->create();
         $this->assign($kecamatanAdmin, 'admin_kecamatan', $kecamatan);
 
         $this->actingAs($kecamatanAdmin)
             ->get('/admin/wilayah/'.$kecamatan->id)
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('access/TerritoryShow')
-                ->has('children', 1)
-                ->where('children.0.id', (string) $desa->id));
+            ->assertForbidden();
 
         $this->actingAs($kecamatanAdmin)
             ->get('/admin/wilayah/'.$otherKecamatan->id)
             ->assertForbidden();
 
         $this->actingAs($kecamatanAdmin)
+            ->get('/admin/instrumen')
+            ->assertForbidden();
+
+        $this->actingAs($kecamatanAdmin)
             ->getJson('/admin/wilayah/pilihan')
-            ->assertOk()
-            ->assertJsonMissing(['code' => $otherDesa->code]);
+            ->assertForbidden();
 
         $this->actingAs($kecamatanAdmin)
             ->get('/admin')
@@ -462,8 +467,8 @@ class AccessControlTest extends TestCase
         $plain = User::factory()->create();
         $this->actingAs($plain)->delete('/settings/profile', [
             'password' => 'password',
-        ])->assertRedirect('/');
-        $this->assertNull(User::query()->find($plain->id));
+        ])->assertForbidden();
+        $this->assertNotNull(User::query()->find($plain->id));
     }
 
     public function test_bootstrap_reads_password_only_from_configuration(): void

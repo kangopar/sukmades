@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Master;
 
+use App\Domain\Access\BoardAudience;
 use App\Domain\Access\EffectiveAccess;
 use App\Domain\Master\OperationalAuditor;
 use App\Domain\Master\ScopedIndex;
@@ -107,6 +108,7 @@ class ServiceController extends Controller
                 'status' => $status,
                 'keterisian' => $keterisian,
             ],
+            'scope_level' => BoardAudience::home($actor),
             'canCreate' => $access->allows($actor, 'services.create'),
             'canUpdate' => $access->allows($actor, 'services.update'),
             'canArchive' => $access->allows($actor, 'services.archive'),

@@ -230,7 +230,7 @@ async function queueFile(kind: 'pdf' | 'excel', family?: 'spkp' | 'spak'): Promi
                 </DropdownMenu>
             </div>
         </header>
-        <OperationalPeriodBar v-if="boardReady && years.length > 0" :years="years" />
+        <OperationalPeriodBar v-if="boardReady && years.length > 0" :years="years" :scope-level="scope_level" />
         <Deferred data="papan">
             <template #fallback>
                 <p v-if="!loadError">Angka laporan sedang dimuat. Menu tetap dapat dipakai.</p>

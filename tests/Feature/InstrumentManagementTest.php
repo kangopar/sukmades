@@ -158,6 +158,10 @@ class InstrumentManagementTest extends TestCase
         $this->actingAs($reviewer)->post('/admin/instrumen/'.$version->id.'/tinjau', [
             'decision' => 'approved',
             'review_note' => '<p>Disetujui pemilik</p>',
+        ])->assertForbidden();
+        $this->actingAs($admin)->post('/admin/instrumen/'.$version->id.'/tinjau', [
+            'decision' => 'approved',
+            'review_note' => '<p>Disetujui pemilik</p>',
         ])->assertRedirect();
         $version->refresh();
         $this->assertSame('approved', $version->status);

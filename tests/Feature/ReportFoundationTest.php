@@ -93,7 +93,7 @@ class ReportFoundationTest extends TestCase
         $this->assertSame('2.6667', $report['elements'][0]['nrr']);
         $this->assertSame('2.6667', $report['simulation']['index']);
         $this->assertSame('66.67', $report['simulation']['conversion']);
-        $this->assertSame('tidak_tersedia', $report['simulation']['quality']);
+        $this->assertSame('C (Kurang Baik)', $report['simulation']['quality']);
         $this->assertSame('belum_diterbitkan', $report['publication_status']);
         $this->assertStringContainsString('bukan persetujuan publikasi', $report['freshness_label']);
         $this->assertSame(0, $report['pending_submissions']);
@@ -589,11 +589,11 @@ class ReportFoundationTest extends TestCase
 
         $spkpReport = app(ReportComposer::class)->compose(ReportScope::make([$desa->id], 'spkp'));
         $spakReport = app(ReportComposer::class)->compose(ReportScope::make([$desa->id], 'spak'));
-        $this->assertSame('81.25', $spkpReport['simulation']['conversion']);
+        $this->assertSame('62.50', $spkpReport['simulation']['conversion']);
         $this->assertSame('100.00', $spakReport['simulation']['conversion']);
         $this->assertNotSame('51.79', $spkpReport['simulation']['conversion']);
-        $this->assertSame('tidak_tersedia', $spkpReport['simulation']['quality']);
-        $this->assertSame(ScoreMath::COPIED_PREDICATE, 'salinan-interval-belum-diverifikasi');
+        $this->assertSame('D (Tidak Baik)', $spkpReport['simulation']['quality']);
+        $this->assertSame(ScoreMath::COPIED_PREDICATE, 'd012-mutu-diterima');
 
         $charts = app(ChartSeries::class)->composition(ReportScope::make([$desa->id], 'spkp'), [$config->id]);
         $this->assertSame('pengiriman', $charts['denominator']);
@@ -680,10 +680,10 @@ class ReportFoundationTest extends TestCase
         config(['survey.aggregate_cache' => true]);
         Bus::fake();
         $this->actingAs($leader)->get('/admin/laporan?keluarga=spkp')
-            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page->where('papan.state', 'menunggu')));
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page->where('papan.state', 'siap')));
         $this->actingAs($leader)->get('/admin/laporan?keluarga=spkp')
-            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page->where('papan.state', 'menunggu')));
-        Bus::assertDispatchedTimes(WarmReportBoard::class, 1);
+            ->assertInertia(fn (Assert $page) => $page->reloadOnly('papan', fn (Assert $page) => $page->where('papan.state', 'siap')));
+        Bus::assertNotDispatched(WarmReportBoard::class);
 
         $plan = DB::select('EXPLAIN SELECT COUNT(*) AS aggregate FROM survey_submissions FORCE INDEX (submissions_configuration_state_time_respondent_index) WHERE survey_configuration_id = ?', [$config->id]);
         $this->assertNotEmpty($plan);
@@ -705,10 +705,20 @@ class ReportFoundationTest extends TestCase
 
     public function test_board_flight_keeps_finished_numbers_and_an_owned_lease(): void
     {
-        config(['survey.aggregate_cache' => true]);
+        config(['survey.aggregate_cache' => true, 'survey.board_inline_limit' => 40]);
         Cache::flush();
         Bus::fake();
-        $scope = ReportScope::make([], 'spkp');
+        $desa = $this->territory('desa', 'DESA-SEWA', 'Desa Sewa');
+        $service = $this->service($desa, 'Layanan Sewa');
+        $version = $this->version('spkp', '1.0000', 'Unsur Sewa');
+        $config = $this->configuration($desa, $version, 'CFG-SEWA');
+        $person = $this->respondent();
+
+        for ($index = 0; $index < 41; $index++) {
+            $this->submission($config, $service, $person, '2026-10-07 02:00:00', 'counted');
+        }
+
+        $scope = ReportScope::make([$desa->id], 'spkp');
         $flight = app(ReportFlight::class);
         $key = (new \ReflectionMethod(ReportFlight::class, 'key'))->invoke($flight, $scope, 'dasbor');
         $this->assertIsString($key);
@@ -973,6 +983,20 @@ class ReportFoundationTest extends TestCase
         $this->assertCount(2, $labels);
         $this->assertNotSame($labels[0], $labels[1]);
         $this->assertTrue(str_contains((string) $labels[0], 'Desa'));
+    }
+
+    public function test_empty_board_is_ready_without_queueing_a_job(): void
+    {
+        config(['survey.aggregate_cache' => true]);
+        Bus::fake();
+        $desa = $this->territory('desa', 'DESA-KOSONG', 'Desa Kosong');
+        $scope = ReportScope::make([$desa->id], 'spkp');
+
+        $board = app(ReportFlight::class)->recall($scope, 'dasbor', 1, 'reports.view');
+
+        $this->assertSame('siap', $board['state']);
+        $this->assertSame(0, $board['payload']['deduped_submissions']);
+        Bus::assertNotDispatched(WarmReportBoard::class);
     }
 
     private function territory(string $kind, string $code, string $name, ?Territory $parent = null): Territory

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Master\ServiceController::forTerritory
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 export const forTerritory = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ forTerritory.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::forTerritory
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 forTerritory.url = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ forTerritory.url = (args: { territory: number | { id: number } } | [territory: n
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::forTerritory
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 forTerritory.get = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -58,7 +58,7 @@ forTerritory.get = (args: { territory: number | { id: number } } | [territory: n
 })
 /**
 * @see \App\Http\Controllers\Master\ServiceController::forTerritory
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 forTerritory.head = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -68,7 +68,7 @@ forTerritory.head = (args: { territory: number | { id: number } } | [territory: 
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::forTerritory
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
     const forTerritoryForm = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -78,7 +78,7 @@ forTerritory.head = (args: { territory: number | { id: number } } | [territory: 
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::forTerritory
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
         forTerritoryForm.get = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -87,7 +87,7 @@ forTerritory.head = (args: { territory: number | { id: number } } | [territory: 
         })
             /**
 * @see \App\Http\Controllers\Master\ServiceController::forTerritory
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
         forTerritoryForm.head = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -103,7 +103,7 @@ forTerritory.head = (args: { territory: number | { id: number } } | [territory: 
     forTerritory.form = forTerritoryForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::index
- * @see app/Http/Controllers/Master/ServiceController.php:27
+ * @see app/Http/Controllers/Master/ServiceController.php:28
  * @route '/admin/layanan'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -118,7 +118,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::index
- * @see app/Http/Controllers/Master/ServiceController.php:27
+ * @see app/Http/Controllers/Master/ServiceController.php:28
  * @route '/admin/layanan'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::index
- * @see app/Http/Controllers/Master/ServiceController.php:27
+ * @see app/Http/Controllers/Master/ServiceController.php:28
  * @route '/admin/layanan'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -136,7 +136,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Master\ServiceController::index
- * @see app/Http/Controllers/Master/ServiceController.php:27
+ * @see app/Http/Controllers/Master/ServiceController.php:28
  * @route '/admin/layanan'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -146,7 +146,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::index
- * @see app/Http/Controllers/Master/ServiceController.php:27
+ * @see app/Http/Controllers/Master/ServiceController.php:28
  * @route '/admin/layanan'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -156,7 +156,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::index
- * @see app/Http/Controllers/Master/ServiceController.php:27
+ * @see app/Http/Controllers/Master/ServiceController.php:28
  * @route '/admin/layanan'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +165,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Master\ServiceController::index
- * @see app/Http/Controllers/Master/ServiceController.php:27
+ * @see app/Http/Controllers/Master/ServiceController.php:28
  * @route '/admin/layanan'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::store
- * @see app/Http/Controllers/Master/ServiceController.php:116
+ * @see app/Http/Controllers/Master/ServiceController.php:118
  * @route '/admin/layanan'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::store
- * @see app/Http/Controllers/Master/ServiceController.php:116
+ * @see app/Http/Controllers/Master/ServiceController.php:118
  * @route '/admin/layanan'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::store
- * @see app/Http/Controllers/Master/ServiceController.php:116
+ * @see app/Http/Controllers/Master/ServiceController.php:118
  * @route '/admin/layanan'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::store
- * @see app/Http/Controllers/Master/ServiceController.php:116
+ * @see app/Http/Controllers/Master/ServiceController.php:118
  * @route '/admin/layanan'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::store
- * @see app/Http/Controllers/Master/ServiceController.php:116
+ * @see app/Http/Controllers/Master/ServiceController.php:118
  * @route '/admin/layanan'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -236,7 +236,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::archive
- * @see app/Http/Controllers/Master/ServiceController.php:248
+ * @see app/Http/Controllers/Master/ServiceController.php:250
  * @route '/admin/layanan/arsip'
  */
 export const archive = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -251,7 +251,7 @@ archive.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::archive
- * @see app/Http/Controllers/Master/ServiceController.php:248
+ * @see app/Http/Controllers/Master/ServiceController.php:250
  * @route '/admin/layanan/arsip'
  */
 archive.url = (options?: RouteQueryOptions) => {
@@ -260,7 +260,7 @@ archive.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::archive
- * @see app/Http/Controllers/Master/ServiceController.php:248
+ * @see app/Http/Controllers/Master/ServiceController.php:250
  * @route '/admin/layanan/arsip'
  */
 archive.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -270,7 +270,7 @@ archive.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::archive
- * @see app/Http/Controllers/Master/ServiceController.php:248
+ * @see app/Http/Controllers/Master/ServiceController.php:250
  * @route '/admin/layanan/arsip'
  */
     const archiveForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -280,7 +280,7 @@ archive.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::archive
- * @see app/Http/Controllers/Master/ServiceController.php:248
+ * @see app/Http/Controllers/Master/ServiceController.php:250
  * @route '/admin/layanan/arsip'
  */
         archiveForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -291,7 +291,7 @@ archive.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     archive.form = archiveForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::status
- * @see app/Http/Controllers/Master/ServiceController.php:198
+ * @see app/Http/Controllers/Master/ServiceController.php:200
  * @route '/admin/layanan/{service}/status'
  */
 export const status = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -306,7 +306,7 @@ status.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::status
- * @see app/Http/Controllers/Master/ServiceController.php:198
+ * @see app/Http/Controllers/Master/ServiceController.php:200
  * @route '/admin/layanan/{service}/status'
  */
 status.url = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -339,7 +339,7 @@ status.url = (args: { service: number | { id: number } } | [service: number | { 
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::status
- * @see app/Http/Controllers/Master/ServiceController.php:198
+ * @see app/Http/Controllers/Master/ServiceController.php:200
  * @route '/admin/layanan/{service}/status'
  */
 status.post = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -349,7 +349,7 @@ status.post = (args: { service: number | { id: number } } | [service: number | {
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::status
- * @see app/Http/Controllers/Master/ServiceController.php:198
+ * @see app/Http/Controllers/Master/ServiceController.php:200
  * @route '/admin/layanan/{service}/status'
  */
     const statusForm = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -359,7 +359,7 @@ status.post = (args: { service: number | { id: number } } | [service: number | {
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::status
- * @see app/Http/Controllers/Master/ServiceController.php:198
+ * @see app/Http/Controllers/Master/ServiceController.php:200
  * @route '/admin/layanan/{service}/status'
  */
         statusForm.post = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -370,7 +370,7 @@ status.post = (args: { service: number | { id: number } } | [service: number | {
     status.form = statusForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::details
- * @see app/Http/Controllers/Master/ServiceController.php:181
+ * @see app/Http/Controllers/Master/ServiceController.php:183
  * @route '/admin/layanan/{service}/kelengkapan'
  */
 export const details = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -385,7 +385,7 @@ details.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::details
- * @see app/Http/Controllers/Master/ServiceController.php:181
+ * @see app/Http/Controllers/Master/ServiceController.php:183
  * @route '/admin/layanan/{service}/kelengkapan'
  */
 details.url = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -418,7 +418,7 @@ details.url = (args: { service: number | { id: number } } | [service: number | {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::details
- * @see app/Http/Controllers/Master/ServiceController.php:181
+ * @see app/Http/Controllers/Master/ServiceController.php:183
  * @route '/admin/layanan/{service}/kelengkapan'
  */
 details.post = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -428,7 +428,7 @@ details.post = (args: { service: number | { id: number } } | [service: number | 
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::details
- * @see app/Http/Controllers/Master/ServiceController.php:181
+ * @see app/Http/Controllers/Master/ServiceController.php:183
  * @route '/admin/layanan/{service}/kelengkapan'
  */
     const detailsForm = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -438,7 +438,7 @@ details.post = (args: { service: number | { id: number } } | [service: number | 
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::details
- * @see app/Http/Controllers/Master/ServiceController.php:181
+ * @see app/Http/Controllers/Master/ServiceController.php:183
  * @route '/admin/layanan/{service}/kelengkapan'
  */
         detailsForm.post = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -449,7 +449,7 @@ details.post = (args: { service: number | { id: number } } | [service: number | 
     details.form = detailsForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::update
- * @see app/Http/Controllers/Master/ServiceController.php:151
+ * @see app/Http/Controllers/Master/ServiceController.php:153
  * @route '/admin/layanan/{service}'
  */
 export const update = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -464,7 +464,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::update
- * @see app/Http/Controllers/Master/ServiceController.php:151
+ * @see app/Http/Controllers/Master/ServiceController.php:153
  * @route '/admin/layanan/{service}'
  */
 update.url = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -497,7 +497,7 @@ update.url = (args: { service: number | { id: number } } | [service: number | { 
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::update
- * @see app/Http/Controllers/Master/ServiceController.php:151
+ * @see app/Http/Controllers/Master/ServiceController.php:153
  * @route '/admin/layanan/{service}'
  */
 update.post = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -507,7 +507,7 @@ update.post = (args: { service: number | { id: number } } | [service: number | {
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::update
- * @see app/Http/Controllers/Master/ServiceController.php:151
+ * @see app/Http/Controllers/Master/ServiceController.php:153
  * @route '/admin/layanan/{service}'
  */
     const updateForm = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -517,7 +517,7 @@ update.post = (args: { service: number | { id: number } } | [service: number | {
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::update
- * @see app/Http/Controllers/Master/ServiceController.php:151
+ * @see app/Http/Controllers/Master/ServiceController.php:153
  * @route '/admin/layanan/{service}'
  */
         updateForm.post = (args: { service: number | { id: number } } | [service: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -528,7 +528,7 @@ update.post = (args: { service: number | { id: number } } | [service: number | {
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::download
- * @see app/Http/Controllers/Master/ServiceController.php:221
+ * @see app/Http/Controllers/Master/ServiceController.php:223
  * @route '/admin/layanan/{service}/berkas/{kind}'
  */
 export const download = (args: { service: number | { id: number }, kind: string | number } | [service: number | { id: number }, kind: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -543,7 +543,7 @@ download.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::download
- * @see app/Http/Controllers/Master/ServiceController.php:221
+ * @see app/Http/Controllers/Master/ServiceController.php:223
  * @route '/admin/layanan/{service}/berkas/{kind}'
  */
 download.url = (args: { service: number | { id: number }, kind: string | number } | [service: number | { id: number }, kind: string | number ], options?: RouteQueryOptions) => {
@@ -571,7 +571,7 @@ download.url = (args: { service: number | { id: number }, kind: string | number 
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::download
- * @see app/Http/Controllers/Master/ServiceController.php:221
+ * @see app/Http/Controllers/Master/ServiceController.php:223
  * @route '/admin/layanan/{service}/berkas/{kind}'
  */
 download.get = (args: { service: number | { id: number }, kind: string | number } | [service: number | { id: number }, kind: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -580,7 +580,7 @@ download.get = (args: { service: number | { id: number }, kind: string | number 
 })
 /**
 * @see \App\Http\Controllers\Master\ServiceController::download
- * @see app/Http/Controllers/Master/ServiceController.php:221
+ * @see app/Http/Controllers/Master/ServiceController.php:223
  * @route '/admin/layanan/{service}/berkas/{kind}'
  */
 download.head = (args: { service: number | { id: number }, kind: string | number } | [service: number | { id: number }, kind: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -590,7 +590,7 @@ download.head = (args: { service: number | { id: number }, kind: string | number
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::download
- * @see app/Http/Controllers/Master/ServiceController.php:221
+ * @see app/Http/Controllers/Master/ServiceController.php:223
  * @route '/admin/layanan/{service}/berkas/{kind}'
  */
     const downloadForm = (args: { service: number | { id: number }, kind: string | number } | [service: number | { id: number }, kind: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -600,7 +600,7 @@ download.head = (args: { service: number | { id: number }, kind: string | number
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::download
- * @see app/Http/Controllers/Master/ServiceController.php:221
+ * @see app/Http/Controllers/Master/ServiceController.php:223
  * @route '/admin/layanan/{service}/berkas/{kind}'
  */
         downloadForm.get = (args: { service: number | { id: number }, kind: string | number } | [service: number | { id: number }, kind: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -609,7 +609,7 @@ download.head = (args: { service: number | { id: number }, kind: string | number
         })
             /**
 * @see \App\Http\Controllers\Master\ServiceController::download
- * @see app/Http/Controllers/Master/ServiceController.php:221
+ * @see app/Http/Controllers/Master/ServiceController.php:223
  * @route '/admin/layanan/{service}/berkas/{kind}'
  */
         downloadForm.head = (args: { service: number | { id: number }, kind: string | number } | [service: number | { id: number }, kind: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

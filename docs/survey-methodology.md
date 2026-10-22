@@ -38,7 +38,7 @@ Skor dinormalisasi ke arah yang sama sebelum ambang "terendah" diuji. Normalisas
 
 Pada mockup, pertanyaan dibuka bertahap di halaman yang sama. Pertanyaan berikutnya tampil hanya setelah pertanyaan sebelumnya lengkap. Jawaban yang disembunyikan tidak dihitung selesai. Teks pertanyaan demo berstatus draft. Kelompok SPKP dan SPAK pada mockup bukan naskah resmi.
 
-Halaman survei produksi membaca paket yang sudah dibekukan pada konfigurasi. Konfigurasi baru membekukan slot resmi `spkp` dan `spak` yang aktif, sehingga halaman menampilkan 14 pertanyaan: nomor 1–9 SPKP dan nomor 10–14 SPAK. Konfigurasi historis yang hanya terbukti sembilan jawaban tetap pada sembilan pertanyaan itu dan tidak diberi jawaban palsu. Membuka halaman atau mengirim jawaban tidak membuat katalog, tidak menetapkan verified, dan tidak menulis ulang bobot. Bobot tersimpan, termasuk pembulatan 0,1111 dan sisa 0,1112, tetap. D-033 tidak diubah. Kategori mutu belum dikunci. Lihat D-032, D-033, dan D-034.
+Halaman survei produksi membaca paket yang sudah dibekukan pada konfigurasi. Konfigurasi baru membekukan slot resmi `spkp` dan `spak` yang aktif, sehingga halaman menampilkan 14 pertanyaan: nomor 1–9 SPKP dan nomor 10–14 SPAK. Konfigurasi historis yang hanya terbukti sembilan jawaban tetap pada sembilan pertanyaan itu dan tidak diberi jawaban palsu. Membuka halaman atau mengirim jawaban tidak membuat katalog, tidak menetapkan verified, dan tidak menulis ulang bobot tersimpan. Indeks memakai 1/n, bukan pembulatan 0,1111. D-033 tidak diubah. Mutu mengikuti D-012. Lihat D-012, D-032, D-033, dan D-034.
 
 ## Penerimaan jawaban
 
@@ -106,11 +106,11 @@ Untuk tiap unsur:
 - Jawaban tidak relevan mengikuti instrumen dan tidak masuk `S_e` maupun `C_e`.
 - Pertanyaan masuk unsur menurut metadata instrumen.
 
-Indeks mengikuti kebijakan skor berversi: `I = Σ(w_e × NRR_e)`. D-012 belum mengunci 0,11 atau 1/n. Mesin hanya memakai bobot eksplisit yang tersimpan, dan hanya pada blok yang berlabel simulasi. Bobot, konversi, pembulatan, dan kategori mutu tetap terpisah. Konversi simulasi mengalikan indeks dengan 25. Kategori mutu resmi tidak dikodekan dan berstatus tidak tersedia. Kebijakan yang dapat diaktifkan adalah `one-question-per-element`: tiap unsur punya tepat satu pertanyaan, bobot unsur berjumlah 1, dan arah skor semakin tinggi semakin baik. Beberapa pertanyaan pada satu unsur tetap boleh disimpan sebagai draf, tetapi tidak mengambil slot rilis karena penyebut unsur akan menjumlahkan jawaban itu tanpa kebijakan rata-rata yang disepakati. Template Excel tetap pemetaan metadata, bukan batas jumlah pertanyaan katalog.
+Indeks pada satu versi adalah rata-rata NRR. Bobot tiap unsur adalah 1/n, sesuai D-012. Konversi mengalikan indeks dengan 25. Mutu dibaca dari tabel D-012. Beberapa versi dalam satu laporan tidak menghasilkan indeks. Kebijakan yang dapat diaktifkan adalah `one-question-per-element`: tiap unsur punya tepat satu pertanyaan dan arah skor semakin tinggi semakin baik. Beberapa pertanyaan pada satu unsur tetap boleh disimpan sebagai draf, tetapi tidak mengambil slot rilis karena penyebut unsur akan menjumlahkan jawaban itu tanpa kebijakan rata-rata yang disepakati. Template Excel tetap pemetaan metadata, bukan batas jumlah pertanyaan katalog.
 
 Gabungan wilayah menjumlahkan `S_e` dan `C_e`, lalu membagi. Rata-rata indeks desa tidak dipakai. Dua jawaban bernilai 1 dan satu jawaban bernilai 4 menghasilkan 6/3 = 2, bukan rata-rata 2,5.
 
-SKM/IKM, SPKP/IPKP, dan SPAK/IPAK dihitung terpisah. Instrumen yang masih draf tidak masuk laporan resmi. IPKP dan IPAK pada instrumen yang ditetapkan D-033 berstatus resmi. Indeks SKM tetap tertunda. Kategori mutu tetap terbuka pada D-012. Kalimat lama bahwa seluruh indeks resmi tertunda selama D-012 tidak berlaku lagi untuk IPKP dan IPAK.
+SKM/IKM, SPKP/IPKP, dan SPAK/IPAK dihitung terpisah. Instrumen yang masih draf tidak masuk laporan resmi. IPKP dan IPAK pada instrumen yang ditetapkan D-033 berstatus resmi dan memakai bobot 1/n. Mutu mengikuti D-012.
 
 Pengiriman keluarga hanya menghitung submission yang cakupan keluarganya lengkap. Pengiriman lama tanpa status cakupan tetap dihitung pada keluarga yang ada di paketnya. Pengiriman historis yang tidak menjawab SPAK tidak dihitung sebagai SPAK lengkap. Total lintas keluarga menghitung tiap `submission_id` sekali. Responden unik memakai `COUNT DISTINCT` pada rentang filter, bukan jumlah unik harian.
 
@@ -122,14 +122,14 @@ Filter wilayah, kecamatan, unit, layanan, konfigurasi, keluarga, versi, tanggal,
 
 Dari salinan lampiran PermenPANRB 14/2017, langkah yang terbaca adalah:
 
-1. Tiap unsur memiliki bobot. Contoh sembilan unsur digambarkan sebagai bobot rata-rata tertimbang 0,11.
+1. Tiap unsur memiliki bobot yang sama, yaitu 1 dibagi jumlah unsur.
 2. Nilai rata-rata dihitung per unsur.
-3. Nilai unit memakai rata-rata tertimbang.
+3. Nilai unit adalah rata-rata NRR.
 4. Hasil dikalikan 25 agar berada pada skala 25–100.
-5. Jumlah bobot, jika diubah, tetap 1.
-6. Mutu dibaca dari tabel interval lampiran.
+5. Jumlah bobot hitungan adalah 1. Contoh cetak 0,11 tidak dipakai.
+6. Mutu dibaca dari tabel D-012. Celah cetak ditutup sampai batas bawah pita berikutnya.
 
-Tabel yang terbaca dari salinan, belum dicocokkan ke Berita Negara Tahun 2017 Nomor 708:
+Tabel yang dipakai:
 
 | Nilai persepsi | Interval     | Interval konversi | Mutu | Kinerja     |
 | -------------- | ------------ | ----------------- | ---- | ----------- |
@@ -138,7 +138,7 @@ Tabel yang terbaca dari salinan, belum dicocokkan ke Berita Negara Tahun 2017 No
 | 3              | 3,0644–3,532 | 76,61–88,30       | B    | Baik        |
 | 4              | 3,5324–4,00  | 88,31–100,00      | A    | Sangat baik |
 
-Salinan tabel menyisakan celah di antara batas, misalnya setelah 2,5996 sebelum 2,60. Celah itu belum ditafsirkan. Mesin agregasi tetap tidak mengunci rumus atau batas mutu. Kartu PDF hanya menampilkan kata kinerja dari tabel salinan di atas. D-012 tetap terbuka sampai tata letak lampiran pada Berita Negara Tahun 2017 Nomor 708 dicek ulang. Pemakaian 0,11 alih-alih pecahan 1/9 masih merupakan keputusan terbuka: 0,11 kali 9 tidak tepat 1.
+Celah cetak setelah 2,5996 sebelum 2,60, setelah 3,064 sebelum 3,0644, dan setelah 3,532 sebelum 3,5324 ditutup sampai batas bawah pita berikutnya. D dari 1,00 sampai sebelum 2,60, C dari 2,60 sampai sebelum 3,0644, B dari 3,0644 sampai sebelum 3,5324, dan A dari 3,5324 sampai 4,00. Pada skala 25–100 batas itu menjadi 65,00, 76,61, dan 88,31. PDF menampilkan huruf mutu dari tabel ini.
 
 ## Sampling dan bias
 

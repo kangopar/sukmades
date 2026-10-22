@@ -47,12 +47,33 @@ final class AchievedConfigurations
             return [];
         }
 
-        $uniques = DB::table('survey_submissions')
-            ->whereIn('survey_configuration_id', $configurations->pluck('id')->all())
-            ->where('contribution_state', 'counted')
-            ->selectRaw('survey_configuration_id, COUNT(DISTINCT respondent_id) as unique_respondents')
-            ->groupBy('survey_configuration_id')
-            ->pluck('unique_respondents', 'survey_configuration_id');
+        $configIds = $configurations->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $generation = app(ActiveProjection::class)->id();
+        $uniques = $generation === null
+            ? DB::table('survey_submissions')
+                ->whereIn('survey_configuration_id', $configIds)
+                ->where('contribution_state', 'counted')
+                ->selectRaw('survey_configuration_id, COUNT(DISTINCT respondent_id) as unique_respondents')
+                ->groupBy('survey_configuration_id')
+                ->pluck('unique_respondents', 'survey_configuration_id')
+            : (count($configIds) > 40
+                ? DB::table('survey_report_respondents')
+                    ->forceIndex('report_respondent_generation_config_count_index')
+                    ->where('generation_id', $generation)
+                    ->where('valid_submission_count', '>', 0)
+                    ->selectRaw('survey_configuration_id, COUNT(*) as unique_respondents')
+                    ->groupBy('survey_configuration_id')
+                    ->pluck('unique_respondents', 'survey_configuration_id')
+                    ->filter(function ($value, $id) use ($configIds): bool {
+                        return in_array((int) $id, $configIds, true);
+                    })
+                : DB::table('survey_report_respondents')
+                    ->where('generation_id', $generation)
+                    ->where('valid_submission_count', '>', 0)
+                    ->whereIn('survey_configuration_id', $configIds)
+                    ->selectRaw('survey_configuration_id, COUNT(*) as unique_respondents')
+                    ->groupBy('survey_configuration_id')
+                    ->pluck('unique_respondents', 'survey_configuration_id'));
         $ids = [];
 
         foreach ($configurations as $configuration) {

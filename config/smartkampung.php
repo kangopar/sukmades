@@ -10,13 +10,13 @@ return [
     'birth_date_allowed' => false,
     /*
      * Bentuk sukses dan jalur NIK dikonfirmasi pada D-027.
+     * Nama header dikonfirmasi pada D-039: ApiKey dan AppName.
      * Respons selain sukses tidak dianggap tidak ditemukan.
-     * Header aplikasi dan kunci dikirim, tetapi server masih menolaknya pada 13 Oktober 2026.
      */
     'http_method' => 'GET',
     'nik_placement' => 'path',
-    'auth_placement' => 'header:X-Api-Key',
-    'app_name_placement' => 'header:X-App-Name',
+    'auth_placement' => 'header:ApiKey',
+    'app_name_placement' => 'header:AppName',
     'found_shape' => 'status=success;data=object',
     'not_found_shape' => 'belum-teramati',
     'error_shape' => 'http=401;status=unauthorized',

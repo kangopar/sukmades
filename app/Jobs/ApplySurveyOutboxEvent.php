@@ -19,7 +19,10 @@ class ApplySurveyOutboxEvent implements ShouldQueue
      */
     public array $backoff = [5, 15, 30];
 
-    public function __construct(public int $eventId) {}
+    public function __construct(public int $eventId)
+    {
+        $this->onQueue('reports');
+    }
 
     public function handle(AggregationWorker $worker): void
     {

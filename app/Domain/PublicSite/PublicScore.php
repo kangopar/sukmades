@@ -167,17 +167,14 @@ final class PublicScore
             ->groupBy('instrument_element_id')
             ->get()
             ->keyBy(fn ($row): int => (int) $row->instrument_element_id);
-        $parts = [];
+        $nrrs = [];
         $elementRows = [];
 
         foreach ($elements as $element) {
             $sum = $sums->get($element->id);
             $valid = (int) ($sum->valid_answer_count ?? 0);
             $nrr = ScoreMath::nrr(bcadd((string) ($sum->score_sum ?? '0'), '0', ScoreMath::CALC_SCALE), $valid);
-            $parts[] = [
-                $element->weight !== null && $element->weight !== '' ? (string) $element->weight : null,
-                $nrr,
-            ];
+            $nrrs[] = $nrr;
             $width = 0;
 
             if (is_numeric($nrr)) {
@@ -191,7 +188,7 @@ final class PublicScore
             ];
         }
 
-        $index = ScoreMath::index($parts);
+        $index = ScoreMath::equalIndex($nrrs);
         $conversion = ScoreMath::conversion($index);
         $counts = $this->counts($included, $elementIds);
         $base['score'] = ScoreMath::display($conversion, ScoreMath::CONVERSION_SCALE);
@@ -199,7 +196,7 @@ final class PublicScore
         $base['unique_respondents'] = $counts['unique_respondents'];
         $base['elements'] = $elementRows;
         $base['reason'] = $base['score'] === null
-            ? 'Skor belum dapat dihitung karena jawaban valid atau bobot unsur belum lengkap.'
+            ? 'Skor belum dapat dihitung karena jawaban valid belum lengkap pada setiap unsur.'
             : null;
 
         if ($detail && $serviceId === null && $base['score'] !== null) {
@@ -344,17 +341,14 @@ final class PublicScore
      */
     private function conversionOf(array $sums, Collection $elements): ?string
     {
-        $parts = [];
+        $nrrs = [];
 
         foreach ($elements as $element) {
             $sum = $sums[(int) $element->id] ?? null;
-            $parts[] = [
-                $element->weight !== null && $element->weight !== '' ? (string) $element->weight : null,
-                $sum === null ? null : ScoreMath::nrr($sum['sum'], $sum['count']),
-            ];
+            $nrrs[] = $sum === null ? null : ScoreMath::nrr($sum['sum'], $sum['count']);
         }
 
-        return ScoreMath::display(ScoreMath::conversion(ScoreMath::index($parts)), ScoreMath::CONVERSION_SCALE);
+        return ScoreMath::display(ScoreMath::conversion(ScoreMath::equalIndex($nrrs)), ScoreMath::CONVERSION_SCALE);
     }
 
     /**

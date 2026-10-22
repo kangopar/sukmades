@@ -6,8 +6,9 @@ withDefaults(
         search: string;
         pageSize: PageSize;
         searchLabel?: string;
+        showSearch?: boolean;
     }>(),
-    { searchLabel: 'Cari nama' },
+    { searchLabel: 'Cari nama', showSearch: true },
 );
 
 const emit = defineEmits<{
@@ -43,6 +44,7 @@ const emit = defineEmits<{
         <div class="suk-toolbar-end">
             <slot name="columns" />
             <input
+                v-if="showSearch"
                 class="suk-input"
                 type="search"
                 :value="search"

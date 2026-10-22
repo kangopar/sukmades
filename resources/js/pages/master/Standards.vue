@@ -24,12 +24,14 @@ type Pager = {
     next_page_url: string | null;
 };
 type Filters = { kecamatan: string; desa: string };
+type PlaceScope = 'kabupaten' | 'kecamatan' | 'desa';
 
 const props = defineProps<{
     services: Pager;
     places: Place[];
     districts: FormOption[];
     filters: Filters;
+    scope_level?: PlaceScope;
 }>();
 const { search, pageSize, visit, queue } = useListQuery('/admin/standar', () => ({
     kecamatan: props.filters.kecamatan,
@@ -41,8 +43,9 @@ const columns: TableColumn[] = [
     { id: 'territory', header: 'Unit' },
 ];
 const actions: RowAction[] = [{ id: 'open', label: 'Buka', icon: 'ri-eye-line' }];
+const placeScope = computed(() => props.scope_level ?? 'kabupaten');
 const villageOptions = computed(() =>
-    props.places.filter((place) => props.filters.kecamatan === '' || place.parent === props.filters.kecamatan),
+    props.places.filter((place) => placeScope.value === 'kecamatan' || props.filters.kecamatan === '' || place.parent === props.filters.kecamatan),
 );
 
 function textValue(value: string | string[] | null): string {
@@ -56,11 +59,12 @@ function textValue(value: string | string[] | null): string {
     <TableToolbar
         v-model:search="search"
         v-model:page-size="pageSize"
+        :show-search="placeScope !== 'desa'"
         @update:search="queue({ halaman: 1 })"
         @update:page-size="visit({ halaman: 1 })"
     >
         <template #after-count>
-            <SukField label="Kecamatan" field-id="standar-kecamatan">
+            <SukField v-if="placeScope === 'kabupaten'" label="Kecamatan" field-id="standar-kecamatan">
                 <SukSelect
                     id="standar-kecamatan"
                     label="Kecamatan"
@@ -70,14 +74,14 @@ function textValue(value: string | string[] | null): string {
                     @update:model-value="visit({ kecamatan: textValue($event), desa: '', halaman: 1 })"
                 />
             </SukField>
-            <SukField label="Desa/kelurahan" field-id="standar-desa">
+            <SukField v-if="placeScope !== 'desa'" label="Desa/kelurahan" field-id="standar-desa">
                 <SukSelect
                     id="standar-desa"
                     label="Desa/kelurahan"
                     :model-value="filters.desa"
                     :options="villageOptions"
-                    :disabled="filters.kecamatan === ''"
-                    :placeholder="filters.kecamatan === '' ? 'Pilih kecamatan dahulu' : 'Semua desa/kelurahan'"
+                    :disabled="placeScope === 'kabupaten' && filters.kecamatan === ''"
+                    :placeholder="placeScope === 'kabupaten' && filters.kecamatan === '' ? 'Pilih kecamatan dahulu' : 'Semua desa/kelurahan'"
                     @update:model-value="visit({ desa: textValue($event), halaman: 1 })"
                 />
             </SukField>

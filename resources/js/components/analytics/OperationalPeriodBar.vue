@@ -11,10 +11,22 @@ type Level = 'kecamatan' | 'unit' | 'layanan' | 'konfigurasi';
 
 const props = defineProps<{
     years: number[];
+    scopeLevel?: 'kabupaten' | 'kecamatan' | 'desa';
 }>();
 
 const page = usePage();
 const levels: Level[] = ['kecamatan', 'unit', 'layanan', 'konfigurasi'];
+const visibleLevels = computed<Level[]>(() => {
+    if (props.scopeLevel === 'desa') {
+        return ['layanan', 'konfigurasi'];
+    }
+
+    if (props.scopeLevel === 'kecamatan') {
+        return ['unit', 'layanan', 'konfigurasi'];
+    }
+
+    return levels;
+});
 const form = reactive({
     year: '',
     period: '',
@@ -225,7 +237,7 @@ function onSearch(level: Level, query: string): void {
 }
 
 function reloadChildren(from: Level): void {
-    const order = levels.slice(levels.indexOf(from) + 1);
+    const order = visibleLevels.value.slice(visibleLevels.value.indexOf(from) + 1);
 
     for (const level of order) {
         queries[level] = '';
@@ -291,13 +303,13 @@ syncFromUrl();
 watch(() => page.url, () => {
     syncFromUrl();
 
-    for (const level of levels) {
+    for (const level of visibleLevels.value) {
         void load(level, queries[level]);
     }
 });
 
 onMounted(() => {
-    for (const level of levels) {
+    for (const level of visibleLevels.value) {
         void load(level, '');
     }
 });
@@ -332,7 +344,7 @@ onUnmounted(() => {
                 @update:model-value="onPeriod"
             />
         </SukField>
-        <SukField label="Kecamatan" field-id="saringan-kecamatan">
+        <SukField v-if="scopeLevel !== 'kecamatan' && scopeLevel !== 'desa'" label="Kecamatan" field-id="saringan-kecamatan">
             <SukCombobox
                 :model-value="form.kecamatan || null"
                 :options="options.kecamatan"
@@ -348,7 +360,7 @@ onUnmounted(() => {
                 @update:model-value="onKecamatan"
             />
         </SukField>
-        <SukField label="Desa/kelurahan" field-id="saringan-unit">
+        <SukField v-if="scopeLevel !== 'desa'" label="Desa/kelurahan" field-id="saringan-unit">
             <SukCombobox
                 :model-value="form.unit || null"
                 :options="options.unit"

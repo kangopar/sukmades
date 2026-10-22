@@ -1,4 +1,12 @@
-# Kesiapan rilis SUKMADES — 17 Oktober 2026, 22:56 WIB
+# Kesiapan rilis SUKMADES
+
+## Catatan 22 Oktober 2026, 22:07 WIB
+
+D-012, D-013, dan D-014 diterima. Bobot indeks adalah 1/n. Data responden survei tidak membutuhkan bukti pemilik NIK. Jeda, lanjut, cuplikan, dan penerbitan hasil hanya Super Admin. Antrean pekerjaan baru masuk `reports`, dan cron hosting menguras `reports` lalu `default`. Tiga ratus ribu pengiriman sintetis tidak masuk basis produksi. Target 1,5 detik pada kumpulan lokal itu tidak menjadi syarat rilis.
+
+Yang belum dijalankan: UAT survei, cooldown 168 jam, dan bukti unggah. Deploy belum dijalankan dari catatan ini.
+
+## Keputusan 17 Oktober 2026, 22:56 WIB
 
 Keputusan: **NO-GO untuk deploy**. Paket ini siap ditinjau. Perintah deploy, purge, restore, dan perubahan layanan yang sedang berjalan tidak dijalankan.
 

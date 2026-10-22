@@ -14,10 +14,10 @@ Baca `docs/survey-methodology.md` sebelum mengubah survei, NIK, instrumen, atau 
 - Menyimpan konfigurasi langsung membuat halaman dapat diakses. Admin Desa hanya membuat konfigurasi. Penerimaan jawaban tetap mengikuti rentang waktu, penghapusan lunak, jeda, cooldown, dan kuota. Kuota keras menolak responden unik baru, bukan pengiriman ulang yang sudah lolos cooldown.
 - Tanggal selesai mencakup seluruh hari terakhir WIB. Batas atas eksklusif adalah awal hari berikutnya.
 - Cooldown 168 jam dihitung dari pengiriman berhasil terakhir, lintas layanan dalam konfigurasi yang sama.
-- Gangguan API kependudukan bukan `not_found`. Status `unauthorized` pada D-027 membuka isian manual dan tetap `unauthorized`. Timeout serta respons rusak menolak penyimpanan. Tes tidak memanggil API nyata.
+- Gangguan API kependudukan bukan `not_found`. Header yang dikirim adalah `ApiKey` dan `AppName` pada D-039. HTTP 404 dengan `status` `error` dan `data` null adalah tidak ditemukan dan membuka isian manual. Status `unauthorized` pada D-027 membuka isian manual dan tetap `unauthorized`. Timeout serta respons rusak menolak penyimpanan. Tes tidak memanggil API nyata.
 - Lookup publik tidak mengembalikan biodata lengkap hanya dari NIK.
-- Empat belas komponen standar pelayanan bukan jumlah pertanyaan. Produksi menampilkan sembilan unsur SPKP lalu lima unsur SPAK setelah gerbang profil. Demo boleh tetap bertahap. IPKP dan IPAK tidak digabung.
-- Bobot versi aktif mengikuti D-033. Konversi indeks dikali 25. Kategori mutu belum dikunci. Resmi menurut pemilik tidak sama dengan pencocokan lampiran regulator. Publikasi hasil agregat tetap persetujuan tersendiri. D-014 tidak ditutup diam-diam.
+- Empat belas komponen standar pelayanan bukan jumlah pertanyaan. Produksi menampilkan seluruh pertanyaan pada versi SPKP lalu SPAK yang sedang aktif. Demo boleh tetap bertahap. IPKP dan IPAK tidak digabung.
+- Bobot versi aktif adalah 1 dibagi jumlah unsur, sesuai D-012. Konversi indeks dikali 25. Mutu mengikuti tabel D-012. Sistem tidak membuktikan bahwa pengisi NIK adalah pemiliknya, sesuai D-013. Jeda, lanjut, cuplikan, dan penerbitan hasil hanya Super Admin, sesuai D-014. Publikasi hasil agregat tetap terpisah dari angka publik.
 - Jika skor normalisasi terendah dipilih, alasan wajib. Kritik dan saran berada setelah pertanyaan.
 - Laporan utama menghitung semua pengiriman valid menurut D-011. D-036 membatasi pembacaan dasbor dan laporan operasional pada konfigurasi yang responden uniknya sudah mencapai target. Jangan memilih hanya respons terakhir dan jangan memakai satu keanggotaan analisis per responden.
 - Denominator unsur adalah jawaban valid unsur itu. Jawaban tidak relevan tidak menjadi skor nol.

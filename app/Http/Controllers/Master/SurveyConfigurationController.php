@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Master;
 
+use App\Domain\Access\BoardAudience;
 use App\Domain\Access\EffectiveAccess;
 use App\Domain\Master\OperationalAuditor;
 use App\Domain\Master\ScopedIndex;
@@ -118,6 +119,7 @@ class SurveyConfigurationController extends Controller
                 'id' => (string) $territory->id,
                 'label' => $territory->name,
             ]),
+            'scope_level' => BoardAudience::home($actor),
             'filters' => [
                 'kecamatan' => $kecamatan > 0 ? (string) $kecamatan : '',
                 'desa' => $desa > 0 ? (string) $desa : '',
@@ -227,11 +229,36 @@ class SurveyConfigurationController extends Controller
         $actor = $this->actor($request);
         $configuration->load('territory');
         abort_unless($access->allows($actor, 'survey_configs.pause', $configuration->territory), 403);
-        app(OperationalAuditor::class)->record($actor, 'configuration.pause_blocked', $configuration->territory, 'survey_configuration', $configuration->id, [
-            'before' => ['status' => $configuration->status],
-            'after' => ['status' => $configuration->status],
+
+        if ($configuration->paused_at !== null) {
+            PanelToast::info('Survei sudah dijeda.');
+
+            return back();
+        }
+
+        $before = $configuration->paused_at;
+        $configuration->forceFill(['paused_at' => now()])->save();
+        app(OperationalAuditor::class)->record($actor, 'configuration.paused', $configuration->territory, 'survey_configuration', $configuration->id, [
+            'before' => ['paused_at' => $before],
+            'after' => ['paused_at' => $configuration->paused_at],
         ]);
-        PanelToast::warning('Jeda survei belum dapat dijalankan.');
+        PanelToast::success('Survei dijeda. Tautan tetap ada dan jawaban baru tidak diterima.');
+
+        return back();
+    }
+
+    public function resume(Request $request, SurveyConfiguration $configuration, EffectiveAccess $access): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $configuration->load('territory');
+        abort_unless($access->allows($actor, 'survey_configs.resume', $configuration->territory), 403);
+        $before = $configuration->paused_at;
+        $configuration->forceFill(['paused_at' => null])->save();
+        app(OperationalAuditor::class)->record($actor, 'configuration.resumed', $configuration->territory, 'survey_configuration', $configuration->id, [
+            'before' => ['paused_at' => $before],
+            'after' => ['paused_at' => null],
+        ]);
+        PanelToast::success('Survei dilanjutkan.');
 
         return back();
     }
@@ -245,7 +272,7 @@ class SurveyConfigurationController extends Controller
             'before' => ['status' => $configuration->result_publication_status],
             'after' => ['status' => $configuration->result_publication_status],
         ]);
-        PanelToast::warning('Publikasi hasil belum dapat dijalankan.');
+        PanelToast::info('Angka publik membaca pengiriman terhitung. Formulir ini tidak menerbitkan hasil.');
 
         return back();
     }
@@ -267,6 +294,8 @@ class SurveyConfigurationController extends Controller
             'canCreate' => $access->allows($actor, 'survey_configs.create', $territory),
             'canUpdate' => $territory instanceof Territory && $access->allows($actor, 'survey_configs.update', $territory),
             'canDelete' => $territory instanceof Territory && $access->allows($actor, 'survey_configs.delete', $territory),
+            'canPause' => $territory instanceof Territory && $access->allows($actor, 'survey_configs.pause', $territory),
+            'canResume' => $territory instanceof Territory && $access->allows($actor, 'survey_configs.resume', $territory),
         ]);
     }
 

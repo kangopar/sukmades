@@ -14,9 +14,9 @@ final class ScoreMath
 
     public const COUNTS_VERSION = 'counts-only-1';
 
-    public const SIMULATION_VERSION = 'explicit-weights-simulation-1';
+    public const SIMULATION_VERSION = 'equal-weight-1n-1';
 
-    public const COPIED_PREDICATE = 'salinan-interval-belum-diverifikasi';
+    public const COPIED_PREDICATE = 'd012-mutu-diterima';
 
     public static function nrr(string $scoreSum, int $validAnswers): ?string
     {
@@ -58,6 +58,30 @@ final class ScoreMath
         return $total;
     }
 
+    /**
+     * Rata-rata NRR. Bobot tiap unsur adalah 1/n, jadi indeks sama dengan jumlah NRR dibagi n.
+     *
+     * @param  list<?string>  $nrrs
+     */
+    public static function equalIndex(array $nrrs): ?string
+    {
+        if ($nrrs === []) {
+            return null;
+        }
+
+        $total = '0';
+
+        foreach ($nrrs as $nrr) {
+            if ($nrr === null) {
+                return null;
+            }
+
+            $total = bcadd($total, $nrr, self::CALC_SCALE);
+        }
+
+        return bcdiv($total, (string) count($nrrs), self::CALC_SCALE);
+    }
+
     public static function conversion(?string $index): ?string
     {
         if ($index === null) {
@@ -68,7 +92,7 @@ final class ScoreMath
     }
 
     /**
-     * Huruf dari tabel interval yang disalin. D-012 belum mengunci kategori mutu.
+     * Mutu D-012 pada skala 25–100. Celah cetak ditutup sampai batas bawah pita berikutnya.
      */
     public static function copiedPredicate(mixed $conversion): string
     {

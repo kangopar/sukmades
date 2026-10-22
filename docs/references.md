@@ -102,7 +102,8 @@ Pemeriksaan dilakukan pada 8 Oktober 2026. "Terverifikasi" berarti naskah atau h
 - Pada 8 Oktober 2026 pengguna menetapkan endpoint `https://bsid-smartkampung.banyuwangikab.go.id/penduduk` dan app name `skm-organisasi`.
 - API key tidak dicatat di repository. `.env.example` hanya memuat nilai kosong.
 - Pada 13 Oktober 2026 pemilik memberi contoh respons sukses: `GET` dengan NIK pada path, `status` `success`, dan objek `data` yang memuat `nama_lengkap`, `alamat`, `rt`, `rw`, `pendidikan_akhir`, `jenis_pekerjaan`, `jenis_kelamin`, `tanggal_lahir`, `no_prop`, `no_kab`, `no_kec`, dan `no_kel`.
-- Panggilan dari lingkungan lokal pada hari yang sama, tanpa menyalin biodata, mendapat HTTP 401, `status` `unauthorized`, dan pesan `Authentication failed: App not found`. Header batas laju tidak ada. Bentuk tidak ditemukan belum teramati.
+- Panggilan dari lingkungan lokal pada hari yang sama, tanpa menyalin biodata, mendapat HTTP 401, `status` `unauthorized`, dan pesan `Authentication failed: App not found`. Header batas laju tidak ada. Bentuk tidak ditemukan belum teramati pada tanggal itu.
+- Pada 22 Oktober 2026 header yang diterima server adalah `AppName` dan `ApiKey`, sama dengan klien SIPP. Panggilan NIK uji 16 digit, tanpa menyalin biodata, mendapat HTTP 404, `status` `error`, pesan `Penduduk tidak ditemukan`, dan `data` null. Keputusan ada di D-039.
 - Kode `jenis_kelamin` 1 berarti laki-laki dan 2 berarti perempuan, sesuai konfirmasi pemilik pada D-028. Kode lain tetap tidak dicocokkan.
 
 ### Kode wilayah produksi

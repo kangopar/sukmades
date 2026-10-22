@@ -503,7 +503,7 @@ children.head = (args: { territory: number | { id: number } } | [territory: numb
     children.form = childrenForm
 /**
 * @see \App\Http\Controllers\Master\ServiceController::services
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 export const services = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -518,7 +518,7 @@ services.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::services
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 services.url = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -551,7 +551,7 @@ services.url = (args: { territory: number | { id: number } } | [territory: numbe
 
 /**
 * @see \App\Http\Controllers\Master\ServiceController::services
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 services.get = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -560,7 +560,7 @@ services.get = (args: { territory: number | { id: number } } | [territory: numbe
 })
 /**
 * @see \App\Http\Controllers\Master\ServiceController::services
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
 services.head = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -570,7 +570,7 @@ services.head = (args: { territory: number | { id: number } } | [territory: numb
 
     /**
 * @see \App\Http\Controllers\Master\ServiceController::services
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
     const servicesForm = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -580,7 +580,7 @@ services.head = (args: { territory: number | { id: number } } | [territory: numb
 
             /**
 * @see \App\Http\Controllers\Master\ServiceController::services
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
         servicesForm.get = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -589,7 +589,7 @@ services.head = (args: { territory: number | { id: number } } | [territory: numb
         })
             /**
 * @see \App\Http\Controllers\Master\ServiceController::services
- * @see app/Http/Controllers/Master/ServiceController.php:276
+ * @see app/Http/Controllers/Master/ServiceController.php:278
  * @route '/admin/wilayah/{territory}/layanan'
  */
         servicesForm.head = (args: { territory: number | { id: number } } | [territory: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

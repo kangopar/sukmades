@@ -54,8 +54,8 @@ function save(role: RoleRow): void {
     <Head title="Matrix izin" />
     <h1>Peran dan matrix izin</h1>
     <p>
-        Role adalah template. Izin jeda, publikasi hasil, serta pembatalan jawaban
-        tersedia di katalog tetapi belum dipasang.
+        Role adalah template. Jeda, lanjut, cuplikan, dan penerbitan hasil hanya
+        dipasang pada Super Admin.
     </p>
     <div class="suk-table-scroll">
         <table class="suk-table is-bordered is-hover is-wide">

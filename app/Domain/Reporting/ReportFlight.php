@@ -25,6 +25,8 @@ final class ReportFlight
      */
     public function recall(ReportScope $scope, string $mode, int $userId, string $permission, bool $retry = false): array
     {
+        $applied = app(AggregationRecoverer::class)->recoverBounded(200);
+
         if (! config('survey.aggregate_cache')) {
             $read = $this->readSnapshot($scope, $mode, false, null);
 
@@ -45,6 +47,11 @@ final class ReportFlight
         }
 
         $key = $this->key($scope, $mode);
+
+        if ($applied > 0) {
+            Cache::forget($key);
+        }
+
         $cached = Cache::get($key);
 
         if ($retry && is_array($cached) && ($cached['state'] ?? '') === 'gagal') {
@@ -54,6 +61,10 @@ final class ReportFlight
 
         if (is_array($cached) && ($cached['state'] ?? '') === 'siap' && is_array($cached['payload'] ?? null)) {
             return $this->aged($cached, $scope, $key, $mode, $userId, $permission);
+        }
+
+        if ($this->inlineable($scope)) {
+            return $this->composeInline($scope, $mode);
         }
 
         if (is_array($cached) && ($cached['state'] ?? '') === 'gagal') {
@@ -244,7 +255,11 @@ final class ReportFlight
             $composeMs = (int) ((hrtime(true) - $started) / 1_000_000);
 
             foreach ($reports as $report) {
-                if ((int) ($report['cutoff_event_id'] ?? -1) !== $cutoff) {
+                $reportCutoff = array_key_exists('cutoff_event_id', $report)
+                    ? (int) $report['cutoff_event_id']
+                    : -1;
+
+                if ($reportCutoff !== $cutoff) {
                     DB::rollBack();
 
                     return $empty;
@@ -388,6 +403,10 @@ final class ReportFlight
             return $cached;
         }
 
+        if ($this->inlineable($scope)) {
+            return $this->composeInline($scope, $mode);
+        }
+
         $this->enqueue($key, $scope, $mode, $userId, $permission);
         $when = is_string($cached['disusun_pada'] ?? null) ? $cached['disusun_pada'] : '';
         $cached['state'] = 'usang';
@@ -396,6 +415,66 @@ final class ReportFlight
             : 'Angka terakhir untuk filter ini. Tanggapan yang masuk sesudahnya belum masuk hitungan.';
 
         return $cached;
+    }
+
+    private function inlineable(ReportScope $scope): bool
+    {
+        return $this->counted($scope) <= (int) config('survey.board_inline_limit', 500000);
+    }
+
+    private function counted(ReportScope $scope): int
+    {
+        if ($scope->territoryIds === []) {
+            return 0;
+        }
+
+        $counted = DB::table('survey_submissions as s')
+            ->join('survey_configurations as c', 'c.id', '=', 's.survey_configuration_id')
+            ->where('s.contribution_state', 'counted')
+            ->whereIn('c.territory_id', $scope->territoryIds)
+            ->when($scope->unitId !== null, fn ($query) => $query->where('c.territory_id', $scope->unitId))
+            ->when($scope->configurationId !== null, fn ($query) => $query->where('c.id', $scope->configurationId))
+            ->when($scope->serviceId !== null, fn ($query) => $query->where('s.service_id', $scope->serviceId))
+            ->when($scope->districtId !== null, function ($query) use ($scope): void {
+                $query->whereIn('c.territory_id', function ($inner) use ($scope): void {
+                    $inner->from('territories')
+                        ->select('id')
+                        ->where('parent_id', $scope->districtId);
+                });
+            })
+            ->when($scope->from !== null, fn ($query) => $query->where('s.submitted_on', '>=', $scope->from))
+            ->when($scope->to !== null, fn ($query) => $query->where('s.submitted_on', '<=', $scope->to));
+
+        return (int) $counted->count();
+    }
+
+    /**
+     * @return array{state: string, label: string, payload: array<string, mixed>|null, stamp: string|null, cutoff_event_id: int|null, disusun_pada: string|null, message: string|null, generation_id: int|null, strategy: string|null}
+     */
+    private function composeInline(ReportScope $scope, string $mode): array
+    {
+        $read = $this->readSnapshot($scope, $mode, false, null);
+
+        if ($read['ok'] !== true) {
+            return $this->envelope('gagal', 'Angka belum dapat disusun dari satu keadaan data. Coba lagi.', null, null, null, 'Angka belum dapat disusun dari satu keadaan data. Coba lagi.');
+        }
+
+        $ready = $this->envelope(
+            'siap',
+            'Angka untuk filter ini.',
+            $read['package'],
+            $this->stamp($scope),
+            $read['cutoff'],
+            null,
+            $read['generation'],
+            $read['strategy'],
+        );
+        $key = $this->key($scope, $mode);
+        Cache::put($key, $ready, (int) config('survey.board_cache_seconds', 300));
+        Cache::put($key.'.last', $ready, 3600);
+        Cache::forget($key.'.lease');
+
+        return $ready;
     }
 
     private function enqueue(string $key, ReportScope $scope, string $mode, int $userId, string $permission): void

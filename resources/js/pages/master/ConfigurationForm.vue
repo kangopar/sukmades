@@ -24,7 +24,6 @@ type Configuration = {
     starts_on: string;
     ends_on: string;
     target_unique: string;
-    sampling_method: string;
     population_note: string;
     review_note: string;
     links: { service_id: string }[];
@@ -39,6 +38,8 @@ const props = defineProps<{
     canCreate: boolean;
     canUpdate: boolean;
     canDelete: boolean;
+    canPause: boolean;
+    canResume: boolean;
 }>();
 
 const availabilityLabel: Record<string, string> = {
@@ -54,7 +55,6 @@ const form = useForm({
     starts_on: props.configuration?.starts_on ?? '',
     ends_on: props.configuration?.ends_on ?? '',
     target_unique: props.configuration?.target_unique ?? '40',
-    sampling_method: props.configuration?.sampling_method ?? '',
     population_note: props.configuration?.population_note ?? '',
     service_id: props.configuration?.links[0]?.service_id ?? '',
 });
@@ -92,13 +92,28 @@ function remove(): void {
     });
 }
 
+function pause(): void {
+    if (props.configuration === null) {
+        return;
+    }
+
+    router.post(`/admin/konfigurasi/${props.configuration.id}/jeda`);
+}
+
+function resume(): void {
+    if (props.configuration === null) {
+        return;
+    }
+
+    router.post(`/admin/konfigurasi/${props.configuration.id}/lanjut`);
+}
+
 function save(): void {
     const visit = form.transform((data) => ({
         ...data,
         territory_id: Number(data.territory_id),
         service_id: Number(data.service_id),
         target_unique: Number(data.target_unique),
-        sampling_method: data.sampling_method === '' ? null : data.sampling_method,
         population_note: data.population_note === '' ? null : data.population_note,
     }));
 
@@ -126,10 +141,14 @@ function save(): void {
         </div>
     </div>
     <div v-if="surveyPath" class="adm-note mb-4">
-        <p>{{ availability ? availabilityLabel[availability] : '' }} Jawaban diterima di dalam rentang tanggal. Hasil agregat tidak ikut terbit.</p>
-        <a class="adm-btn mt-3" :href="surveyPath" target="_blank" rel="noopener noreferrer">Buka survei</a>
+        <p>{{ availability ? availabilityLabel[availability] : '' }} Jawaban diterima di dalam rentang tanggal. Angka publik membaca pengiriman terhitung.</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+            <a class="adm-btn" :href="surveyPath" target="_blank" rel="noopener noreferrer">Buka survei</a>
+            <button v-if="canPause && availability !== 'paused'" class="adm-btn-soft" type="button" @click="pause">Jeda</button>
+            <button v-if="canResume && availability === 'paused'" class="adm-btn-soft" type="button" @click="resume">Lanjutkan</button>
+        </div>
     </div>
-    <p>Satu survei memakai seluruh instrumen resmi yang aktif. Kode dibuat otomatis. Jeda dan publikasi hasil belum dapat dipakai. Cooldown tetap 168 jam.</p>
+    <p>Satu survei memakai seluruh instrumen resmi yang aktif. Kode dibuat otomatis. Jeda dan lanjut hanya untuk Super Admin. Cooldown tetap 168 jam.</p>
 
     <form class="mt-4 grid gap-4 md:grid-cols-2" @submit.prevent="save">
         <SukField label="Desa/kelurahan" field-id="konfigurasi-unit" :error="form.errors.territory_id" required>
@@ -149,9 +168,6 @@ function save(): void {
         </SukField>
         <SukField label="Target responden unik" field-id="konfigurasi-target" :error="form.errors.target_unique" required>
             <SukInput id="konfigurasi-target" v-model="form.target_unique" type="number" inputmode="numeric" :disabled="locked" />
-        </SukField>
-        <SukField label="Metode sampling" field-id="konfigurasi-sampling" :error="form.errors.sampling_method">
-            <SukInput id="konfigurasi-sampling" v-model="form.sampling_method" :disabled="locked" :maxlength="150" />
         </SukField>
         <SukField label="Populasi pengguna layanan" field-id="konfigurasi-populasi" :error="form.errors.population_note">
             <SukInput id="konfigurasi-populasi" v-model="form.population_note" :disabled="locked" :maxlength="255" />

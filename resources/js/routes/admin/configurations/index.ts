@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::index
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:30
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:31
  * @route '/admin/konfigurasi'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::index
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:30
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:31
  * @route '/admin/konfigurasi'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::index
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:30
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:31
  * @route '/admin/konfigurasi'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::index
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:30
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:31
  * @route '/admin/konfigurasi'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::index
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:30
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:31
  * @route '/admin/konfigurasi'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::index
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:30
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:31
  * @route '/admin/konfigurasi'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::index
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:30
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:31
  * @route '/admin/konfigurasi'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::create
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:133
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:135
  * @route '/admin/konfigurasi/baru'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::create
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:133
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:135
  * @route '/admin/konfigurasi/baru'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::create
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:133
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:135
  * @route '/admin/konfigurasi/baru'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::create
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:133
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:135
  * @route '/admin/konfigurasi/baru'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::create
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:133
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:135
  * @route '/admin/konfigurasi/baru'
  */
     const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::create
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:133
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:135
  * @route '/admin/konfigurasi/baru'
  */
         createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::create
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:133
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:135
  * @route '/admin/konfigurasi/baru'
  */
         createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     create.form = createForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::store
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:150
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:152
  * @route '/admin/konfigurasi'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::store
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:150
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:152
  * @route '/admin/konfigurasi'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::store
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:150
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:152
  * @route '/admin/konfigurasi'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +191,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::store
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:150
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:152
  * @route '/admin/konfigurasi'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +201,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::store
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:150
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:152
  * @route '/admin/konfigurasi'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -212,7 +212,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::show
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:141
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:143
  * @route '/admin/konfigurasi/{configuration}'
  */
 export const show = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -227,7 +227,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::show
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:141
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:143
  * @route '/admin/konfigurasi/{configuration}'
  */
 show.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -260,7 +260,7 @@ show.url = (args: { configuration: number | { id: number } } | [configuration: n
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::show
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:141
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:143
  * @route '/admin/konfigurasi/{configuration}'
  */
 show.get = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -269,7 +269,7 @@ show.get = (args: { configuration: number | { id: number } } | [configuration: n
 })
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::show
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:141
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:143
  * @route '/admin/konfigurasi/{configuration}'
  */
 show.head = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -279,7 +279,7 @@ show.head = (args: { configuration: number | { id: number } } | [configuration: 
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::show
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:141
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:143
  * @route '/admin/konfigurasi/{configuration}'
  */
     const showForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -289,7 +289,7 @@ show.head = (args: { configuration: number | { id: number } } | [configuration: 
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::show
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:141
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:143
  * @route '/admin/konfigurasi/{configuration}'
  */
         showForm.get = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -298,7 +298,7 @@ show.head = (args: { configuration: number | { id: number } } | [configuration: 
         })
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::show
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:141
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:143
  * @route '/admin/konfigurasi/{configuration}'
  */
         showForm.head = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -314,7 +314,7 @@ show.head = (args: { configuration: number | { id: number } } | [configuration: 
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::qr
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:171
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:173
  * @route '/admin/konfigurasi/{configuration}/qr'
  */
 export const qr = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -329,7 +329,7 @@ qr.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::qr
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:171
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:173
  * @route '/admin/konfigurasi/{configuration}/qr'
  */
 qr.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -362,7 +362,7 @@ qr.url = (args: { configuration: number | { id: number } } | [configuration: num
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::qr
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:171
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:173
  * @route '/admin/konfigurasi/{configuration}/qr'
  */
 qr.get = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -371,7 +371,7 @@ qr.get = (args: { configuration: number | { id: number } } | [configuration: num
 })
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::qr
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:171
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:173
  * @route '/admin/konfigurasi/{configuration}/qr'
  */
 qr.head = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -381,7 +381,7 @@ qr.head = (args: { configuration: number | { id: number } } | [configuration: nu
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::qr
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:171
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:173
  * @route '/admin/konfigurasi/{configuration}/qr'
  */
     const qrForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -391,7 +391,7 @@ qr.head = (args: { configuration: number | { id: number } } | [configuration: nu
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::qr
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:171
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:173
  * @route '/admin/konfigurasi/{configuration}/qr'
  */
         qrForm.get = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -400,7 +400,7 @@ qr.head = (args: { configuration: number | { id: number } } | [configuration: nu
         })
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::qr
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:171
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:173
  * @route '/admin/konfigurasi/{configuration}/qr'
  */
         qrForm.head = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -416,7 +416,7 @@ qr.head = (args: { configuration: number | { id: number } } | [configuration: nu
     qr.form = qrForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::destroy
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:186
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:188
  * @route '/admin/konfigurasi/{configuration}'
  */
 export const destroy = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -431,7 +431,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::destroy
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:186
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:188
  * @route '/admin/konfigurasi/{configuration}'
  */
 destroy.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -464,7 +464,7 @@ destroy.url = (args: { configuration: number | { id: number } } | [configuration
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::destroy
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:186
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:188
  * @route '/admin/konfigurasi/{configuration}'
  */
 destroy.delete = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -474,7 +474,7 @@ destroy.delete = (args: { configuration: number | { id: number } } | [configurat
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::destroy
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:186
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:188
  * @route '/admin/konfigurasi/{configuration}'
  */
     const destroyForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -489,7 +489,7 @@ destroy.delete = (args: { configuration: number | { id: number } } | [configurat
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::destroy
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:186
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:188
  * @route '/admin/konfigurasi/{configuration}'
  */
         destroyForm.delete = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -505,7 +505,7 @@ destroy.delete = (args: { configuration: number | { id: number } } | [configurat
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::update
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:160
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:162
  * @route '/admin/konfigurasi/{configuration}'
  */
 export const update = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -520,7 +520,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::update
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:160
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:162
  * @route '/admin/konfigurasi/{configuration}'
  */
 update.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -553,7 +553,7 @@ update.url = (args: { configuration: number | { id: number } } | [configuration:
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::update
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:160
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:162
  * @route '/admin/konfigurasi/{configuration}'
  */
 update.put = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -563,7 +563,7 @@ update.put = (args: { configuration: number | { id: number } } | [configuration:
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::update
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:160
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:162
  * @route '/admin/konfigurasi/{configuration}'
  */
     const updateForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -578,7 +578,7 @@ update.put = (args: { configuration: number | { id: number } } | [configuration:
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::update
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:160
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:162
  * @route '/admin/konfigurasi/{configuration}'
  */
         updateForm.put = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -594,7 +594,7 @@ update.put = (args: { configuration: number | { id: number } } | [configuration:
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::submit
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:197
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:199
  * @route '/admin/konfigurasi/{configuration}/ajukan'
  */
 export const submit = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -609,7 +609,7 @@ submit.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::submit
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:197
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:199
  * @route '/admin/konfigurasi/{configuration}/ajukan'
  */
 submit.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -642,7 +642,7 @@ submit.url = (args: { configuration: number | { id: number } } | [configuration:
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::submit
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:197
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:199
  * @route '/admin/konfigurasi/{configuration}/ajukan'
  */
 submit.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -652,7 +652,7 @@ submit.post = (args: { configuration: number | { id: number } } | [configuration
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::submit
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:197
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:199
  * @route '/admin/konfigurasi/{configuration}/ajukan'
  */
     const submitForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -662,7 +662,7 @@ submit.post = (args: { configuration: number | { id: number } } | [configuration
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::submit
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:197
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:199
  * @route '/admin/konfigurasi/{configuration}/ajukan'
  */
         submitForm.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -673,7 +673,7 @@ submit.post = (args: { configuration: number | { id: number } } | [configuration
     submit.form = submitForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::review
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:205
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:207
  * @route '/admin/konfigurasi/{configuration}/tinjau'
  */
 export const review = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -688,7 +688,7 @@ review.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::review
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:205
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:207
  * @route '/admin/konfigurasi/{configuration}/tinjau'
  */
 review.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -721,7 +721,7 @@ review.url = (args: { configuration: number | { id: number } } | [configuration:
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::review
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:205
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:207
  * @route '/admin/konfigurasi/{configuration}/tinjau'
  */
 review.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -731,7 +731,7 @@ review.post = (args: { configuration: number | { id: number } } | [configuration
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::review
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:205
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:207
  * @route '/admin/konfigurasi/{configuration}/tinjau'
  */
     const reviewForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -741,7 +741,7 @@ review.post = (args: { configuration: number | { id: number } } | [configuration
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::review
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:205
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:207
  * @route '/admin/konfigurasi/{configuration}/tinjau'
  */
         reviewForm.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -752,7 +752,7 @@ review.post = (args: { configuration: number | { id: number } } | [configuration
     review.form = reviewForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publish
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:217
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:219
  * @route '/admin/konfigurasi/{configuration}/terbit'
  */
 export const publish = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -767,7 +767,7 @@ publish.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publish
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:217
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:219
  * @route '/admin/konfigurasi/{configuration}/terbit'
  */
 publish.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -800,7 +800,7 @@ publish.url = (args: { configuration: number | { id: number } } | [configuration
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publish
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:217
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:219
  * @route '/admin/konfigurasi/{configuration}/terbit'
  */
 publish.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -810,7 +810,7 @@ publish.post = (args: { configuration: number | { id: number } } | [configuratio
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publish
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:217
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:219
  * @route '/admin/konfigurasi/{configuration}/terbit'
  */
     const publishForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -820,7 +820,7 @@ publish.post = (args: { configuration: number | { id: number } } | [configuratio
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publish
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:217
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:219
  * @route '/admin/konfigurasi/{configuration}/terbit'
  */
         publishForm.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -831,7 +831,7 @@ publish.post = (args: { configuration: number | { id: number } } | [configuratio
     publish.form = publishForm
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::pause
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:225
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:227
  * @route '/admin/konfigurasi/{configuration}/jeda'
  */
 export const pause = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -846,7 +846,7 @@ pause.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::pause
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:225
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:227
  * @route '/admin/konfigurasi/{configuration}/jeda'
  */
 pause.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -879,7 +879,7 @@ pause.url = (args: { configuration: number | { id: number } } | [configuration: 
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::pause
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:225
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:227
  * @route '/admin/konfigurasi/{configuration}/jeda'
  */
 pause.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -889,7 +889,7 @@ pause.post = (args: { configuration: number | { id: number } } | [configuration:
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::pause
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:225
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:227
  * @route '/admin/konfigurasi/{configuration}/jeda'
  */
     const pauseForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -899,7 +899,7 @@ pause.post = (args: { configuration: number | { id: number } } | [configuration:
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::pause
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:225
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:227
  * @route '/admin/konfigurasi/{configuration}/jeda'
  */
         pauseForm.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -909,8 +909,87 @@ pause.post = (args: { configuration: number | { id: number } } | [configuration:
     
     pause.form = pauseForm
 /**
+* @see \App\Http\Controllers\Master\SurveyConfigurationController::resume
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:250
+ * @route '/admin/konfigurasi/{configuration}/lanjut'
+ */
+export const resume = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: resume.url(args, options),
+    method: 'post',
+})
+
+resume.definition = {
+    methods: ["post"],
+    url: '/admin/konfigurasi/{configuration}/lanjut',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Master\SurveyConfigurationController::resume
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:250
+ * @route '/admin/konfigurasi/{configuration}/lanjut'
+ */
+resume.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { configuration: args }
+    }
+
+            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+            args = { configuration: args.id }
+        }
+    
+    if (Array.isArray(args)) {
+        args = {
+                    configuration: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        configuration: typeof args.configuration === 'object'
+                ? args.configuration.id
+                : args.configuration,
+                }
+
+    return resume.definition.url
+            .replace('{configuration}', parsedArgs.configuration.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Master\SurveyConfigurationController::resume
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:250
+ * @route '/admin/konfigurasi/{configuration}/lanjut'
+ */
+resume.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: resume.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Master\SurveyConfigurationController::resume
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:250
+ * @route '/admin/konfigurasi/{configuration}/lanjut'
+ */
+    const resumeForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: resume.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Master\SurveyConfigurationController::resume
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:250
+ * @route '/admin/konfigurasi/{configuration}/lanjut'
+ */
+        resumeForm.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: resume.url(args, options),
+            method: 'post',
+        })
+    
+    resume.form = resumeForm
+/**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publishResults
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:239
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:266
  * @route '/admin/konfigurasi/{configuration}/terbit-hasil'
  */
 export const publishResults = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -925,7 +1004,7 @@ publishResults.definition = {
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publishResults
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:239
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:266
  * @route '/admin/konfigurasi/{configuration}/terbit-hasil'
  */
 publishResults.url = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -958,7 +1037,7 @@ publishResults.url = (args: { configuration: number | { id: number } } | [config
 
 /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publishResults
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:239
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:266
  * @route '/admin/konfigurasi/{configuration}/terbit-hasil'
  */
 publishResults.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -968,7 +1047,7 @@ publishResults.post = (args: { configuration: number | { id: number } } | [confi
 
     /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publishResults
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:239
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:266
  * @route '/admin/konfigurasi/{configuration}/terbit-hasil'
  */
     const publishResultsForm = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -978,7 +1057,7 @@ publishResults.post = (args: { configuration: number | { id: number } } | [confi
 
             /**
 * @see \App\Http\Controllers\Master\SurveyConfigurationController::publishResults
- * @see app/Http/Controllers/Master/SurveyConfigurationController.php:239
+ * @see app/Http/Controllers/Master/SurveyConfigurationController.php:266
  * @route '/admin/konfigurasi/{configuration}/terbit-hasil'
  */
         publishResultsForm.post = (args: { configuration: number | { id: number } } | [configuration: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -999,6 +1078,7 @@ submit: Object.assign(submit, submit),
 review: Object.assign(review, review),
 publish: Object.assign(publish, publish),
 pause: Object.assign(pause, pause),
+resume: Object.assign(resume, resume),
 publishResults: Object.assign(publishResults, publishResults),
 }
 

@@ -14,9 +14,12 @@ use Illuminate\Support\Facades\DB;
 
 final class InstrumentPackageCatalog
 {
-    public function freezeOfficialActive(): InstrumentPackage
+    /**
+     * @return Collection<int, InstrumentVersion>
+     */
+    public function officialVersions(): Collection
     {
-        $versions = InstrumentVersion::query()
+        return InstrumentVersion::query()
             ->with('instrument')
             ->whereIn('release_slot', ['spkp', 'spak'])
             ->where('status', 'frozen')
@@ -24,12 +27,54 @@ final class InstrumentPackageCatalog
             ->get()
             ->sortBy(fn (InstrumentVersion $version): int => $version->release_slot === 'spkp' ? 0 : 1)
             ->values();
+    }
+
+    public function freezeOfficialActive(): InstrumentPackage
+    {
+        $versions = $this->officialVersions();
 
         if ($versions->pluck('release_slot')->unique()->count() < 2) {
             PanelToast::reject('service_id', 'Belum ada instrumen resmi yang aktif.');
         }
 
         return $this->create($versions, 'official_active', 'complete');
+    }
+
+    /**
+     * Konfigurasi yang paketnya hanya sebagian dari instrumen resmi memakai paket lengkap.
+     * Jawaban lama tetap pada paket yang tersimpan di pengiriman.
+     */
+    public function widenAnchorPackages(): int
+    {
+        $versions = $this->officialVersions();
+
+        if ($versions->pluck('release_slot')->unique()->count() < 2) {
+            return 0;
+        }
+
+        $wanted = $versions->pluck('id')->map(fn ($id): int => (int) $id)->sort()->values()->all();
+        $package = null;
+        $updated = 0;
+
+        SurveyConfiguration::query()->with('package.members')->orderBy('id')->each(function (SurveyConfiguration $configuration) use ($wanted, $versions, &$package, &$updated): void {
+            $members = $configuration->package?->members;
+            $current = $members === null
+                ? []
+                : $members->pluck('instrument_version_id')->map(fn ($id): int => (int) $id)->sort()->values()->all();
+
+            if ($current === $wanted || ($current !== [] && array_diff($current, $wanted) !== [])) {
+                return;
+            }
+
+            $package ??= $this->create($versions, 'official_active', 'complete');
+            $configuration->forceFill([
+                'instrument_package_id' => $package->id,
+                'instrument_version_id' => (int) $versions->first()->id,
+            ])->saveQuietly();
+            $updated++;
+        });
+
+        return $updated;
     }
 
     public function attachAnchor(SurveyConfiguration $configuration): void

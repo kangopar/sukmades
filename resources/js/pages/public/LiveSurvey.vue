@@ -798,8 +798,7 @@ async function submit(): Promise<void> {
         <section v-if="questionsOpen" class="mt-6 space-y-4">
             <h2 ref="questionStart" class="text-xl font-semibold text-slate-900" tabindex="-1">Pendapat tentang pelayanan</h2>
             <p class="text-sm leading-6 text-slate-600">
-                Sembilan pertanyaan pertama mengikuti contoh kuesioner Lampiran III PermenPANRB Nomor 14 Tahun 2017 pada instrumen SPKP.
-                Lima pertanyaan berikutnya adalah pernyataan SPAK yang ditetapkan sebagai pertanyaan resmi.
+                Pertanyaan mengikuti instrumen SPKP lalu SPAK yang sedang aktif. Jumlahnya mengikuti unsur pada versi itu.
             </p>
             <SurveyQuestionCard
                 v-for="question in questions"

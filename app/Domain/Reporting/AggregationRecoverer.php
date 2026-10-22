@@ -5,10 +5,36 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Models\SurveyOutboxEvent;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 final class AggregationRecoverer
 {
     public function __construct(private readonly AggregationWorker $worker) {}
+
+    /**
+     * Memproses antrean pendek pada permintaan papan. Antrean panjang tetap untuk Cron.
+     */
+    public function recoverBounded(int $limit): int
+    {
+        $pending = SurveyOutboxEvent::query()
+            ->whereNull('processed_at')
+            ->orderBy('id')
+            ->limit($limit + 1)
+            ->pluck('id');
+
+        if ($pending->isEmpty() || $pending->count() > $limit) {
+            return 0;
+        }
+
+        try {
+            return $this->recover();
+        } catch (Throwable $exception) {
+            Log::warning('Agregasi singkat tidak selesai.', ['error' => $exception::class]);
+
+            return 0;
+        }
+    }
 
     public function recover(): int
     {

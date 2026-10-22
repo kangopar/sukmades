@@ -123,7 +123,16 @@ final class EffectiveAccess
             }
         }
 
-        return array_values(array_unique($names));
+        $names = array_values(array_unique($names));
+
+        if (! in_array('super_admin', BoardAudience::roles($user), true)) {
+            $names = array_values(array_filter(
+                $names,
+                fn (string $name): bool => ! str_starts_with($name, 'instruments.') && $name !== 'territories.view',
+            ));
+        }
+
+        return $names;
     }
 
     public function forgetCache(): void

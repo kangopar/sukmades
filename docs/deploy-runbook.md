@@ -1,10 +1,10 @@
 # Runbook deploy SUKMADES
 
-Tahap 11. Jangan menjalankan runbook ini tanpa instruksi deploy tersendiri. Isi di bawah adalah urutan yang aman bila instruksi itu datang.
+Pemasangan basis kosong di cPanel mengikuti `docs/deploy-shared-hosting.md`. Runbook ini untuk basis yang sudah berisi data. Jangan mengimpor dump Laragon ke produksi.
 
 ## Sebelum menyentuh basis aplikasi
 
-1. Baca `docs/release-readiness.md`. Keputusan saat ini NO-GO.
+1. Untuk basis kosong, berhenti di sini dan ikuti `docs/deploy-shared-hosting.md`. Catatan 17 Oktober di `docs/release-readiness.md` adalah riwayat.
 2. Pastikan `bootstrap/cache/config.php` tidak ada bila tes masih dipakai di mesin yang sama.
 3. Buat dump `--single-transaction` dari `sukmades` ke berkas di luar repositori. Dump itu menyalin ciphertext responden. Jangan mengembalikannya ke `sukmades`.
 4. Pulihkan dump itu ke basis baru bila ingin latihan. Prosedur latihan yang sudah dijalankan dari basis uji ada di `docs/recovery-runbook.md`.
@@ -16,7 +16,7 @@ Tahap 11. Jangan menjalankan runbook ini tanpa instruksi deploy tersendiri. Isi 
 3. Jalankan `php artisan migrate --force`. Migrasi 17 Oktober bersifat menambah kolom atau tabel.
 4. Segarkan katalog izin dengan `AccessCatalogSeeder` bila role di kode lebih baru daripada tabel permission.
 5. Bangun aset bila frontend berubah.
-6. Nyalakan satu worker antrean dan penjadwal. Keduanya memakai PHP CLI yang sama dengan aplikasi.
+6. Pada shared hosting pasang dua cron di `docs/deploy-shared-hosting.md`: `schedule:run`, lalu `queue:work --queue=reports,default --stop-when-empty`. Jangan menjalankan worker tanpa batas waktu.
 7. Jalankan smoke test di bawah. Bila gagal, berhenti. Jangan menghapus data untuk mengulang.
 
 ## Smoke test

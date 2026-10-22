@@ -274,7 +274,7 @@ final class SurveyReportPdf
         $unique = number_format((int) ($report['unique_respondents'] ?? 0), 0, ',', '.');
         $index = $this->comma($report['simulation']['conversion'] ?? null);
 
-        return 'Pada '.$banner['year_line'].', responden unik terhitung '.$unique.' orang. '.$indexName.' '.$index.' dengan predikat '.ScoreMath::copiedPredicate($report['simulation']['conversion'] ?? null).'. Indeks adalah NRR kali 25. Predikat memakai interval salinan lampiran, belum kategori mutu. Dokumen ini bukan persetujuan publikasi.';
+        return 'Pada '.$banner['year_line'].', responden unik terhitung '.$unique.' orang. '.$indexName.' '.$index.' dengan predikat '.ScoreMath::copiedPredicate($report['simulation']['conversion'] ?? null).'. Indeks adalah rata-rata NRR kali 25. Predikat mengikuti tabel mutu D-012. Dokumen ini bukan persetujuan publikasi.';
     }
 
     /**
