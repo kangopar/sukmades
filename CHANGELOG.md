@@ -2,6 +2,41 @@
 
 ## [Unreleased]
 
+### 2026-10-23 08:43 WIB — Audit isolasi dasbor di hosting
+
+#### Documentation
+
+- Audit ada di `docs/audits/2026-10-23-isolasi-hosting.md`.
+
+#### Dampak
+
+Entri ini tidak mengubah aplikasi di luar catatan audit.
+
+#### Verifikasi
+
+Tidak ada tes baru pada entri audit. Hasil implementasi tercatat di entri sebelumnya. Audit: `docs/audits/2026-10-23-isolasi-hosting.md`.
+
+### 2026-10-23 08:43 WIB — Dasbor tidak gagal pada variabel isolasi lama
+
+#### Fixed
+
+- Penyusunan dasbor dan laporan membaca `@@tx_isolation` bila server tidak mengenal `@@transaction_isolation`. Kegagalan membaca variabel itu tidak lagi menghentikan papan.
+
+#### Dampak
+
+Halaman angka pada hosting yang memakai variabel isolasi lama dapat disusun lagi. Tingkat isolasi transaksi tidak diubah.
+
+#### Migrasi
+
+Tidak ada migrasi.
+
+#### Verifikasi
+
+- Pint pada berkas yang diubah lulus.
+- PHPUnit `BoardSnapshotIsolationTest` pada `sukmades_testing`: 2 lulus, 6 assertion.
+- PHPUnit penuh dan peramban hosting tidak dijalankan.
+- Audit: `docs/audits/2026-10-23-isolasi-hosting.md`.
+
 ### 2026-10-22 22:29 WIB — Audit dokumen pemasangan shared hosting
 
 #### Documentation

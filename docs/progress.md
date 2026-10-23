@@ -106,6 +106,7 @@
 
 ## Riwayat
 
+- 2026-10-23 08:43 WIB: Dasbor hosting gagal karena variabel `transaction_isolation` tidak ada. Pembacaan beralih ke `tx_isolation` bila perlu.
 - 2026-10-22 22:29 WIB: Prosedur pemasangan basis kosong di cPanel diperbarui. Paket SPKP dan SPAK dipasang setelah seeder desa. Cron memakai `reports` lalu `default`.
 - 2026-10-22 22:07 WIB: D-012, D-013, dan D-014 diterima. Indeks memakai 1/n dan tabel mutu. Jeda hanya Super Admin. Pekerjaan antrean masuk `reports`, dan cron hosting juga menguras `default`. Target 1,5 detik pada 300 ribu baris lokal tidak menjadi syarat rilis. UAT survei belum dijalankan.
 - 2026-10-22 21:38 WIB: Papan kabupaten dingin terukur 4,6 detik penyusunan dan 4,3 detik grafik, dari sekitar 44 detik. Tren memakai tanggal tersimpan. Pengukuran itu memakai 300 ribu pengiriman lokal yang tidak masuk basis produksi.

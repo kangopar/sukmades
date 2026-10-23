@@ -194,22 +194,23 @@ final class ReportFlight
 
         DB::beginTransaction();
 
-        try {
-            if (DB::getDriverName() !== 'mysql') {
-                return null;
+        if (DB::getDriverName() !== 'mysql') {
+            return null;
+        }
+
+        foreach (['@@transaction_isolation', '@@tx_isolation'] as $variable) {
+            try {
+                $row = DB::selectOne('select '.$variable.' as isolation');
+            } catch (Throwable) {
+                continue;
             }
 
-            $row = DB::selectOne('select @@transaction_isolation as isolation');
             $level = strtoupper((string) ($row->isolation ?? ''));
 
             return $level === 'REPEATABLE-READ' ? 'repeatable-read' : null;
-        } catch (Throwable $exception) {
-            if (DB::transactionLevel() > 0) {
-                DB::rollBack();
-            }
-
-            throw $exception;
         }
+
+        return null;
     }
 
     /**

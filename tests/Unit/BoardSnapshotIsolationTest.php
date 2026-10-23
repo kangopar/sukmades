@@ -44,7 +44,11 @@ class BoardSnapshotIsolationTest extends TestCase
             $this->markTestSkipped('NOT RUN: koneksi uji bukan MySQL.');
         }
 
-        $level = strtoupper((string) DB::scalar('select @@transaction_isolation'));
+        try {
+            $level = strtoupper((string) DB::scalar('select @@transaction_isolation'));
+        } catch (Throwable) {
+            $level = strtoupper((string) DB::scalar('select @@tx_isolation'));
+        }
         $this->assertSame('REPEATABLE-READ', $level);
 
         DB::statement('drop table if exists r12_iso_probe');
